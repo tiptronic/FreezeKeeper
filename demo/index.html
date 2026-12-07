@@ -26,6 +26,7 @@
         <option value="../prototypes/label-normal.svg">Normal</option>
         <option value="../prototypes/label-dark.svg">Dunkel</option>
         <option value="../prototypes/label-small.svg?rev=2">Klein</option>
+        <option value="upload">Eigene…</option>
       </select>
     </label>
     <label>ID <input id="entry-id" value="000001" maxlength="12"></label>
@@ -35,8 +36,7 @@
     <label data-large-only>Kategorie <input id="category" value="Fleisch"></label>
     <label data-large-only>Verbrauchen bis <input id="mhd" value="05/03/27 – 04/04/27"></label>
   </div>
-  <label for="svg-file">Eigene SVG-Vorlage laden</label>
-  <input id="svg-file" type="file" accept=".svg,image/svg+xml">
+  <input id="svg-file" type="file" accept=".svg,image/svg+xml" hidden>
   <input id="font" type="file" aria-label="Schriftdatei laden" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
   <small id="font-help">(TTF, OTF, WOFF, WOFF2)</small>
   <p id="status" role="status">Vorlage wird geladen …</p>
@@ -53,6 +53,7 @@
     let customSource;
     let customSvg;
     let customUrl;
+    let selectedTemplate = template.value;
 
     const fieldIds = ['entry-id', 'name', 'frozen-date', 'portions', 'category', 'mhd'];
 
@@ -128,7 +129,16 @@
       }
     }
 
-    template.addEventListener('change', () => loadTemplate(template.value));
+    template.addEventListener('change', () => {
+      if (template.value === 'upload') {
+        template.value = selectedTemplate;
+        svgInput.value = '';
+        svgInput.click();
+        return;
+      }
+      selectedTemplate = template.value;
+      loadTemplate(template.value);
+    });
     svgInput.addEventListener('change', async () => {
       const file = svgInput.files[0];
       if (!file) return;
@@ -145,6 +155,7 @@
       }
       option.textContent = file.name;
       template.value = 'custom';
+      selectedTemplate = 'custom';
       loadTemplate('custom');
     });
     document.querySelectorAll('.fields input').forEach(field => field.addEventListener('input', updatePreview));

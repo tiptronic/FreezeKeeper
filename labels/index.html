@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="de" data-bs-theme="light">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -8,7 +8,7 @@
         
         
         <link rel="shortcut icon" href="../img/favicon.ico">
-        <title>Labels and printing - FreezeKeeper</title>
+        <title>Etiketten und Drucken - FreezeKeeper</title>
         <link href="../css/bootstrap.min.css" rel="stylesheet">
         <link href="../css/fontawesome.min.css" rel="stylesheet">
         <link href="../css/brands.min.css" rel="stylesheet">
@@ -35,33 +35,33 @@
                         <!-- Main navigation -->
                         <ul class="nav navbar-nav">
                             <li class="nav-item">
-                                <a href=".." class="nav-link">Guide</a>
+                                <a href=".." class="nav-link">Handbuch</a>
                             </li>
                             <li class="nav-item">
-                                <a href="../inventory/" class="nav-link">Inventory</a>
+                                <a href="../inventory/" class="nav-link">Bestand</a>
                             </li>
                             <li class="nav-item">
-                                <a href="./" class="nav-link active" aria-current="page">Labels and printing</a>
+                                <a href="./" class="nav-link active" aria-current="page">Etiketten und Drucken</a>
                             </li>
                             <li class="nav-item">
-                                <a href="../changes/" class="nav-link">Changes and open decisions</a>
+                                <a href="../changes/" class="nav-link">Änderungen und offene Fragen</a>
                             </li>
                         </ul>
 
                     <ul class="nav navbar-nav ms-md-auto">
                         <li class="nav-item">
                             <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
-                                <i class="fa fa-search"></i> Search
+                                <i class="fa fa-search"></i> Suche
                             </a>
                         </li>
                             <li class="nav-item">
                                 <a rel="prev" href="../inventory/" class="nav-link">
-                                    <i class="fa fa-arrow-left"></i> Previous
+                                    <i class="fa fa-arrow-left"></i> Zurück
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a rel="next" href="../changes/" class="nav-link">
-                                    Next <i class="fa fa-arrow-right"></i>
+                                    Weiter <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
                     </ul>
@@ -73,7 +73,7 @@
             <div class="row">
                     <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
     <div class="navbar-header">
-        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Inhaltsverzeichnis">
             <span class="fa fa-angle-down"></span>
         </button>
     </div>
@@ -82,17 +82,17 @@
     <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
         <ul class="nav flex-column">
             
-            <li class="nav-item" data-bs-level="1"><a href="#labels-and-printing" class="nav-link">Labels and printing</a>
+            <li class="nav-item" data-bs-level="1"><a href="#etiketten-und-drucken" class="nav-link">Etiketten und Drucken</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#save-first-print-later" class="nav-link">Save first, print later</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
-            <li class="nav-item" data-bs-level="2"><a href="#current-qr-behavior" class="nav-link">Current QR behavior</a>
+            <li class="nav-item" data-bs-level="2"><a href="#erst-speichern-spater-drucken" class="nav-link">Erst speichern, später drucken</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#template-experiment" class="nav-link">Template experiment</a>
+            <li class="nav-item" data-bs-level="2"><a href="#aktuelles-qr-verhalten" class="nav-link">Aktuelles QR-Verhalten</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#experiment-mit-svg-vorlagen" class="nav-link">Experiment mit SVG-Vorlagen</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -103,44 +103,44 @@
 </div></div>
                     <div class="col-md-9" role="main">
 
-<h1 id="labels-and-printing">Labels and printing</h1>
-<h2 id="save-first-print-later">Save first, print later</h2>
-<p><strong>Speichern</strong> records each package even when no printer is configured. FreezeKeeper saves a PNG label for each package and shows a clickable thumbnail in the inventory. <strong>Etikett öffnen</strong> displays the saved label; for one label, the preview also shows a direct link that another computer on the local network can open without signing in to Home Assistant. Escape closes the preview.</p>
+<h1 id="etiketten-und-drucken">Etiketten und Drucken</h1>
+<h2 id="erst-speichern-spater-drucken">Erst speichern, später drucken</h2>
+<p>Mit <strong>Speichern</strong> werden Packungen auch ohne eingerichteten Drucker erfasst. FreezeKeeper speichert für jede Packung ein PNG-Etikett und zeigt im Bestand eine anklickbare Vorschau. <strong>Etikett öffnen</strong> zeigt das gespeicherte Bild. Bei einem einzelnen Etikett enthält die Vorschau außerdem einen Direktlink, den ein anderer Rechner im lokalen Netzwerk ohne Home-Assistant-Anmeldung öffnen kann. Escape schließt die Vorschau.</p>
 <table>
 <thead>
 <tr>
-<th>Action</th>
-<th>Result</th>
+<th>Aktion</th>
+<th>Ergebnis</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Direkt drucken</strong></td>
-<td>Sends the label to the configured Brother printer. The action stays visible without a printer and then shows a setup hint.</td>
+<td>Sendet das Etikett an den eingerichteten Brother-Drucker. Die Aktion bleibt ohne Drucker sichtbar und zeigt dann einen Einrichtungshinweis.</td>
 </tr>
 <tr>
 <td><strong>Drucken</strong></td>
-<td>Opens the browser's normal print dialog for the saved label. Multiple selected labels are prepared as separate print pages.</td>
+<td>Öffnet den normalen Druckdialog des Browsers für das gespeicherte Etikett. Mehrere ausgewählte Etiketten werden auf getrennten Druckseiten vorbereitet.</td>
 </tr>
 <tr>
 <td><strong>Etikett öffnen</strong></td>
-<td>Opens the saved PNG preview without printing.</td>
+<td>Öffnet die Vorschau des gespeicherten PNGs, ohne zu drucken.</td>
 </tr>
 </tbody>
 </table>
-<p>These actions are available from the row wrench or right-click menu and from the footer for selected packages. Printing a real label on physical hardware has not yet been verified in this local test.</p>
-<p>When an entry changes, FreezeKeeper gives its regenerated label a new URL so the browser does not show a cached old image. Existing PNGs and previously printed labels remain as they were.</p>
-<p>Long category names are clipped inside the category cell of the saved label.</p>
-<h2 id="current-qr-behavior">Current QR behavior</h2>
-<p>The current QR code contains a webhook URL that immediately books withdrawal when opened. Anyone who can read that QR can trigger it, so keep current label links within the intended local network. A product page with explicit withdrawal confirmation is planned but has not been implemented.</p>
-<h2 id="template-experiment">Template experiment</h2>
-<p>The normal and dark SVG templates and custom-font page are separate experiments. FreezeKeeper still renders saved labels with Pillow; the user-facing workflow above does not depend on those experiments.</p></div>
+<p>Diese Aktionen sind über das Werkzeug-Symbol der Zeile, das Kontextmenü per Rechtsklick und die Fußleiste für ausgewählte Packungen erreichbar. Ein Ausdruck auf einem echten Drucker wurde in der lokalen Testinstanz noch nicht geprüft.</p>
+<p>Wenn sich ein Eintrag ändert, erhält das neu erzeugte Etikett eine neue URL. So zeigt der Browser kein veraltetes Bild aus seinem Zwischenspeicher. Vorhandene PNGs und bereits gedruckte Etiketten bleiben erhalten.</p>
+<p>Lange Kategorienamen werden innerhalb des Kategoriefelds auf dem gespeicherten Etikett abgeschnitten.</p>
+<h2 id="aktuelles-qr-verhalten">Aktuelles QR-Verhalten</h2>
+<p>Der QR-Code enthält derzeit eine Webhook-URL, die beim Öffnen sofort eine Entnahme bucht. Wer den QR-Code lesen kann, kann diese Entnahme auslösen. Verwende die aktuellen Etikettlinks deshalb nur im vorgesehenen lokalen Netzwerk. Eine Produktseite mit ausdrücklicher Bestätigung der Entnahme ist geplant, aber noch nicht umgesetzt.</p>
+<h2 id="experiment-mit-svg-vorlagen">Experiment mit SVG-Vorlagen</h2>
+<p>Die hellen und dunklen SVG-Vorlagen sowie die Seite zum Testen eigener Schriften sind getrennte Experimente. FreezeKeeper erzeugt die gespeicherten Etiketten weiterhin mit Pillow. Der hier beschriebene Ablauf hängt nicht von diesen Experimenten ab.</p></div>
             </div>
         </div>
 
         <footer class="col-md-12">
             <hr>
-            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+            <p>Diese Dokumentation wurde erstellt mit <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
         </footer>
         <script src="../js/bootstrap.bundle.min.js"></script>
         <script>
@@ -154,17 +154,17 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="searchModalLabel">Search</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h4 class="modal-title" id="searchModalLabel">Suche</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
             </div>
             <div class="modal-body">
-                <p>From here you can search these documents. Enter your search terms below.</p>
+                <p>Von hier aus können Sie diese Dokumente durchsuchen. Geben Sie unten Ihre Suchanfrage ein.</p>
                 <form>
                     <div class="form-group">
-                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                        <input type="search" class="form-control" placeholder="Suche..." id="mkdocs-search-query" title="Geben Sie hier ihre Suchanfrage ein">
                     </div>
                 </form>
-                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+                <div id="mkdocs-search-results" data-no-results-text="Keine Ergebnisse gefunden"></div>
             </div>
             <div class="modal-footer">
             </div>
@@ -174,33 +174,33 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h4 class="modal-title" id="keyboardModalLabel">Tastenkombinationen</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
             </div>
             <div class="modal-body">
               <table class="table">
                 <thead>
                   <tr>
-                    <th style="width: 20%;">Keys</th>
-                    <th>Action</th>
+                    <th style="width: 20%;">Taste</th>
+                    <th>Aktion</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td class="help shortcut"><kbd>?</kbd></td>
-                    <td>Open this help</td>
+                    <td>Diese Hilfe anzeigen</td>
                   </tr>
                   <tr>
                     <td class="next shortcut"><kbd>n</kbd></td>
-                    <td>Next page</td>
+                    <td>Nächste Seite</td>
                   </tr>
                   <tr>
                     <td class="prev shortcut"><kbd>p</kbd></td>
-                    <td>Previous page</td>
+                    <td>Vorherige Seite</td>
                   </tr>
                   <tr>
                     <td class="search shortcut"><kbd>s</kbd></td>
-                    <td>Search</td>
+                    <td>Suche</td>
                   </tr>
                 </tbody>
               </table>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreezeKeeper Label</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 760px; margin: 1rem auto; padding: 0 1rem; color: #172033; }
+    h1 { font-size: 1.5rem; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+    label { display: block; }
+    label input, label select { display: block; box-sizing: border-box; width: 100%; margin-top: .25rem; padding: .35rem; }
+    input[type=file] { max-width: 100%; }
+    small { display: block; margin: .35rem 0 1rem; color: #526078; }
+    #status { min-height: 1.5em; margin: 1rem 0; }
+    #preview svg { display: block; width: 100%; height: auto; border: 1px solid #bbb; }
+    @media (prefers-color-scheme: dark) { body { background: #212529; color: #f8f9fa; } small { color: #adb5bd; } }
+  </style>
+</head>
+<body>
+  <h1>SVG-Etikett ausprobieren</h1>
+  <div class="fields">
+    <label>Vorlage
+      <select id="template">
+        <option value="../prototypes/label-normal.svg">Normal</option>
+        <option value="../prototypes/label-dark.svg">Dunkel</option>
+      </select>
+    </label>
+    <label>ID <input id="entry-id" value="000001" maxlength="12"></label>
+    <label>Name <input id="name" value="Rindfleisch Gulasch"></label>
+    <label>Eingefroren <input id="frozen-date" value="05/12/26"></label>
+    <label>Portionen <input id="portions" value="1"></label>
+    <label>Kategorie <input id="category" value="Fleisch"></label>
+    <label>Verbrauchen bis <input id="mhd" value="05/03/27 – 04/04/27"></label>
+  </div>
+  <input id="font" type="file" aria-label="Schriftdatei laden" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
+  <small>(TTF, OTF, WOFF, WOFF2)</small>
+  <p id="status" role="status">Vorlage wird geladen …</p>
+  <div id="preview"></div>
+  <script>
+    const input = document.querySelector('#font');
+    const template = document.querySelector('#template');
+    const status = document.querySelector('#status');
+    const preview = document.querySelector('#preview');
+    let activeFace;
+    let activeFontName;
+    let templateLoad = 0;
+
+    function updatePreview() {
+      const svg = preview.querySelector('svg');
+      if (!svg) return;
+      for (const id of ['name', 'frozen-date', 'portions', 'category', 'mhd']) {
+        svg.querySelector(`#${id}`).textContent = document.getElementById(id).value;
+      }
+      svg.querySelector('#entry-id').textContent = `FreezeKeeper   ID: ${document.getElementById('entry-id').value}`;
+    }
+
+    async function loadTemplate(filename) {
+      const request = ++templateLoad;
+      try {
+        const response = await fetch(filename);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const source = await response.text();
+        if (request !== templateLoad) return;
+        const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
+        if (svg.localName !== 'svg') throw new Error('Ungültige SVG-Vorlage');
+        const declaredFont = svg.getAttribute('font-family');
+        if (activeFace) svg.setAttribute('font-family', activeFace.family);
+        preview.replaceChildren(document.importNode(svg, true));
+        updatePreview();
+        status.textContent = activeFontName ? `Font: ${activeFontName}` : `Schrift in SVG: ${declaredFont}`;
+        console.info('[Schrift-Test] SVG geladen:', { template: filename, declaredFont, activeFont: activeFontName || declaredFont });
+      } catch (error) {
+        console.error('[Schrift-Test] SVG konnte nicht geladen werden:', filename, error);
+        status.textContent = `Vorlage konnte nicht geladen werden: ${error.message}`;
+      }
+    }
+
+    template.addEventListener('change', () => loadTemplate(template.value));
+    document.querySelectorAll('.fields input').forEach(field => field.addEventListener('input', updatePreview));
+    loadTemplate(template.value);
+
+    async function useFont(file) {
+      console.group('[Schrift-Test] Schrift laden:', file.name);
+      console.info('Datei:', { name: file.name, size: file.size, type: file.type });
+      try {
+        const bytes = await file.arrayBuffer();
+        console.info('Dateikennung (erste 4 Bytes):', [...new Uint8Array(bytes.slice(0, 4))].map(byte => byte.toString(16).padStart(2, '0')).join(' '));
+        const face = new FontFace('FreezeKeeperTest', bytes);
+        await face.load();
+        console.info('FontFace geladen:', { family: face.family, status: face.status });
+        document.fonts.add(face);
+        const svg = preview.querySelector('svg');
+        if (!svg) throw new Error('SVG-Vorlage fehlt');
+        svg.setAttribute('font-family', 'FreezeKeeperTest');
+        if (activeFace) document.fonts.delete(activeFace);
+        activeFace = face;
+        activeFontName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '');
+        console.info('SVG-Schrift:', { requested: svg.getAttribute('font-family'), computed: getComputedStyle(svg).fontFamily, loaded: document.fonts.check('16px FreezeKeeperTest') });
+        status.textContent = `Font: ${activeFontName}`;
+      } catch (error) {
+        console.error('Schrift konnte nicht geladen werden:', error);
+        status.textContent = `${file.name} ist keine vom Browser lesbare Schriftdatei. Bitte eine andere TTF-, OTF-, WOFF- oder WOFF2-Datei wählen.`;
+      } finally {
+        console.groupEnd();
+      }
+    }
+
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      if (!file) return;
+      if (!/\.(ttf|otf|woff2?)$/i.test(file.name) || file.size > 10 * 1024 * 1024) {
+        console.warn('[Schrift-Test] Datei abgelehnt:', { name: file.name, size: file.size, type: file.type });
+        status.textContent = 'Bitte eine TTF-, OTF-, WOFF- oder WOFF2-Datei bis 10 MB wählen.';
+        return;
+      }
+      useFont(file);
+    });
+
+  </script>
+</body>
+</html>

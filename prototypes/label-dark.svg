@@ -17,7 +17,7 @@
   <text x="26" y="191" font-size="20">Eingefroren</text>
   <text x="198" y="191" font-size="20">Port.</text>
   <text x="288" y="191" font-size="20">Kategorie</text>
-  <text id="frozen-date" x="26" y="235" font-size="28" font-weight="700">05/12/26</text>
+  <text id="frozen-date" x="26" y="235" font-size="28" font-weight="700">05.12.2026</text>
   <text id="portions" x="198" y="235" font-size="28" font-weight="700">1</text>
   <text id="category" x="288" y="235" font-size="28" font-weight="700" clip-path="url(#category-clip)">Fleisch</text>
 

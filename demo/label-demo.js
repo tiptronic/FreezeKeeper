@@ -40,7 +40,7 @@
             </label>
             <label>ID <input id="entry-id" value="000001" maxlength="12"></label>
             <label>Name <input id="name" value="Rindfleisch Gulasch"></label>
-            <label>Eingefroren <input id="frozen-date" value="05/12/26"></label>
+            <label>Eingefroren <input id="frozen-date" type="date" value="2026-12-05"></label>
             <label>Portionen <input id="portions" value="1"></label>
             <label data-large-only>Kategorie <input id="category" value="Fleisch"></label>
             <label data-large-only>Verbrauchen bis <input id="mhd" value="05/03/27 – 04/04/27"></label>
@@ -75,12 +75,17 @@
       let customSvg;
       let customUrl;
       let selectedTemplate = template.value;
+      const dateFormatter = new Intl.DateTimeFormat(document.documentElement.lang || navigator.language || 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const formattedFrozenDate = () => {
+        const [year, month, day] = get('frozen-date').value.split('-').map(Number);
+        return year && month && day ? dateFormatter.format(new Date(year, month - 1, day)) : '';
+      };
 
       function bindExampleValues(svg) {
         for (const id of fieldIds) {
           if (svg.querySelector(`#${id}`)) continue;
-          const sample = get(id).defaultValue;
-          const match = [...svg.querySelectorAll('text')].find(text => !text.id && text.textContent.trim() === sample);
+          const samples = id === 'frozen-date' ? [formattedFrozenDate(), '05/12/26'] : [get(id).defaultValue];
+          const match = [...svg.querySelectorAll('text')].find(text => !text.id && samples.includes(text.textContent.trim()));
           if (match) match.id = id;
         }
       }
@@ -90,7 +95,7 @@
         if (!svg) return;
         for (const id of fieldIds.slice(1)) {
           const field = svg.querySelector(`#${id}`);
-          if (field) field.textContent = get(id).value;
+          if (field) field.textContent = id === 'frozen-date' ? formattedFrozenDate() : get(id).value;
         }
         const entryId = svg.querySelector('#entry-id');
         if (entryId) {
@@ -178,6 +183,7 @@
         loadTemplate('custom');
       });
       root.querySelectorAll('.fields input').forEach(field => field.addEventListener('input', updatePreview));
+      get('frozen-date').addEventListener('change', updatePreview);
       loadTemplate(template.value);
 
       async function useFont(file) {

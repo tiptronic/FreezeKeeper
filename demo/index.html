@@ -14,7 +14,7 @@
     input[type=file] { max-width: 100%; }
     small { display: block; margin: .35rem 0 1rem; color: #526078; }
     #status { min-height: 1.5em; margin: 1rem 0; }
-    #preview svg { display: block; max-width: 100%; height: auto; border: 1px solid #bbb; }
+    #preview svg, #preview img { display: block; max-width: 100%; height: auto; border: 1px solid #bbb; }
     @media (prefers-color-scheme: dark) { body { background: #212529; color: #f8f9fa; } small { color: #adb5bd; } }
   </style>
 </head>
@@ -35,45 +35,93 @@
     <label data-large-only>Kategorie <input id="category" value="Fleisch"></label>
     <label data-large-only>Verbrauchen bis <input id="mhd" value="05/03/27 – 04/04/27"></label>
   </div>
+  <label for="svg-file">Eigene SVG-Vorlage laden</label>
+  <input id="svg-file" type="file" accept=".svg,image/svg+xml">
+  <small>Die Datei bleibt in diesem Browser-Tab.</small>
   <input id="font" type="file" aria-label="Schriftdatei laden" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
-  <small>(TTF, OTF, WOFF, WOFF2)</small>
+  <small id="font-help">(TTF, OTF, WOFF, WOFF2)</small>
   <p id="status" role="status">Vorlage wird geladen …</p>
   <div id="preview"></div>
   <script>
     const input = document.querySelector('#font');
+    const svgInput = document.querySelector('#svg-file');
     const template = document.querySelector('#template');
     const status = document.querySelector('#status');
     const preview = document.querySelector('#preview');
     let activeFace;
     let activeFontName;
     let templateLoad = 0;
+    let customSource;
+    let customSvg;
+    let customUrl;
+
+    const fieldIds = ['entry-id', 'name', 'frozen-date', 'portions', 'category', 'mhd'];
+
+    function bindExampleValues(svg) {
+      for (const id of fieldIds) {
+        if (svg.querySelector(`#${id}`)) continue;
+        const sample = document.getElementById(id).defaultValue;
+        const match = [...svg.querySelectorAll('text')].find(text => !text.id && text.textContent.trim() === sample);
+        if (match) match.id = id;
+      }
+    }
 
     function updatePreview() {
-      const svg = preview.querySelector('svg');
+      const svg = customSvg || preview.querySelector('svg');
       if (!svg) return;
       for (const id of ['name', 'frozen-date', 'portions', 'category', 'mhd']) {
         const field = svg.querySelector(`#${id}`);
         if (field) field.textContent = document.getElementById(id).value;
       }
-      const prefix = svg.id === 'small-label' ? 'ID: ' : 'FreezeKeeper   ID: ';
-      svg.querySelector('#entry-id').textContent = `${prefix}${document.getElementById('entry-id').value}`;
+      const entryId = svg.querySelector('#entry-id');
+      if (entryId) {
+        const prefix = customSvg ? entryId.dataset.prefix : svg.id === 'small-label' ? 'ID: ' : 'FreezeKeeper   ID: ';
+        entryId.textContent = `${prefix}${document.getElementById('entry-id').value}`;
+      }
+      if (customSvg) {
+        const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+        preview.querySelector('img').src = url;
+        if (customUrl) URL.revokeObjectURL(customUrl);
+        customUrl = url;
+      }
     }
 
     async function loadTemplate(filename) {
       const request = ++templateLoad;
-      document.querySelectorAll('[data-large-only]').forEach(field => field.hidden = filename.includes('label-small.svg'));
       try {
-        const response = await fetch(filename);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const source = await response.text();
+        let source = customSource;
+        if (filename !== 'custom') {
+          const response = await fetch(filename);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          source = await response.text();
+        }
         if (request !== templateLoad) return;
         const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
-        if (svg.localName !== 'svg') throw new Error('Ungültige SVG-Vorlage');
+        if (svg.localName !== 'svg' || svg.namespaceURI !== 'http://www.w3.org/2000/svg') throw new Error('Ungültige SVG-Vorlage');
+        const custom = filename === 'custom';
+        if (custom) {
+          bindExampleValues(svg);
+          const idText = svg.querySelector('#entry-id');
+          if (idText) {
+            const sample = document.getElementById('entry-id').defaultValue;
+            idText.dataset.prefix = idText.textContent.endsWith(sample) ? idText.textContent.slice(0, -sample.length) : '';
+          }
+        }
+        document.querySelectorAll('[data-large-only]').forEach(field => field.hidden = !svg.querySelector(`#${field.querySelector('input').id}`));
+        input.hidden = custom;
+        document.querySelector('#font-help').hidden = custom;
         const declaredFont = svg.getAttribute('font-family');
-        if (activeFace) svg.setAttribute('font-family', activeFace.family);
-        preview.replaceChildren(document.importNode(svg, true));
+        if (activeFace && !custom) svg.setAttribute('font-family', activeFace.family);
+        customSvg = custom ? svg : null;
+        if (customUrl) URL.revokeObjectURL(customUrl);
+        customUrl = null;
+        preview.replaceChildren(custom ? document.createElement('img') : document.importNode(svg, true));
+        if (custom) preview.querySelector('img').alt = 'Eigene SVG-Etikettvorschau';
         updatePreview();
-        status.textContent = activeFontName ? `Font: ${activeFontName}` : `Schrift in SVG: ${declaredFont}`;
+        const fieldsFound = fieldIds.filter(id => svg.querySelector(`#${id}`)).length;
+        status.textContent = custom
+          ? `Vorlage: ${template.selectedOptions[0].textContent}${fieldsFound ? '' : ' – keine Datenfelder erkannt'}`
+          : activeFontName ? `Font: ${activeFontName}` : `Schrift in SVG: ${declaredFont}`;
         console.info('[Schrift-Test] SVG geladen:', { template: filename, declaredFont, activeFont: activeFontName || declaredFont });
       } catch (error) {
         console.error('[Schrift-Test] SVG konnte nicht geladen werden:', filename, error);
@@ -82,6 +130,24 @@
     }
 
     template.addEventListener('change', () => loadTemplate(template.value));
+    svgInput.addEventListener('change', async () => {
+      const file = svgInput.files[0];
+      if (!file) return;
+      if (!/\.svg$/i.test(file.name) || file.size > 1024 * 1024) {
+        status.textContent = 'Bitte eine SVG-Datei bis 1 MB wählen.';
+        return;
+      }
+      customSource = await file.text();
+      let option = template.querySelector('option[value="custom"]');
+      if (!option) {
+        option = document.createElement('option');
+        option.value = 'custom';
+        template.add(option);
+      }
+      option.textContent = file.name;
+      template.value = 'custom';
+      loadTemplate('custom');
+    });
     document.querySelectorAll('.fields input').forEach(field => field.addEventListener('input', updatePreview));
     loadTemplate(template.value);
 

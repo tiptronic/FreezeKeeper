@@ -25,7 +25,7 @@
       <select id="template">
         <option value="../prototypes/label-normal.svg">Normal</option>
         <option value="../prototypes/label-dark.svg">Dunkel</option>
-        <option value="../prototypes/label-small.svg">Klein</option>
+        <option value="../prototypes/label-small.svg?rev=2">Klein</option>
       </select>
     </label>
     <label>ID <input id="entry-id" value="000001" maxlength="12"></label>
@@ -61,7 +61,7 @@
 
     async function loadTemplate(filename) {
       const request = ++templateLoad;
-      document.querySelectorAll('[data-large-only]').forEach(field => field.hidden = filename.endsWith('label-small.svg'));
+      document.querySelectorAll('[data-large-only]').forEach(field => field.hidden = filename.includes('label-small.svg'));
       try {
         const response = await fetch(filename);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);

@@ -145,7 +145,6 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="entwicklung">Entwicklung</h1>
-<p>FreezeKeeper verwendet derzeit Bitmap-Etiketten. SVG-Vorlagen sind ein eigenständiger Entwurf für einen möglichen weiteren Weg. Diese Seite beschreibt die beiden Ansätze und die Ergänzungen der Bestandsansicht.</p>
 <h2 id="etiketten-und-vorschau">Etiketten und Vorschau</h2>
 <h3 id="bitmappng">Bitmap/PNG</h3>
 <p>Für jede Packung wird ein PNG-Etikett gespeichert. Die Vorschau und der normale Druckdialog des Browsers verwenden dieses gespeicherte Bild. Nach einer Änderung der Packung entsteht ein neues Etikett mit einem neuen Link; ältere Etiketten bleiben erreichbar.</p>
@@ -155,20 +154,9 @@
 <p>Die Spalte <strong>Etikett</strong> zeigt eine kleine Vorschau des PNGs. Ein Klick öffnet das Etikett in voller Größe. Fehlt ein gespeichertes Etikett, erscheint an seiner Stelle ein Strich. Auf dem <a href="../images/inventory-selection.jpg">Bestands-Screenshot</a> sind die kleinen Vorschaubilder zu sehen.</p>
 <h2 id="svg">SVG</h2>
 <h3 id="templates">Templates</h3>
-<p>Eine andere Möglichkeit, Etiketten zu erzeugen, könnte SVG sein. Dabei trennt ein SVG-Template Gestaltung und Daten. SVG-Templates können mit einem beliebigen SVG-Editor gestaltet werden.
-Textfelder wie <code>name</code>, <code>category</code> oder <code>mhd</code> haben eine feste ID; beim Erzeugen des Etiketts wird ihr Text durch die Werte der Packung ersetzt.
-SVG-Templates haben den Vorteil, dass sie auflösungsunabhängig sind und in beliebigen Größen angelegt werden können.</p>
+<p>Ein SVG-Template trennt Gestaltung und Daten. Die <a href="../labels/#svg-etiketten-ausprobieren">Demo</a> ersetzt Text in Elementen mit den IDs <code>entry-id</code>, <code>name</code>, <code>frozen-date</code>, <code>portions</code>, <code>category</code> und <code>mhd</code>. Die Ausrichtung legt das SVG fest, zum Beispiel mit <code>text-anchor="end"</code> für rechtsbündigen Text.</p>
 <h4 id="beispiele">Beispiele</h4>
-<p><strong>Normal</strong> verwendet einen hellen Hintergrund; <strong>Dunkel</strong> einen dunklen Verlauf mit weißer Schrift. <strong>Klein</strong> enthält nur ID, Beschreibung, Einfrierdatum und Portionen. „QR später“ ist in den großen Vorlagen ein Platzhalter und kein funktionsfähiger Code.</p>
-<p><a href="../prototypes/label-normal.svg">Normal als SVG öffnen</a> · <a href="../prototypes/label-dark.svg">Dunkel als SVG öffnen</a> · <a href="../prototypes/label-small.svg">Klein als SVG öffnen</a></p>
-<p><img alt="Helles SVG-Etikett" src="../prototypes/label-normal.svg" /></p>
-<p><img alt="Dunkles SVG-Etikett" src="../prototypes/label-dark.svg" /></p>
-<p><img alt="Kleines SVG-Etikett" src="../prototypes/label-small.svg" /></p>
-<h3 id="schriften-und-png-erzeugung">Schriften und PNG-Erzeugung</h3>
-<p>Mit einem passenden Renderer kann die Schriftart in Templates durch eigene TTF-, OTF-, WOFF- oder WOFF2-Schriften angepasst werden.</p>
-<blockquote>
-<p>Die SVGs sind <strong>noch nicht</strong> Teil der FreezeKeeper-Etiketterzeugung.</p>
-</blockquote>
+<p><a href="../prototypes/label-normal.svg">Normal</a> · <a href="../prototypes/label-dark.svg">Dunkel</a> · <a href="../prototypes/label-small.svg">Klein</a></p>
 <h2 id="bestandsansicht">Bestandsansicht</h2>
 <h3 id="suche-spalten-und-auswahl">Suche, Spalten und Auswahl</h3>
 <p>Die Suche filtert beim Tippen nach der Beschreibung. Spaltenfilter und Sortierung wirken auf dieselbe Liste. Optionale Spalten lassen sich pro Benutzer ausblenden. Die Checkbox oben wählt nur die gerade sichtbaren Treffer aus oder ab. Die Fußleiste bezieht sich weiterhin auf alle <em>ausgewählten</em> Packungen, auch auf später ausgeblendete.</p>

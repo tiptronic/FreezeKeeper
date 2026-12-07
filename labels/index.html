@@ -146,7 +146,7 @@
 
 <h1 id="etiketten-und-drucken">Etiketten und Drucken</h1>
 <h2 id="erst-speichern-spater-drucken">Erst speichern, später drucken</h2>
-<p>Mit <strong>Speichern</strong> werden Packungen auch ohne eingerichteten Drucker erfasst. FreezeKeeper speichert für jede Packung ein PNG-Etikett und zeigt im Bestand eine anklickbare Vorschau. <strong>Etikett öffnen</strong> zeigt das gespeicherte Bild. Bei einem einzelnen Etikett enthält die Vorschau außerdem einen Direktlink, den ein anderer Rechner im lokalen Netzwerk ohne Home-Assistant-Anmeldung öffnen kann. Escape schließt die Vorschau.</p>
+<p>FreezeKeeper speichert für jeden Eintrag ein PNG-Etikett und zeigt im Bestand eine anklickbare Vorschau. <strong>Etikett öffnen</strong> zeigt das gespeicherte Bild. Bei einem einzelnen Etikett enthält die Vorschau außerdem einen Direktlink, den ein anderer Rechner öffnen kann. Escape schließt die Vorschau.</p>
 <table>
 <thead>
 <tr>
@@ -157,7 +157,7 @@
 <tbody>
 <tr>
 <td><strong>Direkt drucken</strong></td>
-<td>Sendet das Etikett an den eingerichteten Brother-Drucker. Die Aktion bleibt ohne Drucker sichtbar und zeigt dann einen Einrichtungshinweis.</td>
+<td>Sendet das Etikett an den eingerichteten (Brother)-Drucker.</td>
 </tr>
 <tr>
 <td><strong>Drucken</strong></td>
@@ -165,15 +165,15 @@
 </tr>
 <tr>
 <td><strong>Etikett öffnen</strong></td>
-<td>Öffnet die Vorschau des gespeicherten PNGs, ohne zu drucken.</td>
+<td>Öffnet die Vorschau des gespeicherten PNGs.</td>
 </tr>
 </tbody>
 </table>
-<p>Diese Aktionen sind über das Werkzeug-Symbol der Zeile, das Kontextmenü per Rechtsklick und die Fußleiste für ausgewählte Packungen erreichbar.</p>
+<p>Diese Aktionen sind über das Werkzeug-Symbol der Zeile, das Kontextmenü per Rechtsklick und die Fußleiste erreichbar.</p>
 <p>Wenn sich ein Eintrag ändert, erhält das neu erzeugte Etikett eine neue URL. So zeigt der Browser kein veraltetes Bild aus seinem Zwischenspeicher. Vorhandene PNGs und bereits gedruckte Etiketten bleiben erhalten.</p>
-<p>Lange Kategorienamen werden innerhalb des Kategoriefelds auf dem gespeicherten Etikett abgeschnitten.</p>
+<p>Lange Texte werden innerhalb der Felder auf dem gespeicherten Etikett abgeschnitten.</p>
 <h2 id="svg-etiketten-ausprobieren">SVG-Etiketten ausprobieren</h2>
-<p>In der Live-Demo kannst du die Etikettdaten ändern, zwischen <strong>Normal</strong>, <strong>Dunkel</strong> und <strong>Klein</strong> wechseln oder über <strong>Vorlage → Eigene…</strong> eine SVG-Datei laden. <strong>Klein</strong> zeigt ID und Beschreibung in einer Zeile, darunter Einfrierdatum und Portionen. Bei eigenen SVGs werden Textfelder mit den IDs <code>entry-id</code>, <code>name</code>, <code>frozen-date</code>, <code>portions</code>, <code>category</code> und <code>mhd</code> aktualisiert; die Beispielwerte aus der Demo werden auch ohne IDs erkannt. Eigene Schriftdateien kannst du mit den mitgelieferten Vorlagen testen. Die Änderungen bleiben im Browser und werden nicht in FreezeKeeper gespeichert. Die SVG-Vorlagen sind ein Entwurf; FreezeKeeper erzeugt seine Etiketten derzeit als PNG.</p>
+<p>Ändere die Etikettdaten oder lade über <strong>Vorlage → Eigene…</strong> eine SVG-Datei.</p>
 <p><fk-label-demo></fk-label-demo></p>
 <script src="../demo/label-demo.js" defer></script>
 

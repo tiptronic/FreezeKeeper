@@ -12,6 +12,10 @@
     connectedCallback() {
       if (this.shadowRoot) return;
       const root = this.attachShadow({ mode: 'open' });
+      // MkDocs sees Shadow DOM keys as coming from the host and opens its search on "s".
+      root.addEventListener('keydown', event => {
+        if (event.target.matches('input, select')) event.stopPropagation();
+      });
       root.innerHTML = `
         <style>
           :host { display: block; color-scheme: light; --fg: #172033; --muted: #526078; --field: #fff; --border: #adb5bd; --panel: rgba(0, 0, 0, .2); }

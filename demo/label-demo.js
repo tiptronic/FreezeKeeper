@@ -6,6 +6,7 @@
     small: '../prototypes/label-small.svg?rev=2',
   };
   const fieldIds = ['entry-id', 'name', 'frozen-date', 'portions', 'category', 'mhd'];
+  const shareFields = { i: 'entry-id', n: 'name', f: 'frozen-date', p: 'portions', c: 'category', m: 'mhd' };
 
   class FreezeKeeperLabelDemo extends HTMLElement {
     connectedCallback() {
@@ -68,6 +69,13 @@
       const template = get('template');
       const status = get('status');
       const preview = get('preview');
+      if (location.hash.startsWith('#fk:')) {
+        const values = new URLSearchParams(location.hash.slice(4));
+        for (const [key, id] of Object.entries(shareFields)) {
+          const value = values.get(key);
+          if (value !== null) get(id).value = value.slice(0, id === 'entry-id' ? 12 : 100);
+        }
+      }
       let activeFace;
       let activeFontName;
       let templateLoad = 0;
@@ -101,6 +109,25 @@
         if (entryId) {
           const prefix = customSvg ? entryId.dataset.prefix : svg.id === 'small-label' ? 'ID: ' : 'FreezeKeeper   ID: ';
           entryId.textContent = `${prefix}${get('entry-id').value}`;
+        }
+        const qrTarget = svg.querySelector('g#qr');
+        if (qrTarget) {
+          const url = new URL('../demo/', scriptUrl);
+          url.hash = `fk:${new URLSearchParams(Object.entries(shareFields).map(([key, id]) => [key, get(id).value]))}`;
+          try {
+            const code = qrcodegen.QrCode.encodeText(url.href, qrcodegen.QrCode.Ecc.LOW);
+            if (code.size > 57) throw new Error('QR-Code zu dicht');
+            const qr = new DOMParser().parseFromString(code.toSvgString(4), 'image/svg+xml').documentElement;
+            qr.setAttribute('width', '120');
+            qr.setAttribute('height', '120');
+            qrTarget.replaceChildren(document.importNode(qr, true));
+          } catch (error) {
+            console.warn('[Etikett-Demo] QR-Code:', error);
+            const message = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            message.setAttribute('y', '60');
+            message.textContent = error.message === 'QR-Code zu dicht' ? 'QR zu dicht' : 'QR-Fehler';
+            qrTarget.replaceChildren(message);
+          }
         }
         if (customSvg) {
           const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));

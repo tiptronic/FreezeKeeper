@@ -117,7 +117,7 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#anderungen-und-offene-fragen" class="nav-link">Änderungen und offene Fragen</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#umgesetzt-bis-zum-7-dezember-2026" class="nav-link">Umgesetzt bis zum 7. Dezember 2026</a>
+            <li class="nav-item" data-bs-level="2"><a href="#im-fork-umgesetzt" class="nav-link">Im Fork umgesetzt</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -137,8 +137,8 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="anderungen-und-offene-fragen">Änderungen und offene Fragen</h1>
-<p>Diese Übersicht beschreibt die Verbesserungen in der lokalen FreezeKeeper-Testinstanz. Die Bedienung steht auf den verlinkten Handbuchseiten. Dies ist weder ein Versionsprotokoll des Originalprojekts noch der Stand des produktiven Home Assistant Green.</p>
-<h2 id="umgesetzt-bis-zum-7-dezember-2026">Umgesetzt bis zum 7. Dezember 2026</h2>
+<p>Diese Übersicht nennt die Erweiterungen im FreezeKeeper-Fork. Die Bedienung steht auf den verlinkten Handbuchseiten.</p>
+<h2 id="im-fork-umgesetzt">Im Fork umgesetzt</h2>
 <table>
 <thead>
 <tr>
@@ -186,7 +186,7 @@
 </tbody>
 </table>
 <h2 id="getrenntes-experiment-mit-etikettvorlagen">Getrenntes Experiment mit Etikettvorlagen</h2>
-<p>Helle und dunkle SVG-Vorlagen, eine Schriftauswahl im Browser und ein Prototyp mit <code>resvg_py</code> wurden außerhalb von FreezeKeeper ausprobiert. Sie haben weder den Pillow-Renderer ersetzt noch sind sie eine Benutzereinstellung. Der oben beschriebene Etikettablauf verwendet weiterhin gespeicherte PNGs. Vorlagen und technische Details stehen unter <a href="../development/#svg-vorlagen-als-experiment">Entwicklung</a>.</p>
+<p>Helle und dunkle SVG-Vorlagen, eine Schriftauswahl im Browser und eine PNG-Erzeugung mit <code>resvg_py</code> sind getrennte Versuche. Sie haben die Bitmap-Zeichnung mit Pillow nicht ersetzt und sind keine Benutzereinstellung. Vorlagen und Ansätze stehen unter <a href="../development/#svg">Entwicklung</a>.</p>
 <h2 id="offene-entscheidungen-und-prufungen">Offene Entscheidungen und Prüfungen</h2>
 <ul>
 <li>Entscheiden, ob sowohl die Werkzeug-Aktionen in der Zeile als auch das Kontextmenü bleiben sollen.</li>
@@ -195,7 +195,7 @@
 <li>Browser- und Brother-Druck mit echter Hardware sowie eine Mehrfachentnahme mit entbehrlichen Testeinträgen prüfen.</li>
 <li>Entscheiden, wann ältere PNG-Versionen entfernt werden dürfen, ohne gespeicherte Direktlinks zu beschädigen.</li>
 </ul>
-<p>Die technischen Zusammenhänge stehen unter <a href="../development/">Entwicklung</a>; ausführliche Prüfergebnisse bleiben in der lokalen Projektübergabe. Auf dem produktiven Home Assistant Green sind diese Änderungen noch nicht installiert.</p></div>
+<p>Die verschiedenen Ansätze sind unter <a href="../development/">Entwicklung</a> beschrieben.</p></div>
             </div>
         </div>
 

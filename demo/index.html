@@ -11,7 +11,7 @@
     label { display: block; }
     [hidden] { display: none !important; }
     label input, label select { display: block; box-sizing: border-box; width: 100%; margin-top: .25rem; padding: .35rem; }
-    input[type=file] { max-width: 100%; }
+    input[type=file] { display: block; max-width: 100%; margin: .35rem 0; }
     small { display: block; margin: .35rem 0 1rem; color: #526078; }
     #status { min-height: 1.5em; margin: 1rem 0; }
     #preview svg, #preview img { display: block; max-width: 100%; height: auto; border: 1px solid #bbb; }
@@ -37,7 +37,6 @@
   </div>
   <label for="svg-file">Eigene SVG-Vorlage laden</label>
   <input id="svg-file" type="file" accept=".svg,image/svg+xml">
-  <small>Die Datei bleibt in diesem Browser-Tab.</small>
   <input id="font" type="file" aria-label="Schriftdatei laden" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
   <small id="font-help">(TTF, OTF, WOFF, WOFF2)</small>
   <p id="status" role="status">Vorlage wird geladen …</p>

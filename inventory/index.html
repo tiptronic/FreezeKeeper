@@ -129,11 +129,11 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#produkte-finden-und-auswahlen" class="nav-link">Produkte finden und auswählen</a>
+            <li class="nav-item" data-bs-level="2"><a href="#eintrage-finden-und-auswahlen" class="nav-link">Einträge finden und auswählen</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#produkte-andern" class="nav-link">Produkte ändern</a>
+            <li class="nav-item" data-bs-level="2"><a href="#eintrage-andern" class="nav-link">Einträge ändern</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -149,37 +149,37 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="bestand-und-mehrfachbearbeitung">Bestand und Mehrfachbearbeitung</h1>
-<p>Öffne das <strong>FreezeKeeper</strong>-Panel in Home Assistant und wähle <strong>Gesamtbestand</strong>. Hier siehst du alle Packungen, die derzeit eingelagert sind.</p>
+<p>Öffne das <strong>FreezeKeeper</strong>-Panel in Home Assistant und wähle <strong>Gesamtbestand</strong>. Hier siehst du alle aktiven Einträge.</p>
 <h2 id="komponenten">Komponenten</h2>
 <h3 id="gesamtbestand">Gesamtbestand</h3>
-<p>In der Kopfzeile kannst du ein neues Produkt einlagern (<strong>+</strong>), zur Entnahme wechseln (<strong>↑</strong>) oder die Einstellungen (<strong>⚙</strong>) öffnen. <strong>✕ Filter</strong> entfernt den Suchbegriff und alle Spaltenfilter. Eine bestehende Auswahl bleibt dabei erhalten.</p>
+<p>In der Kopfzeile kannst du einen neuen Eintrag anlegen (<strong>+</strong>), zur Entnahme wechseln (<strong>↑</strong>) oder die Einstellungen (<strong>⚙</strong>) öffnen. <strong>✕ Filter</strong> entfernt den Suchbegriff und alle Spaltenfilter. Eine bestehende Auswahl bleibt dabei erhalten.</p>
 <h3 id="liste">Liste</h3>
-<p>Jede Zeile steht für eine Packung. Unter der Beschreibung zeigt <code>1/3</code> beispielsweise die erste von drei gemeinsam erfassten Packungen. Das kleine Etikettbild öffnet die Vorschau; der farbige Punkt zeigt den Haltbarkeitsstatus.</p>
+<p>Jede Zeile steht für einen Eintrag. Unter der Beschreibung zeigt <code>1/3</code> beispielsweise den ersten von drei gemeinsam erfassten Einträgen. Das kleine Etikettbild öffnet die Vorschau; der farbige Punkt zeigt den Haltbarkeitsstatus.</p>
 <p>Ein Klick auf einen Spaltentitel sortiert die Liste; ein zweiter Klick kehrt die Reihenfolge um. Die Felder direkt unter den Titeln filtern die jeweilige Spalte. Über <strong>Spalten</strong> blendest du nicht benötigte Spalten aus. Checkbox und Beschreibung bleiben immer sichtbar. Die Spaltenauswahl wird in diesem Browser für deinen Home-Assistant-Benutzer gespeichert. Ein Klick außerhalb des Menüs oder Escape schließt es.</p>
 <h3 id="suchfeld">Suchfeld</h3>
 <p>Das Suchfeld <strong>Beschreibung suchen…</strong> filtert beim Tippen nach der Beschreibung. Groß- und Kleinschreibung spielen keine Rolle. Die Liste wird sofort aktualisiert, ohne an den Anfang zu springen. Suchfeld und Spaltenfilter wirken zusammen.</p>
 <h3 id="auswahl-und-fuleiste">Auswahl und Fußleiste</h3>
-<p>Die Checkbox einer Zeile wählt eine Packung aus. Die Checkbox in der Kopfzeile wählt alle gerade sichtbaren Treffer aus oder hebt deren Auswahl wieder auf. Sie ist leer, zeigt einen Haken oder einen Strich, je nachdem, ob keiner, alle oder einige der sichtbaren Einträge ausgewählt sind.</p>
-<p>Ausgewählte Packungen bleiben ausgewählt, wenn du den Suchbegriff oder einen Filter änderst. Die Fußleiste zeigt die Gesamtzahl und die Aktionen für <strong>alle</strong> ausgewählten Packungen, auch für gerade ausgeblendete. Mit <strong>✕ Aufheben</strong> löschst du die gesamte Auswahl.</p>
-<h2 id="produkte-finden-und-auswahlen">Produkte finden und auswählen</h2>
-<p>Gib zum Beispiel <strong>Brötchen</strong> in das Suchfeld ein. Die Liste zeigt sofort nur Packungen mit „Brötchen“ in der Beschreibung. Wähle die gewünschten Zeilen per Checkbox aus. Im Beispiel sind zwei von drei Packungen markiert; deshalb zeigt die Checkbox oben einen Strich.</p>
-<p><img alt="Gefilterter Bestand mit zwei von drei ausgewählten Beispiel-Packungen" src="../images/inventory-selection.jpg" /></p>
-<h2 id="produkte-andern">Produkte ändern</h2>
-<p>Wähle die Packungen aus und klicke in der Fußleiste auf <strong>Bearbeiten</strong>. Der Dialog zeigt, wie viele Einträge geändert werden. Trage nur die Werte ein, die für alle ausgewählten Packungen gelten sollen: <strong>Gefriereinheit</strong>, <strong>Beschreibung</strong>, <strong>Kategorie</strong>, <strong>Portionen</strong> oder <strong>Einfrierdatum</strong>. Leere Felder und die Auswahl <strong>Unverändert</strong> lassen den bisherigen Wert stehen.</p>
-<p>Bei einer Änderung der Kategorie oder des Einfrierdatums werden beide MHD-Daten neu berechnet. Die Packungs-IDs und die Nummerierung <code>x/y</code> bleiben erhalten.</p>
-<h3 id="beispiel-produkte-in-ein-anderes-fach-verschieben">Beispiel: Produkte in ein anderes Fach verschieben</h3>
+<p>Die Checkbox einer Zeile wählt einen Eintrag aus. Die Checkbox in der Kopfzeile wählt alle gerade sichtbaren Treffer aus oder hebt deren Auswahl wieder auf. Sie ist leer, zeigt einen Haken oder einen Strich, je nachdem, ob keiner, alle oder einige der sichtbaren Einträge ausgewählt sind.</p>
+<p>Ausgewählte Einträge bleiben ausgewählt, wenn du den Suchbegriff oder einen Filter änderst. Die Fußleiste zeigt die Gesamtzahl und die Aktionen für <strong>alle</strong> ausgewählten Einträge, auch für gerade ausgeblendete. Mit <strong>✕ Aufheben</strong> löschst du die gesamte Auswahl.</p>
+<h2 id="eintrage-finden-und-auswahlen">Einträge finden und auswählen</h2>
+<p>Gib zum Beispiel <strong>Brötchen</strong> in das Suchfeld ein. Die Liste zeigt sofort nur Einträge mit „Brötchen“ in der Beschreibung. Wähle die gewünschten Zeilen per Checkbox aus. Im Beispiel sind zwei von drei Einträgen markiert; deshalb zeigt die Checkbox oben einen Strich.</p>
+<p><img alt="Gefilterter Bestand mit zwei von drei ausgewählten Beispiel-Einträgen" src="../images/inventory-selection.jpg" /></p>
+<h2 id="eintrage-andern">Einträge ändern</h2>
+<p>Wähle die Einträge aus und klicke in der Fußleiste auf <strong>Bearbeiten</strong>. Der Dialog zeigt, wie viele Einträge geändert werden. Trage nur die Werte ein, die für alle ausgewählten Einträge gelten sollen: <strong>Gefriereinheit</strong>, <strong>Beschreibung</strong>, <strong>Kategorie</strong>, <strong>Portionen</strong> oder <strong>Einfrierdatum</strong>. Leere Felder und die Auswahl <strong>Unverändert</strong> lassen den bisherigen Wert stehen.</p>
+<p>Bei einer Änderung der Kategorie oder des Einfrierdatums werden beide MHD-Daten neu berechnet. Die Eintrags-IDs und die Nummerierung <code>x/y</code> bleiben erhalten.</p>
+<h3 id="beispiel-eintrage-in-ein-anderes-fach-verschieben">Beispiel: Einträge in ein anderes Fach verschieben</h3>
 <ol>
 <li>Suche nach der Beschreibung, zum Beispiel <strong>Brötchen</strong>.</li>
-<li>Wähle die Packungen aus, die du verschieben möchtest. Wenn alle sichtbaren Treffer betroffen sind, nutze die Checkbox in der Kopfzeile.</li>
+<li>Wähle die Einträge aus, die du verschieben möchtest. Wenn alle sichtbaren Treffer betroffen sind, nutze die Checkbox in der Kopfzeile.</li>
 <li>Wähle in der Fußleiste <strong>Bearbeiten</strong>.</li>
 <li>Wähle unter <strong>Gefriereinheit</strong> das neue Fach und lasse die übrigen Felder leer.</li>
 <li>Wähle <strong>Änderungen speichern</strong>.</li>
 </ol>
 <p><img alt="Mehrfachbearbeitung mit ausgewählter Gefriereinheit" src="../images/bulk-edit.jpg" /></p>
-<p>FreezeKeeper prüft die gesamte Auswahl vor dem Speichern. Wenn eine Packung fehlt oder bereits entnommen wurde, wird keine der ausgewählten Packungen geändert. Bei einem Fehler bleiben Eingaben und Auswahl im Dialog erhalten. <strong>Abbrechen</strong> oder Escape schließt ihn ohne Änderung.</p>
+<p>FreezeKeeper prüft die gesamte Auswahl vor dem Speichern. Wenn ein Eintrag fehlt oder bereits entnommen wurde, wird keiner der ausgewählten Einträge geändert. Bei einem Fehler bleiben Eingaben und Auswahl im Dialog erhalten. <strong>Abbrechen</strong> oder Escape schließt ihn ohne Änderung.</p>
 <h2 id="weitere-aktionen">Weitere Aktionen</h2>
-<p>Das kleine Werkzeug-Symbol am Ende einer Zeile öffnet die Aktionen für diese Packung. Am Computer erreichst du sie auch per Rechtsklick auf die Zeile. Ein Klick auf die Beschreibung öffnet kein Menü. Escape schließt ein geöffnetes Menü oder die Etikettvorschau.</p>
-<p>Sobald mindestens eine Packung ausgewählt ist, bietet die Fußleiste <strong>Bearbeiten</strong>, <strong>Entnehmen</strong>, <strong>Direkt drucken</strong>, <strong>Drucken</strong>, <strong>Etikett öffnen</strong> und <strong>Aufheben</strong> an. Bei <strong>Entnehmen</strong> bestätigst du die gesamte Auswahl, bevor sie aus dem Bestand entfernt wird. Die drei Etikettaktionen sind unter <a href="../labels/">Etiketten und Drucken</a> beschrieben.</p></div>
+<p>Das kleine Werkzeug-Symbol am Ende einer Zeile öffnet die Aktionen für diesen Eintrag. Am Computer erreichst du sie auch per Rechtsklick auf die Zeile. Ein Klick auf die Beschreibung öffnet kein Menü. Escape schließt ein geöffnetes Menü oder die Etikettvorschau.</p>
+<p>Sobald mindestens ein Eintrag ausgewählt ist, bietet die Fußleiste <strong>Bearbeiten</strong>, <strong>Entnehmen</strong>, <strong>Direkt drucken</strong>, <strong>Drucken</strong>, <strong>Etikett öffnen</strong> und <strong>Aufheben</strong> an. Bei <strong>Entnehmen</strong> bestätigst du die gesamte Auswahl, bevor sie aus dem Bestand entfernt wird. Die drei Etikettaktionen sind unter <a href="../labels/">Etiketten und Drucken</a> beschrieben.</p></div>
             </div>
         </div>
 

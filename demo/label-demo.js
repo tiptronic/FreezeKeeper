@@ -13,12 +13,12 @@
       const root = this.attachShadow({ mode: 'open' });
       root.innerHTML = `
         <style>
-          :host { display: block; color-scheme: light; --fg: #172033; --muted: #526078; --field: #fff; --border: #adb5bd; }
-          :host([data-theme="dark"]) { color-scheme: dark; --fg: #f8f9fa; --muted: #adb5bd; --field: #2b3035; --border: #6c757d; }
+          :host { display: block; color-scheme: light; --fg: #172033; --muted: #526078; --field: #fff; --border: #adb5bd; --panel: rgba(0, 0, 0, .2); }
+          :host([data-theme="dark"]) { color-scheme: dark; --fg: #f8f9fa; --muted: #adb5bd; --field: #2b3035; --border: #6c757d; --panel: rgba(255, 255, 255, .2); }
           @media (prefers-color-scheme: dark) {
-            :host(:not([data-theme])) { color-scheme: dark; --fg: #f8f9fa; --muted: #adb5bd; --field: #2b3035; --border: #6c757d; }
+            :host(:not([data-theme])) { color-scheme: dark; --fg: #f8f9fa; --muted: #adb5bd; --field: #2b3035; --border: #6c757d; --panel: rgba(255, 255, 255, .2); }
           }
-          .demo { font: 16px system-ui, sans-serif; max-width: 760px; color: var(--fg); }
+          .demo { box-sizing: border-box; font: 16px system-ui, sans-serif; max-width: 760px; padding: 16pt; border-radius: 5pt; background: var(--panel); color: var(--fg); }
           .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
           label { display: block; }
           [hidden] { display: none !important; }

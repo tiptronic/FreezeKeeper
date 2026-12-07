@@ -62,17 +62,17 @@
                     <ul class="nav navbar-nav ms-md-auto">
                         <li class="nav-item">
                             <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
-                                <i class="fa fa-search"></i> Suche
+                                <i class="fa fa-search"></i> Search
                             </a>
                         </li>
                             <li class="nav-item">
                                 <a rel="prev" class="nav-link disabled">
-                                    <i class="fa fa-arrow-left"></i> Zurück
+                                    <i class="fa fa-arrow-left"></i> Previous
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a rel="next" href="../labels/" class="nav-link">
-                                    Weiter <i class="fa fa-arrow-right"></i>
+                                    Next <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
                             <li class="nav-item dropdown">
@@ -114,7 +114,7 @@
             <div class="row">
                     <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
     <div class="navbar-header">
-        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Inhaltsverzeichnis">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
             <span class="fa fa-angle-down"></span>
         </button>
     </div>
@@ -164,8 +164,8 @@
 <p>Die Checkbox einer Zeile wählt einen Eintrag aus. Die Checkbox in der Kopfzeile wählt alle gerade sichtbaren Treffer aus oder hebt deren Auswahl wieder auf. Sie ist leer, zeigt einen Haken oder einen Strich, je nachdem, ob keiner, alle oder einige der sichtbaren Einträge ausgewählt sind.</p>
 <p>Ausgewählte Einträge bleiben ausgewählt, wenn du den Suchbegriff oder einen Filter änderst. Die Fußleiste zeigt die Gesamtzahl und die Aktionen für <strong>alle</strong> ausgewählten Einträge, auch für gerade ausgeblendete. Mit <strong>✕ Aufheben</strong> löschst du die gesamte Auswahl.</p>
 <h2 id="eintrage-finden-und-auswahlen">Einträge finden und auswählen</h2>
-<p>Gib zum Beispiel <strong>Brötchen</strong> in das Suchfeld ein. Die Liste zeigt sofort nur Einträge mit „Brötchen“ in der Beschreibung. Wähle die gewünschten Zeilen per Checkbox aus. Im Beispiel sind zwei von drei Einträgen markiert; deshalb zeigt die Checkbox oben einen Strich.</p>
-<p><img alt="Gefilterter Bestand mit zwei von drei ausgewählten Beispiel-Einträgen" src="../images/inventory-selection.jpg" /></p>
+<p>Gib zum Beispiel <strong>Brötchen</strong> in das Suchfeld ein. Die Liste zeigt sofort nur Einträge mit „Brötchen“ in der Beschreibung. Wähle die gewünschten Zeilen per Checkbox aus. Im Beispiel sind zwei von sechs Einträgen markiert; deshalb zeigt die Checkbox oben einen Strich.</p>
+<p><img alt="Gefilterter Bestand mit zwei von sechs ausgewählten Beispiel-Einträgen" src="../images/inventory-selection.jpg" /></p>
 <h2 id="eintrage-andern">Einträge ändern</h2>
 <p>Wähle die Einträge aus und klicke in der Fußleiste auf <strong>Bearbeiten</strong>. Der Dialog zeigt, wie viele Einträge geändert werden. Trage nur die Werte ein, die für alle ausgewählten Einträge gelten sollen: <strong>Gefriereinheit</strong>, <strong>Beschreibung</strong>, <strong>Kategorie</strong>, <strong>Portionen</strong> oder <strong>Einfrierdatum</strong> im Format <code>TT.MM.JJJJ</code>. Leere Felder und die Auswahl <strong>Unverändert</strong> lassen den bisherigen Wert stehen.</p>
 <p>Bei einer Änderung der Kategorie oder des Einfrierdatums werden beide MHD-Daten neu berechnet. Die Eintrags-IDs und die Nummerierung <code>x/y</code> bleiben erhalten.</p>
@@ -187,7 +187,7 @@
 
         <footer class="col-md-12">
             <hr>
-            <p>Diese Dokumentation wurde erstellt mit <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
         </footer>
         <script src="../js/bootstrap.bundle.min.js"></script>
         <script>
@@ -202,17 +202,17 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="searchModalLabel">Suche</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Von hier aus können Sie diese Dokumente durchsuchen. Geben Sie unten Ihre Suchanfrage ein.</p>
+                <p>From here you can search these documents. Enter your search terms below.</p>
                 <form>
                     <div class="form-group">
-                        <input type="search" class="form-control" placeholder="Suche..." id="mkdocs-search-query" title="Geben Sie hier ihre Suchanfrage ein">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
                     </div>
                 </form>
-                <div id="mkdocs-search-results" data-no-results-text="Keine Ergebnisse gefunden"></div>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
             </div>
             <div class="modal-footer">
             </div>
@@ -222,33 +222,33 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="keyboardModalLabel">Tastenkombinationen</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
               <table class="table">
                 <thead>
                   <tr>
-                    <th style="width: 20%;">Taste</th>
-                    <th>Aktion</th>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td class="help shortcut"><kbd>?</kbd></td>
-                    <td>Diese Hilfe anzeigen</td>
+                    <td>Open this help</td>
                   </tr>
                   <tr>
                     <td class="next shortcut"><kbd>n</kbd></td>
-                    <td>Nächste Seite</td>
+                    <td>Next page</td>
                   </tr>
                   <tr>
                     <td class="prev shortcut"><kbd>p</kbd></td>
-                    <td>Vorherige Seite</td>
+                    <td>Previous page</td>
                   </tr>
                   <tr>
                     <td class="search shortcut"><kbd>s</kbd></td>
-                    <td>Suche</td>
+                    <td>Search</td>
                   </tr>
                 </tbody>
               </table>

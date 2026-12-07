@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de" data-bs-theme="auto">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Entwicklung - FreezeKeeper</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" disabled>
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">FreezeKeeper</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Handbuch</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../inventory/" class="nav-link">Bestand</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../labels/" class="nav-link">Etiketten und Drucken</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Entwicklung</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../changes/" class="nav-link">Änderungen und offene Fragen</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Suche
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../labels/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Zurück
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../changes/" class="nav-link">
+                                    Weiter <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item dropdown">
+                              <button id="theme-menu" aria-expanded="false" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme" class="nav-link dropdown-toggle">
+                                <i class="fa-solid fa-circle-half-stroke fa-fw"></i>
+                                <span class="d-lg-none ms-2">Toggle theme</span>
+                              </button>
+                              <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                  <button class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
+                                    <i class="fa-solid fa-sun fa-fw"></i>
+                                    <span class="ms-2">Light</span>
+                                    <i class="fa-solid fa-check ms-auto d-none"></i>
+                                  </button>
+                                </li>
+                                <li>
+                                  <button class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
+                                    <i class="fa-solid fa-moon fa-fw"></i>
+                                    <span class="ms-2">Dark</span>
+                                    <i class="fa-solid fa-check ms-auto d-none"></i>
+                                  </button>
+                                </li>
+                                <li>
+                                  <button class="dropdown-item d-flex align-items-center" data-bs-theme-value="auto" aria-pressed="true">
+                                    <i class="fa-solid fa-circle-half-stroke fa-fw"></i>
+                                    <span class="ms-2">Auto</span>
+                                    <i class="fa-solid fa-check ms-auto"></i>
+                                  </button>
+                                </li>
+                              </ul>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <script src="../js/darkmode.js"></script>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Inhaltsverzeichnis">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#entwicklung" class="nav-link">Entwicklung</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#gespeicherte-etiketten-und-vorschau" class="nav-link">Gespeicherte Etiketten und Vorschau</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#bestand-und-mehrfachbearbeitung" class="nav-link">Bestand und Mehrfachbearbeitung</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#svg-vorlagen-als-experiment" class="nav-link">SVG-Vorlagen als Experiment</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#offene-arbeit" class="nav-link">Offene Arbeit</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="entwicklung">Entwicklung</h1>
+<p>Diese Seite beschreibt die Ergänzungen im FreezeKeeper-Fork und ihren technischen Stand. Die Bedienung steht unter <a href="../inventory/">Bestand</a> und <a href="../labels/">Etiketten und Drucken</a>. Die Änderungen laufen bisher in einer lokalen Home-Assistant-Testinstanz; auf dem produktiven Home Assistant Green sind sie nicht installiert.</p>
+<h2 id="gespeicherte-etiketten-und-vorschau">Gespeicherte Etiketten und Vorschau</h2>
+<p>Beim Anlegen und Abrufen aktiver Einträge erzeugt <code>label_printer.py</code> mit Pillow für jede Packung ein PNG. <code>ensure_label_images()</code> speichert es unter <code>config/www/freezekeeper-labels/</code>. Der Dienst in <code>__init__.py</code> ergänzt die Antwort um <code>label_url</code>, zum Beispiel <code>/local/freezekeeper-labels/&lt;dateiname&gt;.png</code>. Damit kann das Etikett später auch ohne eingerichteten Drucker geöffnet und gedruckt werden.</p>
+<p>Der Dateiname enthält die Packungs-ID, einen aus dem Etikettinhalt abgeleiteten Hash und eine Layout-Version. Ändert sich ein Eintrag, erhält sein Etikett eine neue URL; alte PNGs bleiben für bereits verwendete Direktlinks erhalten. Der Ordner <code>www</code> wird von Home Assistant ohne Anmeldung ausgeliefert. Im aktuellen QR-Code steht weiterhin ein Webhook-Link, der beim Aufruf sofort die Entnahme bucht. Diese Etiketten und Direktlinks sind daher nur für das vorgesehene lokale Netz gedacht.</p>
+<p>Im Panel zeigt die Spalte <strong>Etikett</strong> ein kleines, anklickbares Vorschaubild; fehlt eine <code>label_url</code>, steht dort ein Strich. Ein Klick öffnet den Dialog mit dem PNG und bei einem einzelnen Eintrag mit einem Direktlink. Die Schaltfläche <strong>Drucken</strong> verwendet das gespeicherte Bild und öffnet den Browser-Druckdialog. <strong>Direkt drucken</strong> verwendet weiterhin den Brother-Druckpfad aus <code>label_printer.py</code>. Das Bild in der Bestandsliste ist auf dem <a href="../images/inventory-selection.jpg">Screenshot des Bestands</a> zu sehen.</p>
+<table>
+<thead>
+<tr>
+<th>Teil</th>
+<th>Zuständige Datei</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PNG erzeugen, speichern und an Brother senden</td>
+<td><code>custom_components/freezekeeper/label_printer.py</code></td>
+</tr>
+<tr>
+<td><code>label_url</code> an Einträge anhängen und Dienste registrieren</td>
+<td><code>custom_components/freezekeeper/__init__.py</code></td>
+</tr>
+<tr>
+<td>Vorschaubild, Dialog und Browser-Druck</td>
+<td><code>custom_components/freezekeeper/freezekeeper-panel.html</code></td>
+</tr>
+</tbody>
+</table>
+<p>Die Panel-Datei liegt zusätzlich unter <code>www/freezekeeper-panel.html</code>. Beide Kopien müssen bei Änderungen identisch bleiben; <code>__init__.py</code> kopiert die ausgelieferte Fassung beim Start nach <code>config/www/</code> der Home-Assistant-Instanz.</p>
+<h2 id="bestand-und-mehrfachbearbeitung">Bestand und Mehrfachbearbeitung</h2>
+<p>Das Panel filtert die Liste beim Tippen nach der <strong>Beschreibung</strong>, ohne die ganze Ansicht neu aufzubauen. Weitere Filter stehen unter den Spaltenüberschriften. Optionale Spalten werden im Browser pro Home-Assistant-Benutzer gespeichert; Checkbox und Beschreibung bleiben sichtbar. Die Kopf-Checkbox wählt nur sichtbare Treffer aus oder ab, während die Fußleiste auf alle ausgewählten IDs wirkt, auch wenn ein späterer Filter einzelne Zeilen ausblendet.</p>
+<p>Ein kleines Werkzeug-Symbol am Zeilenende und ein Rechtsklick öffnen dieselben Aktionen. Für mehrere ausgewählte Packungen bietet die Fußleiste <strong>Bearbeiten</strong> an. Das Panel sendet nur ausgefüllte Felder an den Dienst <code>freezekeeper.update_entries</code>. <code>store.py</code> prüft alle IDs und Werte vor der Änderung und speichert die Einträge gemeinsam. Eine ungültige Auswahl wird vollständig abgelehnt. Bei neuer Kategorie oder neuem Einfrierdatum werden beide MHD-Daten neu berechnet; ID und Packungsnummerierung bleiben bestehen. Danach werden die betroffenen Etikett-URLs neu ermittelt.</p>
+<p>Die zugehörigen Prüfungen stehen in <code>tests/test_bulk_edit.py</code>: gezielte Änderungen, Ablehnung einer ungültigen Auswahl, MHD-Neuberechnung und neue Etikett-URL nach einer Änderung. Die <a href="../inventory/">Bedienung mit Screenshots</a> steht im Handbuch.</p>
+<h2 id="svg-vorlagen-als-experiment">SVG-Vorlagen als Experiment</h2>
+<p>Die <a href="../prototypes/label-normal.svg">helle Vorlage</a> und die <a href="../prototypes/label-dark.svg">dunkle Vorlage</a> sind Kopien aus einem <strong>separaten Prototyp</strong>, damit die Gestaltung hier sichtbar und diskutierbar ist. Beide haben dieselben Datenfelder als SVG-Element-IDs: <code>entry-id</code>, <code>name</code>, <code>frozen-date</code>, <code>portions</code>, <code>category</code> und <code>mhd</code>. Der Text wird am jeweiligen Element ersetzt; das Feld <code>category</code> ist durch <code>category-clip</code> begrenzt. Die dunkle Variante verwendet einen vertikalen Verlauf und weiße Schrift. Das Feld „QR später“ ist nur ein Platzhalter.</p>
+<p><img alt="Helle Etikettvorlage" src="../prototypes/label-normal.svg" /></p>
+<p><img alt="Dunkle Etikettvorlage" src="../prototypes/label-dark.svg" /></p>
+<p>Im separaten Prototyp füllt <code>render.py</code> die SVG-Felder aus JSON-Daten und erzeugt mit <code>resvg_py</code> ein PNG. Eine Browser-Testseite wechselt zwischen beiden Vorlagen und lädt testweise TTF-, OTF-, WOFF- oder WOFF2-Schriften. Die gewählte Schrift bleibt nur in diesem Browser-Tab. Der Python-Renderer verwendet derzeit gebündelte DejaVu-Schriften und verarbeitet nur die helle Vorlage; die Auswahl aus der Browser-Testseite wird nicht übernommen.</p>
+<p><strong>Stand:</strong> FreezeKeeper selbst verwendet weiterhin Pillow. Es gibt noch keine Vorlagen- oder Schriftauswahl in der Integration. Die SVGs sind weder Druckvorlagen des aktuellen Brother-Ablaufs noch Grundlage der gespeicherten PNGs. Vor einer Übernahme müssen Rendering, Schriftverwaltung, Druckbarkeit und der Betrieb auf Home Assistant Green geprüft werden.</p>
+<h2 id="offene-arbeit">Offene Arbeit</h2>
+<p>Die noch zu treffenden Entscheidungen stehen gesammelt unter <a href="../changes/#offene-entscheidungen-und-prufungen">Änderungen und offene Fragen</a>. Besonders wichtig sind das spätere QR-Ziel mit bestätigter Entnahme, der Umgang mit alten Etikettlinks und Tests mit echtem Drucker. Ausführliche Testnotizen liegen in der lokalen Projektübergabe; die hier veröffentlichten SVGs und Screenshots enthalten keine funktionsfähigen QR-Codes oder Zugangsdaten.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Diese Dokumentation wurde erstellt mit <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../js/theme-labels.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Suche</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
+            </div>
+            <div class="modal-body">
+                <p>Von hier aus können Sie diese Dokumente durchsuchen. Geben Sie unten Ihre Suchanfrage ein.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Suche..." id="mkdocs-search-query" title="Geben Sie hier ihre Suchanfrage ein">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Keine Ergebnisse gefunden"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Tastenkombinationen</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Taste</th>
+                    <th>Aktion</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Diese Hilfe anzeigen</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Nächste Seite</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Vorherige Seite</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Suche</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

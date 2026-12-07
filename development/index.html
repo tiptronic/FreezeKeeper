@@ -129,10 +129,6 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#offene-entscheidungen" class="nav-link">Offene Entscheidungen</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
               </ul>
             </li>
         </ul>
@@ -141,32 +137,38 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="entwicklung">Entwicklung</h1>
-<p>FreezeKeeper verwendet derzeit Bitmap-Etiketten. SVG-Vorlagen sind ein eigenständiger Entwurf für einen möglichen weiteren Weg. Diese Seite beschreibt die beiden Ansätze und die Ergänzungen der Bestandsansicht. Die <a href="../inventory/">Bedienung</a> und die <a href="../labels/">Druckaktionen</a> stehen im Handbuch.</p>
+<p>FreezeKeeper verwendet derzeit Bitmap-Etiketten. SVG-Vorlagen sind ein eigenständiger Entwurf für einen möglichen weiteren Weg. Diese Seite beschreibt die beiden Ansätze und die Ergänzungen der Bestandsansicht.</p>
 <h2 id="etiketten-und-vorschau">Etiketten und Vorschau</h2>
 <h3 id="bitmappng">Bitmap/PNG</h3>
-<p>Für jede Packung wird ein PNG-Etikett gespeichert. Es ist auch dann vorhanden, wenn kein Drucker eingerichtet oder der Drucker gerade nicht erreichbar ist. Die Vorschau und der normale Druckdialog des Browsers verwenden dieses gespeicherte Bild. Nach einer Änderung der Packung entsteht ein neues Etikett mit einem neuen Link; ältere Etiketten bleiben erreichbar.</p>
+<p>Für jede Packung wird ein PNG-Etikett gespeichert. Die Vorschau und der normale Druckdialog des Browsers verwenden dieses gespeicherte Bild. Nach einer Änderung der Packung entsteht ein neues Etikett mit einem neuen Link; ältere Etiketten bleiben erreichbar.</p>
 <h3 id="pillow">Pillow</h3>
-<p>Pillow zeichnet das Etikett als Bild: Rahmen, Text, Datumsfelder und QR-Code werden auf einer Pixel-Fläche angeordnet. Die Beschreibung kann mehrere Zeilen belegen; die Höhe des Bildes passt sich daran an. Der Kategoriename wird innerhalb seiner Tabellenzelle abgeschnitten, falls er zu lang ist. Für den direkten Brother-Druck wird das Bild mit derselben Zeichenroutine erzeugt und anschließend in Druckerdaten umgewandelt.</p>
-<p>Dieser Weg funktioniert ohne SVG-Renderer. Für ein anderes Layout müssen die Zeichenpositionen und Schriften in der Bildzeichnung angepasst werden.</p>
+<p>Pillow zeichnet das Etikett als Bild mit Rahmen, Text, Datumsfeldern und QR-Code; die Höhe des Bildes passt sich daran an. Für den Druck wird das Bild mit derselben Zeichenroutine erzeugt und anschließend in Druckerdaten umgewandelt.</p>
 <h3 id="vorschau-in-der-bestandsliste">Vorschau in der Bestandsliste</h3>
-<p>Die Spalte <strong>Etikett</strong> zeigt eine kleine Vorschau des PNGs. Ein Klick öffnet das Etikett in voller Größe; für ein einzelnes Etikett wird auch ein Direktlink angezeigt. Fehlt ein gespeichertes Etikett, erscheint an seiner Stelle ein Strich. Auf dem <a href="../images/inventory-selection.jpg">Bestands-Screenshot</a> sind die kleinen Vorschaubilder zu sehen.</p>
+<p>Die Spalte <strong>Etikett</strong> zeigt eine kleine Vorschau des PNGs. Ein Klick öffnet das Etikett in voller Größe. Fehlt ein gespeichertes Etikett, erscheint an seiner Stelle ein Strich. Auf dem <a href="../images/inventory-selection.jpg">Bestands-Screenshot</a> sind die kleinen Vorschaubilder zu sehen.</p>
 <h2 id="svg">SVG</h2>
 <h3 id="templates">Templates</h3>
-<p>Ein SVG-Template trennt Gestaltung und Daten. Textfelder wie <code>name</code>, <code>category</code> oder <code>mhd</code> haben eine feste ID; beim Erzeugen des Etiketts wird ihr Beispieltext durch die Werte der Packung ersetzt. Das Kategoriefeld hat einen Clip-Bereich, damit langer Text nicht in die nächste Zelle läuft.</p>
+<p>Eine andere Möglichkeit, Etiketten zu erzeugen, könnte SVG sein. Dabei trennt ein SVG-Template Gestaltung und Daten. SVG-Templates können mit einem beliebigen SVG-Editor gestaltet werden.
+Textfelder wie <code>name</code>, <code>category</code> oder <code>mhd</code> haben eine feste ID; beim Erzeugen des Etiketts wird ihr Text durch die Werte der Packung ersetzt.
+SVG-Templates haben den Vorteil, dass sie auflösungsunabhängig sind und in beliebigen Größen angelegt werden können.</p>
+<h4 id="beispiele">Beispiele</h4>
 <p>Die beiden Entwürfe haben dieselben Datenfelder. <strong>Normal</strong> verwendet einen hellen Hintergrund; <strong>Dunkel</strong> einen dunklen Verlauf mit weißer Schrift. „QR später“ ist ein Platzhalter und kein funktionsfähiger Code.</p>
 <p><a href="../prototypes/label-normal.svg">Normal als SVG öffnen</a> · <a href="../prototypes/label-dark.svg">Dunkel als SVG öffnen</a></p>
 <p><img alt="Helles SVG-Etikett" src="../prototypes/label-normal.svg" /></p>
 <p><img alt="Dunkles SVG-Etikett" src="../prototypes/label-dark.svg" /></p>
 <h3 id="schriften-und-png-erzeugung">Schriften und PNG-Erzeugung</h3>
-<p>Eine Browser-Demo kann zwischen den Templates wechseln und testweise eine eigene TTF-, OTF-, WOFF- oder WOFF2-Schrift laden. Diese Auswahl gilt nur für die Demo. Ein separater Versuch füllt die SVG-Felder mit Daten und wandelt die helle Vorlage mit <code>resvg_py</code> in ein PNG um. Dort werden gebündelte DejaVu-Schriften verwendet; hochgeladene Browser-Schriften werden nicht übernommen.</p>
-<p>Die SVGs sind <strong>noch nicht</strong> Teil der FreezeKeeper-Etiketterzeugung. Bevor sie die Bitmap-Zeichnung ersetzen oder ergänzen können, müssen Template-Auswahl, dauerhafte Schriftverwaltung und die Ausgabe für den Druck geklärt werden.</p>
+<p>Mit einem passenden Renderer kann die Schriftart in Templates durch eigene TTF-, OTF-, WOFF- oder WOFF2-Schriften angepasst werden.</p>
+<blockquote>
+<p>Die SVGs sind <strong>noch nicht</strong> Teil der FreezeKeeper-Etiketterzeugung.</p>
+</blockquote>
 <h2 id="bestandsansicht">Bestandsansicht</h2>
 <h3 id="suche-spalten-und-auswahl">Suche, Spalten und Auswahl</h3>
-<p>Die Suche filtert beim Tippen nach der Beschreibung. Spaltenfilter und Sortierung wirken auf dieselbe Liste. Optionale Spalten lassen sich pro Benutzer ausblenden; Checkbox und Beschreibung bleiben sichtbar. Die Checkbox oben wählt nur die gerade sichtbaren Treffer aus oder ab. Die Fußleiste bezieht sich weiterhin auf alle ausgewählten Packungen, auch auf später ausgeblendete.</p>
+<p>Die Suche filtert beim Tippen nach der Beschreibung. Spaltenfilter und Sortierung wirken auf dieselbe Liste. Optionale Spalten lassen sich pro Benutzer ausblenden. Die Checkbox oben wählt nur die gerade sichtbaren Treffer aus oder ab. Die Fußleiste bezieht sich weiterhin auf alle <em>ausgewählten</em> Packungen, auch auf später ausgeblendete.</p>
 <h3 id="aktionen-und-mehrfachbearbeitung">Aktionen und Mehrfachbearbeitung</h3>
-<p>Ein Werkzeug-Symbol am Zeilenende und ein Rechtsklick öffnen dieselben Aktionen. Für mehrere ausgewählte Packungen bietet die Fußleiste gemeinsames Bearbeiten an. Nur ausgefüllte Felder werden geändert. Ungültige Auswahlen werden vollständig abgelehnt; bei einer neuen Kategorie oder einem neuen Einfrierdatum werden die MHD-Daten neu berechnet. Die <a href="../inventory/">Anleitung mit Screenshots</a> zeigt den Ablauf.</p>
-<h2 id="offene-entscheidungen">Offene Entscheidungen</h2>
-<p>Der zukünftige QR-Ablauf, die Übernahme der SVG-Templates und der Umgang mit alten Etikettlinks stehen unter <a href="../changes/#offene-entscheidungen">Änderungen und offene Fragen</a>.</p></div>
+<p>Ein Werkzeug-Symbol am Zeilenende und ein Rechtsklick öffnen dieselben Aktionen.</p>
+<ul>
+<li>Für mehrere ausgewählte Packungen bietet die Fußleiste gemeinsames Bearbeiten an. Nur ausgefüllte Felder werden geändert.</li>
+<li>Bei einer neuen Kategorie oder einem neuen Einfrierdatum werden die MHD-Daten neu berechnet. Die <a href="../inventory/">Anleitung mit Screenshots</a> zeigt den Ablauf.</li>
+</ul></div>
             </div>
         </div>
 

@@ -9,11 +9,12 @@
     h1 { font-size: 1.5rem; }
     .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
     label { display: block; }
+    [hidden] { display: none !important; }
     label input, label select { display: block; box-sizing: border-box; width: 100%; margin-top: .25rem; padding: .35rem; }
     input[type=file] { max-width: 100%; }
     small { display: block; margin: .35rem 0 1rem; color: #526078; }
     #status { min-height: 1.5em; margin: 1rem 0; }
-    #preview svg { display: block; width: 100%; height: auto; border: 1px solid #bbb; }
+    #preview svg { display: block; max-width: 100%; height: auto; border: 1px solid #bbb; }
     @media (prefers-color-scheme: dark) { body { background: #212529; color: #f8f9fa; } small { color: #adb5bd; } }
   </style>
 </head>
@@ -24,14 +25,15 @@
       <select id="template">
         <option value="../prototypes/label-normal.svg">Normal</option>
         <option value="../prototypes/label-dark.svg">Dunkel</option>
+        <option value="../prototypes/label-small.svg">Klein</option>
       </select>
     </label>
     <label>ID <input id="entry-id" value="000001" maxlength="12"></label>
     <label>Name <input id="name" value="Rindfleisch Gulasch"></label>
     <label>Eingefroren <input id="frozen-date" value="05/12/26"></label>
     <label>Portionen <input id="portions" value="1"></label>
-    <label>Kategorie <input id="category" value="Fleisch"></label>
-    <label>Verbrauchen bis <input id="mhd" value="05/03/27 – 04/04/27"></label>
+    <label data-large-only>Kategorie <input id="category" value="Fleisch"></label>
+    <label data-large-only>Verbrauchen bis <input id="mhd" value="05/03/27 – 04/04/27"></label>
   </div>
   <input id="font" type="file" aria-label="Schriftdatei laden" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
   <small>(TTF, OTF, WOFF, WOFF2)</small>
@@ -50,13 +52,16 @@
       const svg = preview.querySelector('svg');
       if (!svg) return;
       for (const id of ['name', 'frozen-date', 'portions', 'category', 'mhd']) {
-        svg.querySelector(`#${id}`).textContent = document.getElementById(id).value;
+        const field = svg.querySelector(`#${id}`);
+        if (field) field.textContent = document.getElementById(id).value;
       }
-      svg.querySelector('#entry-id').textContent = `FreezeKeeper   ID: ${document.getElementById('entry-id').value}`;
+      const prefix = svg.id === 'small-label' ? 'ID: ' : 'FreezeKeeper   ID: ';
+      svg.querySelector('#entry-id').textContent = `${prefix}${document.getElementById('entry-id').value}`;
     }
 
     async function loadTemplate(filename) {
       const request = ++templateLoad;
+      document.querySelectorAll('[data-large-only]').forEach(field => field.hidden = filename.endsWith('label-small.svg'));
       try {
         const response = await fetch(filename);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);

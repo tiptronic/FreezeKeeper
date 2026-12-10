@@ -129,6 +129,18 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#datenmodell" class="nav-link">Datenmodell</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#bestand" class="nav-link">Bestand</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#codes-und-etiketten" class="nav-link">Codes und Etiketten</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#beispiel" class="nav-link">Beispiel</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#ubergang-vom-heutigen-modell" class="nav-link">Übergang vom heutigen Modell</a>
               <ul class="nav flex-column">
               </ul>
@@ -141,37 +153,141 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="datenmodell">Datenmodell</h1>
-<p>FreezeKeeper verwendet derzeit eine fortlaufende Zahl zugleich als interne Eintrag-ID und als Nummer auf dem Etikett. Das folgende Modell trennt diese Aufgaben. Es ist ein Entwurf und noch nicht umgesetzt.</p>
+<p>Dieses Zielmodell beschreibt die fachlichen Daten von FreezeKeeper, unabhängig davon, ob sie später in JSON oder einer Datenbank gespeichert werden. Ein <strong>Produkt</strong> beschreibt eine Sorte; ein <strong>Eintrag</strong> beschreibt genau eine eingelagerte Einheit. Mehrere Einträge können dasselbe Produkt haben, aber unterschiedliche Orte, Mengen, Daten und Etiketten.</p>
+<p><code>?</code> kennzeichnet optionale Felder. Alle internen <code>id</code>-Felder sind UUID4. Ein Datum enthält keine Uhrzeit; Zeitpunkte werden mit Zeitzone gespeichert.</p>
+<h2 id="bestand">Bestand</h2>
 <table>
 <thead>
 <tr>
 <th>Datensatz</th>
-<th>Kennung</th>
-<th>Bedeutung</th>
+<th>Felder</th>
+<th>Beziehung</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Eintrag</strong></td>
-<td>Interne, unveränderliche UUID4</td>
-<td>Ein konkreter eingelagerter Gegenstand mit Ort, Einfrierdatum, Haltbarkeit und Status.</td>
-</tr>
-<tr>
-<td><strong>Etikettcode</strong></td>
-<td>Eindeutiger Text, z. B. <code>FK-000123</code></td>
-<td>Verweist auf genau einen Eintrag. Ein Eintrag kann mehrere Codes haben, etwa eine bisherige Nummer und einen vorgedruckten Aufkleber.</td>
-</tr>
-<tr>
 <td><strong>Produkt</strong></td>
-<td>Eigene interne ID; optional EAN/GTIN</td>
-<td>Beschreibt eine Produktsorte. Mehrere Einträge können sich auf dasselbe Produkt beziehen. Selbstgekochtes braucht keine EAN.</td>
+<td><code>id: UUID</code>, <code>name: Text</code>, <code>category_id?: UUID</code></td>
+<td>Wiederverwendbare Beschreibung, auch für Selbstgekochtes ohne Barcode. Ein Produkt kann viele Einträge haben.</td>
+</tr>
+<tr>
+<td><strong>Produktcode</strong></td>
+<td><code>kind: Text</code>, <code>value: Text</code>, <code>product_id: UUID</code></td>
+<td>EAN/GTIN oder ein anderer Barcode verweist auf ein Produkt. Der Code führt damit zu allen Einträgen dieses Produkts.</td>
+</tr>
+<tr>
+<td><strong>Kategorie</strong></td>
+<td><code>id: UUID</code>, <code>name: Text</code>, <code>min_days: Integer</code>, <code>max_days: Integer</code></td>
+<td>Liefert Standardwerte für neue Einträge.</td>
+</tr>
+<tr>
+<td><strong>Lagerort</strong></td>
+<td><code>id: UUID</code>, <code>name: Text</code>, <code>kind: Gefriergerät/Fach</code>, <code>parent_id?: UUID</code>, <code>ha_device_ref?: Text</code></td>
+<td>Gefriergerät und darunter Fächer oder Schubladen. Ein Eintrag kann auf seinen aktuellen Ort verweisen.</td>
+</tr>
+<tr>
+<td><strong>Einlagerung</strong></td>
+<td><code>id: UUID</code>, <code>created_at: Zeitpunkt</code></td>
+<td>Fasst gemeinsam erfasste Einträge zusammen. <code>1/3</code> ergibt sich aus den Einträgen dieser Gruppe.</td>
 </tr>
 </tbody>
 </table>
-<p>Die UUID dient nur der Verwaltung und steht nicht auf dem Etikett. Der Etikettcode kann vor dem Eintrag gedruckt und beim ersten Erfassen mit ihm verknüpft werden. Ein einmal zugewiesener Code wird nicht für einen anderen Eintrag wiederverwendet.</p>
-<p>Ein Produktbarcode identifiziert keine einzelne Packung: Zwei gleiche Packungen haben dieselbe EAN, aber unterschiedliche Eintrag-IDs und Etikettcodes. Beim Scannen einer EAN muss deshalb zwischen einem neuen Eintrag und vorhandenen Einträgen gewählt werden.</p>
+<h3 id="eintrag">Eintrag</h3>
+<p>Ein Eintrag ist eine physische Einheit im Bestand. Seine Angaben können unabhängig von anderen Einträgen derselben Einlagerung geändert werden.</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id: UUID</code></td>
+<td>Unveränderlicher interner Schlüssel.</td>
+</tr>
+<tr>
+<td><code>product_id: UUID</code></td>
+<td>Produkt; beim Erfassen eines neuen Namens kann zugleich ein Produkt angelegt werden.</td>
+</tr>
+<tr>
+<td><code>intake_id?: UUID</code>, <code>intake_position?: Integer</code></td>
+<td>Gemeinsame Einlagerung und Position innerhalb dieser Gruppe.</td>
+</tr>
+<tr>
+<td><code>location_id?: UUID</code></td>
+<td>Aktueller Lagerort.</td>
+</tr>
+<tr>
+<td><code>description?: Text</code>, <code>quantity?: Zahl</code>, <code>unit?: Text</code></td>
+<td>Abweichende Beschreibung und Menge dieser Einheit.</td>
+</tr>
+<tr>
+<td><code>category_id?: UUID</code>, <code>frozen_on?: Datum</code>, <code>mhd_min?: Datum</code>, <code>mhd_max?: Datum</code></td>
+<td>Kategorie und konkrete Haltbarkeitsdaten dieses Eintrags.</td>
+</tr>
+<tr>
+<td><code>state: aktiv/entnommen</code></td>
+<td>Ob der Eintrag zum Bestand zählt.</td>
+</tr>
+<tr>
+<td><code>created_at: Zeitpunkt</code>, <code>updated_at?: Zeitpunkt</code>, <code>withdrawn_at?: Zeitpunkt</code></td>
+<td>Erfassung, letzte Änderung und Entnahme.</td>
+</tr>
+</tbody>
+</table>
+<p>Die Beschreibung eines Eintrags kann vom Produktnamen abweichen. Menge und Einheit beschreiben den Inhalt dieser Einheit, zum Beispiel <code>500 g</code>, <code>2 Portionen</code> oder <code>1 Stück</code>. Ein Eintrag darf zunächst ohne Kategorie, Ort oder Haltbarkeitsdaten erfasst und später ergänzt werden.</p>
+<p><code>created_at</code> hält den Zeitpunkt der Erfassung fest, das <strong>Einfrierdatum</strong> den tatsächlichen Tag des Einfrierens. <code>updated_at</code> und <code>withdrawn_at</code> beschreiben spätere Änderungen. Die MHD-Grenzen werden beim Erfassen aus Kategorie und Einfrierdatum vorgeschlagen, können pro Eintrag angepasst werden und bleiben als konkrete Daten am Eintrag gespeichert. Eine spätere Änderung der Kategorie-Regel ändert vorhandene MHD-Daten nicht ungefragt.</p>
+<h2 id="codes-und-etiketten">Codes und Etiketten</h2>
+<table>
+<thead>
+<tr>
+<th>Datensatz</th>
+<th>Felder</th>
+<th>Beziehung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Eintragcode</strong></td>
+<td><code>kind: Text</code>, <code>value: Text</code>, <code>entry_id?: UUID</code>, <code>reserved_at: Zeitpunkt</code>, <code>assigned_at?: Zeitpunkt</code></td>
+<td>Ein Etikettcode verweist auf genau einen Eintrag. Vorgedruckte Codes können zunächst ohne <code>entry_id</code> vorliegen und beim Erfassen zugeordnet werden. Ein Eintrag kann mehrere Codes haben.</td>
+</tr>
+<tr>
+<td><strong>Etikettvorlage</strong></td>
+<td><code>id: UUID</code>, <code>version: Integer</code>, <code>name: Text</code>, <code>svg: Datei</code>, <code>fonts: Dateien</code></td>
+<td>Legt das Layout fest; die Daten stammen aus Eintrag, Produkt und Code.</td>
+</tr>
+<tr>
+<td><strong>Etikettdatei</strong></td>
+<td><code>id: UUID</code>, <code>entry_id: UUID</code>, <code>code: Text</code>, <code>template_id: UUID</code>, <code>template_version: Integer</code>, <code>image: Datei</code>, <code>created_at: Zeitpunkt</code></td>
+<td>Speichert die tatsächlich erzeugte Fassung für Vorschau, späteren Druck und Nachdruck. Neue Fassungen ersetzen ältere nicht.</td>
+</tr>
+<tr>
+<td><strong>Druckauftrag</strong></td>
+<td><code>id: UUID</code>, <code>output: Text</code>, <code>state: vorgemerkt/gesendet/fehlgeschlagen</code>, <code>created_at: Zeitpunkt</code>, <code>updated_at?: Zeitpunkt</code></td>
+<td>Verweist auf eine oder mehrere Etikettdateien.</td>
+</tr>
+<tr>
+<td><strong>Druckposition</strong></td>
+<td><code>print_job_id: UUID</code>, <code>label_id: UUID</code>, <code>copies: Integer</code></td>
+<td>Ordnet einem Druckauftrag die auszugebenden Etikettdateien zu.</td>
+</tr>
+<tr>
+<td><strong>Bestandsereignis</strong></td>
+<td><code>id: UUID</code>, <code>entry_id: UUID</code>, <code>kind: Text</code>, <code>occurred_at: Zeitpunkt</code>, <code>details: Daten</code></td>
+<td>Hält Einlagern, Verschieben, Bearbeiten und Entnehmen nachvollziehbar fest.</td>
+</tr>
+</tbody>
+</table>
+<p>Die interne <code>Eintrag.id</code> ist unveränderlich und erscheint nicht auf dem Etikett. Der lesbare Etikettcode bleibt ebenfalls eindeutig und wird nach einer Entnahme nicht einem anderen Eintrag zugewiesen. Neue Etikettcodes erhalten ein eigenes Präfix, damit sie sich von Produktbarcodes unterscheiden. Beim Scannen einer EAN kann ein weiterer Eintrag angelegt oder einer der vorhandenen ausgewählt werden.</p>
+<p>Der Bestand und der Haltbarkeitsstatus sind Auswertungen: Der Bestand zählt aktive Einträge, der Status vergleicht das heutige Datum mit den MHD-Grenzen. Diese Werte brauchen keine zweite, unabhängig gepflegte Kopie.</p>
+<p>Interne IDs und Verweise bleiben stabil, auch wenn Namen geändert werden. <code>(kind, value)</code> ist bei Produktcodes und Eintragcodes jeweils eindeutig; Mengen sind positiv und die untere Haltbarkeitsgrenze liegt nicht nach der oberen. Einlagerung und zugehörige Einträge sowie ein Druckauftrag mit seinen Positionen werden jeweils gemeinsam gespeichert. Ein Bestandsereignis wird nachträglich nicht umgeschrieben.</p>
+<p>Der Status eines Gefriergeräts kann aus Home Assistant angezeigt werden. Die Verknüpfung gehört zum Lagerort; aktuelle Messwerte werden nicht auf jeden Eintrag kopiert.</p>
+<h2 id="beispiel">Beispiel</h2>
+<p>Ein Produkt „Pizza Margherita“ hat einen EAN-Code. Zwei Packungen davon sind zwei Einträge mit verschiedenen UUIDs und Etikettcodes. Sie können in unterschiedlichen Fächern liegen und verschiedene Einfrierdaten haben. Ein Scan der EAN findet das Produkt und beide Einträge; ein Scan eines Etikettcodes findet genau einen Eintrag.</p>
 <h2 id="ubergang-vom-heutigen-modell">Übergang vom heutigen Modell</h2>
-<p>Die bisherigen Nummern bleiben als Etikettcodes erhalten; bereits gedruckte Etiketten und ihre Links müssen weiter funktionieren. Jeder bestehende Eintrag erhält zusätzlich eine UUID. Vor der Umstellung muss der Nummernzähler abgesichert werden: Er lässt sich derzeit auf einen schon vergebenen Wert setzen, wodurch ein neuer Eintrag einen vorhandenen überschreiben kann.</p></div>
+<p>Heute dient eine fortlaufende Zahl zugleich als interner Schlüssel und Etikettnummer. Bei der Umstellung erhält jeder vorhandene Eintrag eine UUID; die bisherige Nummer bleibt als Eintragcode erhalten. Bereits gedruckte Etiketten und ihre Links müssen weiter funktionieren. Der aktuelle Nummernzähler muss vorher abgesichert werden, damit eine neu vergebene Nummer keinen vorhandenen Eintrag überschreibt.</p></div>
             </div>
         </div>
 

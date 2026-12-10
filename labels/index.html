@@ -186,10 +186,10 @@
 <h2 id="svg-vorlagen-als-nachster-schritt">SVG-Vorlagen als nächster Schritt</h2>
 <p>Eine SVG-Vorlage legt Aussehen und Größe des Etiketts fest. Ein Python-Skript oder Home Assistant könnte die Vorlage mit Eintragsdaten befüllen und mit <code>resvg-py</code> in der benötigten PNG-Größe rendern. Derselbe Renderer würde Vorschau und Druckbild erzeugen; ein Browser wäre dafür nicht nötig. Vorlagen und Daten könnten auch über eine CLI übergeben werden.</p>
 <p>Das PNG ließe sich speichern, im Browser drucken oder über <code>brother-ql</code> direkt an einen Brother-Drucker senden. Für Etikettenbögen müssten mehrere Etiketten zusätzlich auf einer PDF-Seite angeordnet werden; <code>resvg-py</code> erstellt den Bogen nicht selbst. Andere Druckwege, etwa IPP, sind noch offen.</p>
-<p>Eigene Schriften, etwa von Google Fonts, könnten als lokale TTF- oder OTF-Dateien über <code>font_files</code> an <code>resvg-py</code> übergeben werden. Einen Font-Upload gibt es bisher nur auf der Testseite. FreezeKeeper bietet noch keinen Upload für Vorlagen oder Schriften. Der SVG-Druckweg ist noch ein Entwurf; die gespeicherten Etiketten werden derzeit mit Pillow erzeugt.</p>
+<p>Eigene Schriften, etwa von Google Fonts, könnten als lokale TTF- oder OTF-Dateien über <code>font_files</code> an <code>resvg-py</code> übergeben werden.</p>
 <blockquote>
 <p>Aktuelles QR-Verhalten
-Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webhook-URL, die beim Öffnen sofort eine Entnahme bucht.</p>
+Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webhook-URL, die beim Öffnen sofort eine Entnahme bucht. Im Beispiel oben öffnet der QR-Code die Demo mit den eingegebenen Werten.</p>
 </blockquote>
 <p>Die geplante Trennung von interner ID und Etikettcode steht im <a href="../data-model/">Datenmodell</a>.</p></div>
             </div>

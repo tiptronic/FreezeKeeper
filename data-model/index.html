@@ -137,6 +137,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#feldnamen-im-vergleich" class="nav-link">Feldnamen im Vergleich</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#migration-vom-heutigen-modell" class="nav-link">Migration vom heutigen Modell</a>
               <ul class="nav flex-column">
               </ul>
@@ -366,6 +370,127 @@
 <p>Der Status eines Gefriergeräts/Tiefkühltruhe kann aus Home Assistant angezeigt werden (sofern es eine Integration gibt ;))</p>
 <h3 id="beispiel">Beispiel</h3>
 <p>Ein Produkt „Pizza Margherita“ hat einen EAN-Code. Zwei Packungen davon sind zwei Einträge mit verschiedenen UUIDs und Etikettcodes. Sie können in unterschiedlichen Fächern liegen und verschiedene Einfrierdaten haben. Ein Scan der EAN findet das Produkt und beide Einträge; ein Scan eines Etikettcodes findet genau einen Eintrag.</p>
+<h2 id="feldnamen-im-vergleich">Feldnamen im Vergleich</h2>
+<table>
+<thead>
+<tr>
+<th>Bereich</th>
+<th>Bisher</th>
+<th>Ziel</th>
+<th>Zusätzlich (bisher nicht vorhanden)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eintrag und Etikettcode</td>
+<td><code>entries[].id</code></td>
+<td><code>Eintrag.id</code> (UUID), <code>Eintragcode.value</code> (bisherige Nummer)</td>
+<td><code>Eintragcode.kind</code>, <code>entry_id</code>, <code>reserved_at</code>, <code>assigned_at</code></td>
+</tr>
+<tr>
+<td>Beschreibung</td>
+<td><code>description</code></td>
+<td><code>Produkt.name</code></td>
+<td><code>Produkt.id</code>, <code>Eintrag.product_id</code>, <code>Eintrag.description?</code></td>
+</tr>
+<tr>
+<td>Kategorie</td>
+<td><code>category_id</code></td>
+<td><code>Eintrag.category_id</code> (UUID)</td>
+<td><code>Produkt.category_id?</code></td>
+</tr>
+<tr>
+<td>Menge</td>
+<td><code>portions</code></td>
+<td><code>quantity</code></td>
+<td><code>unit</code></td>
+</tr>
+<tr>
+<td>Gemeinsame Erfassung</td>
+<td><code>package_index</code>, <code>package_total</code></td>
+<td>unverändert für bisherige Einträge</td>
+<td><code>Einlagerung.id</code>, <code>Einlagerung.created_at</code>, <code>Eintrag.intake_id?</code>, <code>intake_position?</code></td>
+</tr>
+<tr>
+<td>Lagerort</td>
+<td><code>freezer_unit</code></td>
+<td><code>location_id</code> (UUID)</td>
+<td><code>Lagerort.kind</code>, <code>parent_id?</code>, <code>ha_device_ref?</code></td>
+</tr>
+<tr>
+<td>Einfrierdatum</td>
+<td><code>frozen_date</code></td>
+<td><code>frozen_on</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Haltbarkeit</td>
+<td><code>mhd_min</code>, <code>mhd_max</code>, <code>traffic_light</code></td>
+<td><code>mhd_min</code>, <code>mhd_max</code>, <code>shelf_life_status</code> (berechnet)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Zustand</td>
+<td><code>status</code></td>
+<td><code>state</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Zeitpunkte</td>
+<td><code>created_at</code>, <code>updated_at?</code>, <code>withdrawn_at?</code></td>
+<td>unverändert</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Nummernvergabe</td>
+<td><code>next_id</code></td>
+<td><code>next_label_number</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Kategorien</td>
+<td><code>categories[].id</code>, <code>name</code>, <code>min_days</code>, <code>max_days</code></td>
+<td>gleiche Namen; <code>id</code> wird UUID</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Lagerorte</td>
+<td><code>freezer_units[].id</code>, <code>name</code></td>
+<td><code>Lagerort.id</code>, <code>name</code>; <code>id</code> wird UUID</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Produktbarcodes</td>
+<td>—</td>
+<td>—</td>
+<td><code>Produktcode.kind</code>, <code>value</code>, <code>product_id</code></td>
+</tr>
+<tr>
+<td>Etikettvorlage</td>
+<td>—</td>
+<td>—</td>
+<td><code>id</code>, <code>version</code>, <code>name</code>, <code>svg</code>, <code>fonts</code></td>
+</tr>
+<tr>
+<td>Etikettdatei</td>
+<td>—</td>
+<td>—</td>
+<td><code>id</code>, <code>entry_id</code>, <code>code_value</code>, <code>template_id</code>, <code>template_version</code>, <code>image</code>, <code>created_at</code></td>
+</tr>
+<tr>
+<td>Druckauftrag</td>
+<td>—</td>
+<td>—</td>
+<td><code>id</code>, <code>output</code>, <code>state</code>, <code>created_at</code>, <code>updated_at?</code></td>
+</tr>
+<tr>
+<td>Druckposition</td>
+<td>—</td>
+<td>—</td>
+<td><code>print_job_id</code>, <code>label_id</code>, <code>copies</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="migration-vom-heutigen-modell">Migration vom heutigen Modell</h2>
 <table>
 <thead>

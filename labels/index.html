@@ -62,17 +62,17 @@
                     <ul class="nav navbar-nav ms-md-auto">
                         <li class="nav-item">
                             <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
-                                <i class="fa fa-search"></i> Search
+                                <i class="fa fa-search"></i> Suche
                             </a>
                         </li>
                             <li class="nav-item">
                                 <a rel="prev" href="../inventory/" class="nav-link">
-                                    <i class="fa fa-arrow-left"></i> Previous
+                                    <i class="fa fa-arrow-left"></i> Zurück
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a rel="next" href=".." class="nav-link">
-                                    Next <i class="fa fa-arrow-right"></i>
+                                    Weiter <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
                             <li class="nav-item dropdown">
@@ -114,7 +114,7 @@
             <div class="row">
                     <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
     <div class="navbar-header">
-        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Inhaltsverzeichnis">
             <span class="fa fa-angle-down"></span>
         </button>
     </div>
@@ -130,6 +130,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#svg-etiketten-ausprobieren" class="nav-link">SVG-Etiketten ausprobieren</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#moglicher-ablauf-mit-svg-vorlagen" class="nav-link">Möglicher Ablauf mit SVG-Vorlagen</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -175,6 +179,9 @@
 <script src="../demo/label-demo.js?v=keyboard-1" defer></script>
 
 <p><a href="../demo/" target="_blank" rel="noopener">Demo in einem eigenen Tab öffnen</a></p>
+<h2 id="moglicher-ablauf-mit-svg-vorlagen">Möglicher Ablauf mit SVG-Vorlagen</h2>
+<p>Eine SVG-Vorlage könnte zusammen mit den Daten eines Eintrags an ein Python-Skript oder Home Assistant übergeben werden, auch über eine CLI. Python befüllt die Vorlage und rendert sie mit <code>resvg-py</code> in der benötigten PNG-Größe. Anschließend könnte das Etikett gespeichert, direkt gedruckt oder für einen Etikettenbogen in ein PDF gesetzt werden. Dafür wäre kein Browser erforderlich.</p>
+<p>Eigene Schriften, etwa von Google Fonts, könnten als lokale TTF- oder OTF-Dateien über <code>font_files</code> an <code>resvg-py</code> übergeben werden. Einen Font-Upload gibt es bisher nur auf der Testseite. FreezeKeeper bietet noch keinen Upload für Vorlagen oder Schriften.</p>
 <blockquote>
 <p>Aktuelles QR-Verhalten
 Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webhook-URL, die beim Öffnen sofort eine Entnahme bucht.</p>
@@ -184,7 +191,7 @@ Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webho
 
         <footer class="col-md-12">
             <hr>
-            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+            <p>Diese Dokumentation wurde erstellt mit <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
         </footer>
         <script src="../js/bootstrap.bundle.min.js"></script>
         <script>
@@ -199,17 +206,17 @@ Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webho
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="searchModalLabel">Search</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h4 class="modal-title" id="searchModalLabel">Suche</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
             </div>
             <div class="modal-body">
-                <p>From here you can search these documents. Enter your search terms below.</p>
+                <p>Von hier aus können Sie diese Dokumente durchsuchen. Geben Sie unten Ihre Suchanfrage ein.</p>
                 <form>
                     <div class="form-group">
-                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                        <input type="search" class="form-control" placeholder="Suche..." id="mkdocs-search-query" title="Geben Sie hier ihre Suchanfrage ein">
                     </div>
                 </form>
-                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+                <div id="mkdocs-search-results" data-no-results-text="Keine Ergebnisse gefunden"></div>
             </div>
             <div class="modal-footer">
             </div>
@@ -219,33 +226,33 @@ Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webho
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h4 class="modal-title" id="keyboardModalLabel">Tastenkombinationen</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>
             </div>
             <div class="modal-body">
               <table class="table">
                 <thead>
                   <tr>
-                    <th style="width: 20%;">Keys</th>
-                    <th>Action</th>
+                    <th style="width: 20%;">Taste</th>
+                    <th>Aktion</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td class="help shortcut"><kbd>?</kbd></td>
-                    <td>Open this help</td>
+                    <td>Diese Hilfe anzeigen</td>
                   </tr>
                   <tr>
                     <td class="next shortcut"><kbd>n</kbd></td>
-                    <td>Next page</td>
+                    <td>Nächste Seite</td>
                   </tr>
                   <tr>
                     <td class="prev shortcut"><kbd>p</kbd></td>
-                    <td>Previous page</td>
+                    <td>Vorherige Seite</td>
                   </tr>
                   <tr>
                     <td class="search shortcut"><kbd>s</kbd></td>
-                    <td>Search</td>
+                    <td>Suche</td>
                   </tr>
                 </tbody>
               </table>

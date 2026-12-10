@@ -129,19 +129,15 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#datenmodell" class="nav-link">Datenmodell</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#bestand" class="nav-link">Bestand</a>
+            <li class="nav-item" data-bs-level="2"><a href="#heutiges-modell" class="nav-link">Heutiges Modell</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#codes-und-etiketten" class="nav-link">Codes und Etiketten</a>
+            <li class="nav-item" data-bs-level="2"><a href="#zielmodell" class="nav-link">Zielmodell</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#beispiel" class="nav-link">Beispiel</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
-            <li class="nav-item" data-bs-level="2"><a href="#ubergang-vom-heutigen-modell" class="nav-link">Übergang vom heutigen Modell</a>
+            <li class="nav-item" data-bs-level="2"><a href="#migration-vom-heutigen-modell" class="nav-link">Migration vom heutigen Modell</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -153,9 +149,86 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="datenmodell">Datenmodell</h1>
+<h2 id="heutiges-modell">Heutiges Modell</h2>
+<p>FreezeKeeper speichert die folgenden Daten als JSON über Home Assistant:</p>
+<table>
+<thead>
+<tr>
+<th>Datensatz</th>
+<th>Gespeicherte Felder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Speicher</strong></td>
+<td><code>entries</code>, <code>categories</code>, <code>freezer_units</code>, <code>next_id: Integer</code></td>
+</tr>
+<tr>
+<td><strong>Kategorie</strong></td>
+<td><code>id: Text</code>, <code>name: Text</code>, <code>min_days: Integer</code>, <code>max_days: Integer</code></td>
+</tr>
+<tr>
+<td><strong>Gefriereinheit</strong></td>
+<td><code>id: Text</code>, <code>name: Text</code></td>
+</tr>
+<tr>
+<td><strong>Eintrag</strong></td>
+<td>Siehe Feldliste unten.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="eintrag-heute">Eintrag heute</h3>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id: Integer</code></td>
+<td>Interner Schlüssel, sichtbare Etikettnummer und Kennung im bisherigen QR-Link.</td>
+</tr>
+<tr>
+<td><code>description: Text</code>, <code>category_id: Text</code></td>
+<td>Beschreibung und Kategorie.</td>
+</tr>
+<tr>
+<td><code>portions: Integer</code></td>
+<td>Portionen pro Eintrag.</td>
+</tr>
+<tr>
+<td><code>package_index: Integer</code>, <code>package_total: Integer</code></td>
+<td>Position und Anzahl gemeinsam angelegter Einträge. Eine eigene Gruppen-ID gibt es nicht.</td>
+</tr>
+<tr>
+<td><code>freezer_unit: Text</code></td>
+<td>ID der Gefriereinheit; Geräte und Fächer sind nicht getrennt.</td>
+</tr>
+<tr>
+<td><code>frozen_date: Datum</code>, <code>mhd_min: Datum</code>, <code>mhd_max: Datum</code></td>
+<td>Einfrierdatum und berechnete Haltbarkeitsgrenzen.</td>
+</tr>
+<tr>
+<td><code>status: active/withdrawn</code></td>
+<td>Aktiv oder entnommen.</td>
+</tr>
+<tr>
+<td><code>created_at: Zeitpunkt</code>, <code>updated_at?: Zeitpunkt</code>, <code>withdrawn_at?: Zeitpunkt</code></td>
+<td>Erfassung, letzte Bearbeitung und Entnahme.</td>
+</tr>
+<tr>
+<td><code>traffic_light: green/orange/red</code></td>
+<td>Beim Speichern aus Datum und MHD berechnet; beim Laden wird der gespeicherte Wert nicht verwendet.</td>
+</tr>
+</tbody>
+</table>
+<p><code>next_id</code> vergibt neue Eintrag-IDs und kann derzeit auf einen bereits vergebenen Wert gesetzt werden.</p>
+<h2 id="zielmodell">Zielmodell</h2>
 <p>Dieses Zielmodell beschreibt die fachlichen Daten von FreezeKeeper, unabhängig davon, ob sie später in JSON oder einer Datenbank gespeichert werden. Ein <strong>Produkt</strong> beschreibt eine Sorte; ein <strong>Eintrag</strong> beschreibt genau eine eingelagerte Einheit. Mehrere Einträge können dasselbe Produkt haben, aber unterschiedliche Orte, Mengen, Daten und Etiketten.</p>
 <p><code>?</code> kennzeichnet optionale Felder. Alle internen <code>id</code>-Felder sind UUID4. Ein Datum enthält keine Uhrzeit; Zeitpunkte werden mit Zeitzone gespeichert.</p>
-<h2 id="bestand">Bestand</h2>
+<h3 id="bestand">Bestand</h3>
 <table>
 <thead>
 <tr>
@@ -192,7 +265,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="eintrag">Eintrag</h3>
+<h4 id="eintrag">Eintrag</h4>
 <p>Ein Eintrag ist eine physische Einheit im Bestand. Seine Angaben können unabhängig von anderen Einträgen derselben Einlagerung geändert werden.</p>
 <table>
 <thead>
@@ -227,8 +300,8 @@
 <td>Kategorie und konkrete Haltbarkeitsdaten dieses Eintrags.</td>
 </tr>
 <tr>
-<td><code>state: aktiv/entnommen</code></td>
-<td>Ob der Eintrag zum Bestand zählt.</td>
+<td><code>state: Integer</code></td>
+<td><code>1</code> = aktiv, <code>2</code> = entnommen; weitere Zustände können eigene Zahlencodes erhalten.</td>
 </tr>
 <tr>
 <td><code>created_at: Zeitpunkt</code>, <code>updated_at?: Zeitpunkt</code>, <code>withdrawn_at?: Zeitpunkt</code></td>
@@ -236,9 +309,9 @@
 </tr>
 </tbody>
 </table>
-<p>Die Beschreibung eines Eintrags kann vom Produktnamen abweichen. Menge und Einheit beschreiben den Inhalt dieser Einheit, zum Beispiel <code>500 g</code>, <code>2 Portionen</code> oder <code>1 Stück</code>. Ein Eintrag darf zunächst ohne Kategorie, Ort oder Haltbarkeitsdaten erfasst und später ergänzt werden.</p>
-<p><code>created_at</code> hält den Zeitpunkt der Erfassung fest, das <strong>Einfrierdatum</strong> den tatsächlichen Tag des Einfrierens. <code>updated_at</code> und <code>withdrawn_at</code> beschreiben spätere Änderungen. Die MHD-Grenzen werden beim Erfassen aus Kategorie und Einfrierdatum vorgeschlagen, können pro Eintrag angepasst werden und bleiben als konkrete Daten am Eintrag gespeichert. Eine spätere Änderung der Kategorie-Regel ändert vorhandene MHD-Daten nicht ungefragt.</p>
-<h2 id="codes-und-etiketten">Codes und Etiketten</h2>
+<p>Die Beschreibung eines Eintrags kann vom Produktnamen abweichen. Menge und Einheit beschreiben den Inhalt dieser Einheit, zum Beispiel <code>500 g</code>, <code>2 Portionen</code> oder <code>1 Stück</code>. Ein Eintrag kann ohne Kategorie, Ort oder Haltbarkeitsdaten erfasst und/oder später ergänzt werden.</p>
+<p><code>created_at</code> hält den Zeitpunkt der Erfassung fest, das <strong>Einfrierdatum</strong> den tatsächlichen Tag des Einfrierens. <code>updated_at</code> und <code>withdrawn_at</code> beschreiben spätere Änderungen am Datensatz. Die MHD-Grenzen werden beim Erfassen aus Kategorie und Einfrierdatum vorgeschlagen, können pro Eintrag angepasst werden.</p>
+<h3 id="codes-und-etiketten">Codes und Etiketten</h3>
 <table>
 <thead>
 <tr>
@@ -261,11 +334,11 @@
 <tr>
 <td><strong>Etikettdatei</strong></td>
 <td><code>id: UUID</code>, <code>entry_id: UUID</code>, <code>code: Text</code>, <code>template_id: UUID</code>, <code>template_version: Integer</code>, <code>image: Datei</code>, <code>created_at: Zeitpunkt</code></td>
-<td>Speichert die tatsächlich erzeugte Fassung für Vorschau, späteren Druck und Nachdruck. Neue Fassungen ersetzen ältere nicht.</td>
+<td>Speichert die tatsächlich erzeugte Fassung für Vorschau, späteren Druck und Nachdruck.</td>
 </tr>
 <tr>
 <td><strong>Druckauftrag</strong></td>
-<td><code>id: UUID</code>, <code>output: Text</code>, <code>state: vorgemerkt/gesendet/fehlgeschlagen</code>, <code>created_at: Zeitpunkt</code>, <code>updated_at?: Zeitpunkt</code></td>
+<td><code>id: UUID</code>, <code>output: Text</code>, <code>state: Integer</code> (<code>1</code> vorgemerkt, <code>2</code> gesendet, <code>3</code> fehlgeschlagen), <code>created_at: Zeitpunkt</code>, <code>updated_at?: Zeitpunkt</code></td>
 <td>Verweist auf eine oder mehrere Etikettdateien.</td>
 </tr>
 <tr>
@@ -273,21 +346,73 @@
 <td><code>print_job_id: UUID</code>, <code>label_id: UUID</code>, <code>copies: Integer</code></td>
 <td>Ordnet einem Druckauftrag die auszugebenden Etikettdateien zu.</td>
 </tr>
-<tr>
-<td><strong>Bestandsereignis</strong></td>
-<td><code>id: UUID</code>, <code>entry_id: UUID</code>, <code>kind: Text</code>, <code>occurred_at: Zeitpunkt</code>, <code>details: Daten</code></td>
-<td>Hält Einlagern, Verschieben, Bearbeiten und Entnehmen nachvollziehbar fest.</td>
-</tr>
 </tbody>
 </table>
 <p>Die interne <code>Eintrag.id</code> ist unveränderlich und erscheint nicht auf dem Etikett. Der lesbare Etikettcode bleibt ebenfalls eindeutig und wird nach einer Entnahme nicht einem anderen Eintrag zugewiesen. Neue Etikettcodes erhalten ein eigenes Präfix, damit sie sich von Produktbarcodes unterscheiden. Beim Scannen einer EAN kann ein weiterer Eintrag angelegt oder einer der vorhandenen ausgewählt werden.</p>
-<p>Der Bestand und der Haltbarkeitsstatus sind Auswertungen: Der Bestand zählt aktive Einträge, der Status vergleicht das heutige Datum mit den MHD-Grenzen. Diese Werte brauchen keine zweite, unabhängig gepflegte Kopie.</p>
-<p>Interne IDs und Verweise bleiben stabil, auch wenn Namen geändert werden. <code>(kind, value)</code> ist bei Produktcodes und Eintragcodes jeweils eindeutig; Mengen sind positiv und die untere Haltbarkeitsgrenze liegt nicht nach der oberen. Einlagerung und zugehörige Einträge sowie ein Druckauftrag mit seinen Positionen werden jeweils gemeinsam gespeichert. Ein Bestandsereignis wird nachträglich nicht umgeschrieben.</p>
-<p>Der Status eines Gefriergeräts kann aus Home Assistant angezeigt werden. Die Verknüpfung gehört zum Lagerort; aktuelle Messwerte werden nicht auf jeden Eintrag kopiert.</p>
-<h2 id="beispiel">Beispiel</h2>
+<p>Der Bestand und der Haltbarkeitsstatus sind Auswertungen: Der Bestand zählt aktive Einträge, der Status vergleicht das heutige Datum mit den MHD-Grenzen.</p>
+<p>Der Status eines Gefriergeräts/Tiefkühltruhe kann aus Home Assistant angezeigt werden (sofern es eine Integration gibt ;))</p>
+<h3 id="beispiel">Beispiel</h3>
 <p>Ein Produkt „Pizza Margherita“ hat einen EAN-Code. Zwei Packungen davon sind zwei Einträge mit verschiedenen UUIDs und Etikettcodes. Sie können in unterschiedlichen Fächern liegen und verschiedene Einfrierdaten haben. Ein Scan der EAN findet das Produkt und beide Einträge; ein Scan eines Etikettcodes findet genau einen Eintrag.</p>
-<h2 id="ubergang-vom-heutigen-modell">Übergang vom heutigen Modell</h2>
-<p>Heute dient eine fortlaufende Zahl zugleich als interner Schlüssel und Etikettnummer. Bei der Umstellung erhält jeder vorhandene Eintrag eine UUID; die bisherige Nummer bleibt als Eintragcode erhalten. Bereits gedruckte Etiketten und ihre Links müssen weiter funktionieren. Der aktuelle Nummernzähler muss vorher abgesichert werden, damit eine neu vergebene Nummer keinen vorhandenen Eintrag überschreibt.</p></div>
+<h2 id="migration-vom-heutigen-modell">Migration vom heutigen Modell</h2>
+<table>
+<thead>
+<tr>
+<th>Bisher</th>
+<th>Ziel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>categories</code>: <code>id</code>, <code>name</code>, <code>min_days</code>, <code>max_days</code></td>
+<td>Kategorie mit neuer UUID; Name und Haltbarkeit bleiben erhalten. Die bisherigen Text-IDs werden auf die neuen UUIDs abgebildet.</td>
+</tr>
+<tr>
+<td><code>freezer_units</code>: <code>id</code>, <code>name</code></td>
+<td>Lagerorte mit neuer UUID und gleichem Namen. Gefriergerät und Fach werden nicht automatisch aus dem Namen abgeleitet.</td>
+</tr>
+<tr>
+<td><code>entries[].id</code></td>
+<td>Neue Eintrag-UUID und Eintragcode <code>kind=legacy_fk</code> mit der bisherigen Nummer. Alte QR-Links mit <code>?id=</code> lösen weiterhin diese Nummer auf.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Produktname. Zunächst entsteht pro bisherigem Eintrag ein Produkt; gleiche Namen werden nicht ungeprüft zusammengelegt.</td>
+</tr>
+<tr>
+<td><code>category_id</code>, <code>freezer_unit</code></td>
+<td>Verweise auf die zugeordneten Kategorie- und Lagerort-UUIDs.</td>
+</tr>
+<tr>
+<td><code>portions</code></td>
+<td><code>quantity</code> mit der Einheit <code>Portionen</code>.</td>
+</tr>
+<tr>
+<td><code>package_index</code>, <code>package_total</code></td>
+<td>Einlagerungsgruppe und Position, wenn die Gruppe anhand der alten Daten vollständig und eindeutig rekonstruierbar ist.</td>
+</tr>
+<tr>
+<td><code>frozen_date</code>, <code>mhd_min</code>, <code>mhd_max</code></td>
+<td>Als konkrete Daten auf dem Eintrag erhalten.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>active</code> → <code>state=1</code>; <code>withdrawn</code> → <code>state=2</code>.</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code>, <code>withdrawn_at</code></td>
+<td>Erhalten; Zeitpunkte ohne Zeitzone werden mit der bisherigen Home-Assistant-Zeitzone interpretiert.</td>
+</tr>
+<tr>
+<td><code>traffic_light</code></td>
+<td>Aus aktuellem Datum und MHD neu berechnet.</td>
+</tr>
+<tr>
+<td><code>next_id</code></td>
+<td>Zähler für neue Etikettnummern; mindestens eins höher als jede bereits vergebene Nummer.</td>
+</tr>
+</tbody>
+</table>
+<p>Eine nicht eindeutig rekonstruierbare Einlagerungsgruppe stoppt die Migration zur Klärung; ihre <code>package_index</code>- und <code>package_total</code>-Werte werden nicht verworfen. Vor der Umstellung wird der bisherige Speicher gesichert. Vorhandene PNGs und bereits gedruckte Links bleiben erreichbar.</p></div>
             </div>
         </div>
 

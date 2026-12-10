@@ -261,7 +261,7 @@
 <tr>
 <td><strong>Einlagerung</strong></td>
 <td><code>id: UUID</code>, <code>created_at: Zeitpunkt</code></td>
-<td>Fasst gemeinsam erfasste Einträge zusammen. <code>1/3</code> ergibt sich aus den Einträgen dieser Gruppe.</td>
+<td>Fasst künftig gemeinsam erfasste Einträge zusammen. <code>1/3</code> ergibt sich aus den Einträgen dieser Gruppe.</td>
 </tr>
 </tbody>
 </table>
@@ -286,6 +286,10 @@
 <tr>
 <td><code>intake_id?: UUID</code>, <code>intake_position?: Integer</code></td>
 <td>Gemeinsame Einlagerung und Position innerhalb dieser Gruppe.</td>
+</tr>
+<tr>
+<td><code>legacy_package_index?: Integer</code>, <code>legacy_package_total?: Integer</code></td>
+<td>Bisherige Gruppierungsangaben und Anzeige <code>x/y</code>, solange ein alter Eintrag keiner Einlagerung zugeordnet ist.</td>
 </tr>
 <tr>
 <td><code>location_id?: UUID</code></td>
@@ -388,7 +392,7 @@
 </tr>
 <tr>
 <td><code>package_index</code>, <code>package_total</code></td>
-<td>Einlagerungsgruppe und Position, wenn die Gruppe anhand der alten Daten vollständig und eindeutig rekonstruierbar ist.</td>
+<td>Unverändert als <code>legacy_package_index</code> und <code>legacy_package_total</code> am Eintrag erhalten. <code>intake_id</code> bleibt für alte Einträge zunächst leer.</td>
 </tr>
 <tr>
 <td><code>frozen_date</code>, <code>mhd_min</code>, <code>mhd_max</code></td>
@@ -410,9 +414,12 @@
 <td><code>next_id</code></td>
 <td>Zähler für neue Etikettnummern; mindestens eins höher als jede bereits vergebene Nummer.</td>
 </tr>
+<tr>
+<td>Vorhandene PNG-Etiketten</td>
+<td>Dateien und Links bleiben erhalten.</td>
+</tr>
 </tbody>
-</table>
-<p>Eine nicht eindeutig rekonstruierbare Einlagerungsgruppe stoppt die Migration zur Klärung; ihre <code>package_index</code>- und <code>package_total</code>-Werte werden nicht verworfen. Vor der Umstellung wird der bisherige Speicher gesichert. Vorhandene PNGs und bereits gedruckte Links bleiben erreichbar.</p></div>
+</table></div>
             </div>
         </div>
 

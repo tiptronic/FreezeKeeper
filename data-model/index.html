@@ -288,8 +288,8 @@
 <td>Gemeinsame Einlagerung und Position innerhalb dieser Gruppe.</td>
 </tr>
 <tr>
-<td><code>legacy_package_index?: Integer</code>, <code>legacy_package_total?: Integer</code></td>
-<td>Bisherige Gruppierungsangaben und Anzeige <code>x/y</code>, solange ein alter Eintrag keiner Einlagerung zugeordnet ist.</td>
+<td><code>package_index?: Integer</code>, <code>package_total?: Integer</code></td>
+<td>Bisherige Gruppierungsangaben und Anzeige <code>x/y</code> für alte Einträge ohne <code>intake_id</code>.</td>
 </tr>
 <tr>
 <td><code>location_id?: UUID</code></td>
@@ -353,7 +353,7 @@
 </tbody>
 </table>
 <p>Die interne <code>Eintrag.id</code> ist unveränderlich und erscheint nicht auf dem Etikett. Jeder zugewiesene Etikettcode verweist auf genau einen Eintrag und wird nach einer Entnahme nicht neu vergeben. Beim Scannen einer EAN kann ein weiterer Eintrag angelegt oder einer der vorhandenen ausgewählt werden.</p>
-<p>Der Bestand und der Haltbarkeitsstatus sind Auswertungen: Der Bestand zählt aktive Einträge, der Status vergleicht das heutige Datum mit den MHD-Grenzen.</p>
+<p>Der Bestand und der Haltbarkeitsstatus sind Auswertungen: Der Bestand zählt aktive Einträge. <code>shelf_life_status</code> und die angezeigte Tageszahl ergeben sich aus dem heutigen Datum und den MHD-Grenzen. Ohne MHD ist der Haltbarkeitsstatus unbekannt; die Farbe ist nur Darstellung.</p>
 <p>Der Status eines Gefriergeräts/Tiefkühltruhe kann aus Home Assistant angezeigt werden (sofern es eine Integration gibt ;))</p>
 <h3 id="beispiel">Beispiel</h3>
 <p>Ein Produkt „Pizza Margherita“ hat einen EAN-Code. Zwei Packungen davon sind zwei Einträge mit verschiedenen UUIDs und Etikettcodes. Sie können in unterschiedlichen Fächern liegen und verschiedene Einfrierdaten haben. Ein Scan der EAN findet das Produkt und beide Einträge; ein Scan eines Etikettcodes findet genau einen Eintrag.</p>
@@ -392,7 +392,7 @@
 </tr>
 <tr>
 <td><code>package_index</code>, <code>package_total</code></td>
-<td>Unverändert als <code>legacy_package_index</code> und <code>legacy_package_total</code> am Eintrag erhalten. <code>intake_id</code> bleibt für alte Einträge zunächst leer.</td>
+<td>Unverändert am Eintrag erhalten. <code>intake_id</code> bleibt für alte Einträge zunächst leer.</td>
 </tr>
 <tr>
 <td><code>frozen_date</code>, <code>mhd_min</code>, <code>mhd_max</code></td>
@@ -408,7 +408,7 @@
 </tr>
 <tr>
 <td><code>traffic_light</code></td>
-<td>Aus aktuellem Datum und MHD neu berechnet.</td>
+<td>Wird nicht übernommen. <code>shelf_life_status</code> wird aus aktuellem Datum und MHD neu berechnet.</td>
 </tr>
 <tr>
 <td><code>next_id</code></td>

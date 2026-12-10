@@ -226,7 +226,7 @@
 </table>
 <p><code>next_id</code> vergibt neue Eintrag-IDs und kann derzeit auf einen bereits vergebenen Wert gesetzt werden.</p>
 <h2 id="zielmodell">Zielmodell</h2>
-<p>Dieses Zielmodell beschreibt die fachlichen Daten von FreezeKeeper, unabhängig davon, ob sie später in JSON oder einer Datenbank gespeichert werden. Ein <strong>Produkt</strong> beschreibt eine Sorte; ein <strong>Eintrag</strong> beschreibt genau eine eingelagerte Einheit. Mehrere Einträge können dasselbe Produkt haben, aber unterschiedliche Orte, Mengen, Daten und Etiketten.</p>
+<p>Vorschlag für flexibleres Modell: Ein <strong>Produkt</strong> beschreibt eine Sorte; ein <strong>Eintrag</strong> beschreibt genau eine eingelagerte Einheit.</p>
 <p><code>?</code> kennzeichnet optionale Felder. Alle internen <code>id</code>-Felder sind UUID4. Ein Datum enthält keine Uhrzeit; Zeitpunkte werden mit Zeitzone gespeichert.</p>
 <h3 id="bestand">Bestand</h3>
 <table>
@@ -266,7 +266,7 @@
 </tbody>
 </table>
 <h4 id="eintrag">Eintrag</h4>
-<p>Ein Eintrag ist eine physische Einheit im Bestand. Seine Angaben können unabhängig von anderen Einträgen derselben Einlagerung geändert werden.</p>
+<p>Ein Eintrag ist eine physische Einheit im Bestand.</p>
 <table>
 <thead>
 <tr>
@@ -327,8 +327,8 @@
 <tbody>
 <tr>
 <td><strong>Eintragcode</strong></td>
-<td><code>kind: Text</code>, <code>value: Text</code>, <code>entry_id?: UUID</code>, <code>reserved_at: Zeitpunkt</code>, <code>assigned_at?: Zeitpunkt</code></td>
-<td>Ein Etikettcode verweist auf genau einen Eintrag. Vorgedruckte Codes können zunächst ohne <code>entry_id</code> vorliegen und beim Erfassen zugeordnet werden. Ein Eintrag kann mehrere Codes haben.</td>
+<td><code>kind: Text</code>, <code>value: Text</code> (eindeutig), <code>entry_id?: UUID</code> (eindeutig), <code>reserved_at: Zeitpunkt</code>, <code>assigned_at?: Zeitpunkt</code></td>
+<td>Ein Eintrag hat höchstens einen Etikettcode. Vorgedruckte Codes können zunächst ohne <code>entry_id</code> vorliegen und beim Erfassen zugeordnet werden.</td>
 </tr>
 <tr>
 <td><strong>Etikettvorlage</strong></td>
@@ -352,7 +352,7 @@
 </tr>
 </tbody>
 </table>
-<p>Die interne <code>Eintrag.id</code> ist unveränderlich und erscheint nicht auf dem Etikett. Der lesbare Etikettcode bleibt ebenfalls eindeutig und wird nach einer Entnahme nicht einem anderen Eintrag zugewiesen. Neue Etikettcodes erhalten ein eigenes Präfix, damit sie sich von Produktbarcodes unterscheiden. Beim Scannen einer EAN kann ein weiterer Eintrag angelegt oder einer der vorhandenen ausgewählt werden.</p>
+<p>Die interne <code>Eintrag.id</code> ist unveränderlich und erscheint nicht auf dem Etikett. Jeder zugewiesene Etikettcode verweist auf genau einen Eintrag und wird nach einer Entnahme nicht neu vergeben. Beim Scannen einer EAN kann ein weiterer Eintrag angelegt oder einer der vorhandenen ausgewählt werden.</p>
 <p>Der Bestand und der Haltbarkeitsstatus sind Auswertungen: Der Bestand zählt aktive Einträge, der Status vergleicht das heutige Datum mit den MHD-Grenzen.</p>
 <p>Der Status eines Gefriergeräts/Tiefkühltruhe kann aus Home Assistant angezeigt werden (sofern es eine Integration gibt ;))</p>
 <h3 id="beispiel">Beispiel</h3>

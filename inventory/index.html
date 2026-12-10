@@ -127,12 +127,8 @@
     <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
         <ul class="nav flex-column">
             
-            <li class="nav-item" data-bs-level="1"><a href="#bestand-und-mehrfachbearbeitung" class="nav-link">Bestand und Mehrfachbearbeitung</a>
+            <li class="nav-item" data-bs-level="1"><a href="#komponenten" class="nav-link">Komponenten</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#komponenten" class="nav-link">Komponenten</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
             <li class="nav-item" data-bs-level="2"><a href="#eintrage-finden-und-auswahlen" class="nav-link">Einträge finden und auswählen</a>
               <ul class="nav flex-column">
               </ul>
@@ -152,9 +148,7 @@
 </div></div>
                     <div class="col-md-9" role="main">
 
-<h1 id="bestand-und-mehrfachbearbeitung">Bestand und Mehrfachbearbeitung</h1>
-<p>Öffne das <strong>FreezeKeeper</strong>-Panel in Home Assistant und wähle <strong>Gesamtbestand</strong>. Hier siehst du alle aktiven Einträge.</p>
-<h2 id="komponenten">Komponenten</h2>
+<h1 id="komponenten">Komponenten</h1>
 <h3 id="gesamtbestand">Gesamtbestand</h3>
 <p>In der Kopfzeile kannst du einen neuen Eintrag anlegen (<strong>+</strong>), zur Entnahme wechseln (<strong>↑</strong>) oder die Einstellungen (<strong>⚙</strong>) öffnen. <strong>Filter löschen</strong> entfernt den Suchbegriff und alle Filter; ohne aktive Filter ist der Button deaktiviert. Eine bestehende Auswahl bleibt dabei erhalten.</p>
 <h3 id="liste">Liste</h3>
@@ -163,16 +157,18 @@
 <p>Unter <strong>Status</strong> wählst du <strong>Alle</strong>, <strong>Haltbar</strong>, <strong>Jetzt verbrauchen</strong> oder <strong>Zeitraum vorbei</strong>.</p>
 <p><strong>Eingefroren</strong> ist das eingegebene Einfrierdatum. <strong>Erstellt</strong> zeigt, wann der Eintrag erfasst wurde; <strong>Geändert</strong> zeigt die letzte Bearbeitung und bis dahin einen Strich. Alle drei Daten sind über <strong>Spalten</strong> ein- und ausblendbar.</p>
 <h3 id="suchfeld">Suchfeld</h3>
-<p>Das Suchfeld <strong>Beschreibung suchen…</strong> bietet dieselbe Suche wie der Filter in der Spalte <strong>Beschreibung</strong>. Es ist besser sichtbar und deshalb leichter zu finden.</p>
+<p>Ich persönlich würde ein Suchfeld (hier: <strong>Beschreibung suchen…</strong>) bevorzugen (oder zusätzlich anzeigen). Es bietet dieselbe Suche wie der Filter in der Spalte <strong>Beschreibung</strong>, ist m.E. benutzerfreundlicher und besser sichtbar. Der Spaltenfilter kann parallel benutzt werden.</p>
 <h3 id="auswahl-und-fuleiste">Auswahl und Fußleiste</h3>
 <p>Die Checkbox einer Zeile wählt einen Eintrag aus. Die Checkbox in der Kopfzeile wählt alle gerade sichtbaren Treffer aus oder hebt deren Auswahl wieder auf. Sie ist leer, zeigt einen Haken oder einen Strich, je nachdem, ob keiner, alle oder einige der sichtbaren Einträge ausgewählt sind.</p>
-<p>Ausgewählte Einträge bleiben ausgewählt, wenn du den Suchbegriff oder einen Filter änderst. Die Fußleiste zeigt die Gesamtzahl und die Aktionen für <strong>alle</strong> ausgewählten Einträge, auch für gerade ausgeblendete. Mit <strong>✕ Aufheben</strong> löschst du die gesamte Auswahl.</p>
+<p>Ausgewählte Einträge bleiben auch ausgewählt, wenn du den Suchbegriff oder einen Filter änderst. Die Fußleiste zeigt die Gesamtzahl und die Aktionen für <strong>alle</strong> ausgewählten Einträge, auch für gerade ausgeblendete. Mit <strong>✕ Aufheben</strong> löschst du die gesamte Auswahl.</p>
 <h2 id="eintrage-finden-und-auswahlen">Einträge finden und auswählen</h2>
 <p>Gib zum Beispiel <strong>Brötchen</strong> in das Suchfeld ein. Die Liste zeigt sofort nur Einträge mit „Brötchen“ in der Beschreibung. Wähle die gewünschten Zeilen per Checkbox aus. Im Beispiel sind zwei von sechs Einträgen markiert; deshalb zeigt die Checkbox oben einen Strich.</p>
 <p><img alt="Gefilterter Bestand mit zwei von sechs ausgewählten Beispiel-Einträgen" src="../images/inventory-selection.jpg" /></p>
 <h2 id="eintrage-andern">Einträge ändern</h2>
-<p>Wähle die Einträge aus und klicke in der Fußleiste auf <strong>Bearbeiten</strong>. Der Dialog zeigt, wie viele Einträge geändert werden. Trage nur die Werte ein, die für alle ausgewählten Einträge gelten sollen: <strong>Gefriereinheit</strong>, <strong>Beschreibung</strong>, <strong>Kategorie</strong>, <strong>Portionen</strong> oder <strong>Einfrierdatum</strong> im Format <code>TT.MM.JJJJ</code>. Leere Felder und die Auswahl <strong>Unverändert</strong> lassen den bisherigen Wert stehen.</p>
+<p>Man kann einen oder mehrere Einträge bearbeiten, indem man in der Fußleiste auf <strong>Bearbeiten</strong> klickt. Der Dialog zeigt, wie viele Einträge geändert werden. Hier werden die Werte eingetragen, die bei allen ausgewählten Einträgen geändert werden sollen. Die Auswahl <strong>Unverändert</strong> läßt den bisherigen Wert stehen.</p>
+<blockquote>
 <p>Bei einer Änderung der Kategorie oder des Einfrierdatums werden beide MHD-Daten neu berechnet. Die Eintrags-IDs und die Nummerierung <code>x/y</code> bleiben erhalten.</p>
+</blockquote>
 <h3 id="beispiel-eintrage-in-ein-anderes-fach-verschieben">Beispiel: Einträge in ein anderes Fach verschieben</h3>
 <ol>
 <li>Suche nach der Beschreibung, zum Beispiel <strong>Brötchen</strong>.</li>

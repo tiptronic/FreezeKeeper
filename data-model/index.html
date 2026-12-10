@@ -308,6 +308,10 @@
 <td><code>1</code> = aktiv, <code>2</code> = entnommen; weitere Zustände können eigene Zahlencodes erhalten.</td>
 </tr>
 <tr>
+<td><code>shelf_life_status: Text</code> (berechnet)</td>
+<td>Haltbarkeitsstatus aus dem heutigen Datum und den MHD-Grenzen; ohne MHD unbekannt.</td>
+</tr>
+<tr>
 <td><code>created_at: Zeitpunkt</code>, <code>updated_at?: Zeitpunkt</code>, <code>withdrawn_at?: Zeitpunkt</code></td>
 <td>Erfassung, letzte Änderung und Entnahme.</td>
 </tr>
@@ -337,7 +341,7 @@
 </tr>
 <tr>
 <td><strong>Etikettdatei</strong></td>
-<td><code>id: UUID</code>, <code>entry_id: UUID</code>, <code>code: Text</code>, <code>template_id: UUID</code>, <code>template_version: Integer</code>, <code>image: Datei</code>, <code>created_at: Zeitpunkt</code></td>
+<td><code>id: UUID</code>, <code>entry_id: UUID</code>, <code>code_value: Text</code>, <code>template_id: UUID</code>, <code>template_version: Integer</code>, <code>image: Datei</code>, <code>created_at: Zeitpunkt</code></td>
 <td>Speichert die tatsächlich erzeugte Fassung für Vorschau, späteren Druck und Nachdruck.</td>
 </tr>
 <tr>
@@ -350,10 +354,15 @@
 <td><code>print_job_id: UUID</code>, <code>label_id: UUID</code>, <code>copies: Integer</code></td>
 <td>Ordnet einem Druckauftrag die auszugebenden Etikettdateien zu.</td>
 </tr>
+<tr>
+<td><strong>Nummernzähler</strong></td>
+<td><code>next_label_number: Integer</code></td>
+<td>Vergibt fortlaufende Etikettnummern unabhängig von der Eintrag-ID.</td>
+</tr>
 </tbody>
 </table>
 <p>Die interne <code>Eintrag.id</code> ist unveränderlich und erscheint nicht auf dem Etikett. Jeder zugewiesene Etikettcode verweist auf genau einen Eintrag und wird nach einer Entnahme nicht neu vergeben. Beim Scannen einer EAN kann ein weiterer Eintrag angelegt oder einer der vorhandenen ausgewählt werden.</p>
-<p>Der Bestand und der Haltbarkeitsstatus sind Auswertungen: Der Bestand zählt aktive Einträge. <code>shelf_life_status</code> und die angezeigte Tageszahl ergeben sich aus dem heutigen Datum und den MHD-Grenzen. Ohne MHD ist der Haltbarkeitsstatus unbekannt; die Farbe ist nur Darstellung.</p>
+<p>Der Bestand zählt aktive Einträge. Die angezeigte Tageszahl ergibt sich aus dem heutigen Datum und den MHD-Grenzen; die Farbe ist nur Darstellung.</p>
 <p>Der Status eines Gefriergeräts/Tiefkühltruhe kann aus Home Assistant angezeigt werden (sofern es eine Integration gibt ;))</p>
 <h3 id="beispiel">Beispiel</h3>
 <p>Ein Produkt „Pizza Margherita“ hat einen EAN-Code. Zwei Packungen davon sind zwei Einträge mit verschiedenen UUIDs und Etikettcodes. Sie können in unterschiedlichen Fächern liegen und verschiedene Einfrierdaten haben. Ein Scan der EAN findet das Produkt und beide Einträge; ein Scan eines Etikettcodes findet genau einen Eintrag.</p>
@@ -384,7 +393,7 @@
 </tr>
 <tr>
 <td><code>category_id</code>, <code>freezer_unit</code></td>
-<td>Verweise auf die zugeordneten Kategorie- und Lagerort-UUIDs.</td>
+<td><code>category_id</code> und <code>location_id</code> mit den zugeordneten UUIDs.</td>
 </tr>
 <tr>
 <td><code>portions</code></td>
@@ -396,7 +405,7 @@
 </tr>
 <tr>
 <td><code>frozen_date</code>, <code>mhd_min</code>, <code>mhd_max</code></td>
-<td>Als konkrete Daten auf dem Eintrag erhalten.</td>
+<td><code>frozen_date</code> → <code>frozen_on</code>; <code>mhd_min</code> und <code>mhd_max</code> bleiben erhalten.</td>
 </tr>
 <tr>
 <td><code>status</code></td>
@@ -412,7 +421,7 @@
 </tr>
 <tr>
 <td><code>next_id</code></td>
-<td>Zähler für neue Etikettnummern; mindestens eins höher als jede bereits vergebene Nummer.</td>
+<td><code>next_label_number</code>; mindestens eins höher als jede bereits vergebene Nummer.</td>
 </tr>
 <tr>
 <td>Vorhandene PNG-Etiketten</td>

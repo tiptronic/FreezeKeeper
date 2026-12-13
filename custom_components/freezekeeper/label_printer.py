@@ -186,6 +186,22 @@ def build_label_image(
     return img
 
 
+THUMB_SIZE = (240, 240)
+
+
+def _save_png(image: Image.Image, path: Path) -> None:
+    """Write atomically so a half-written PNG is never served."""
+    temp_name = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".label-", suffix=".png", delete=False) as temp:
+            temp_name = temp.name
+            image.save(temp, format="PNG")
+        os.replace(temp_name, path)
+    finally:
+        if temp_name and os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
 def ensure_label_images(
     entries: list[FreezeEntry],
     categories: dict[str, FreezeCategory],
@@ -219,15 +235,15 @@ def ensure_label_images(
                 unit.name if unit else entry.freezer_unit,
                 qr_url,
             )
-            temp_name = None
-            try:
-                with tempfile.NamedTemporaryFile(dir=label_dir, prefix=".label-", suffix=".png", delete=False) as temp:
-                    temp_name = temp.name
-                    image.save(temp, format="PNG")
-                os.replace(temp_name, path)
-            finally:
-                if temp_name and os.path.exists(temp_name):
-                    os.unlink(temp_name)
+            _save_png(image, path)
+        # Small copy for the grid/list, same name in thumbs/; also backfills older labels.
+        thumb_path = label_dir / "thumbs" / name
+        if not thumb_path.exists():
+            thumb_path.parent.mkdir(exist_ok=True)
+            with Image.open(path) as full:
+                thumb = full.convert("RGB")
+            thumb.thumbnail(THUMB_SIZE)
+            _save_png(thumb, thumb_path)
         urls[entry.id] = f"/local/freezekeeper-labels/{name}"
     return urls
 

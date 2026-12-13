@@ -41,13 +41,17 @@ class FreezeCategory:
 class FreezerUnit:
     id: str
     name: str
+    short_name: str = ""  # optional, e.g. "TK-1"; shown in the quick filters
 
     def to_dict(self) -> dict[str, Any]:
-        return {"id": self.id, "name": self.name}
+        data = {"id": self.id, "name": self.name}
+        if self.short_name:
+            data["short_name"] = self.short_name
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> FreezerUnit:
-        return cls(id=data["id"], name=data["name"])
+        return cls(id=data["id"], name=data["name"], short_name=data.get("short_name", ""))
 
 
 @dataclass

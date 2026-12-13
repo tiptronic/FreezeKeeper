@@ -177,6 +177,12 @@ upsert_freezer_unit:
       example: "Tiefkühlschrank Keller"
       selector:
         text:
+    short_name:
+      name: Kurzname
+      required: false
+      example: "TK-1"
+      selector:
+        text:
 
 delete_freezer_unit:
   name: Gefriereinheit löschen

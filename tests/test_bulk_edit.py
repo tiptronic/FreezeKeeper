@@ -73,3 +73,23 @@ class BulkEditTest(unittest.IsolatedAsyncioTestCase):
             self.assertNotEqual(before, after)
             self.assertTrue((Path(directory) / before.rsplit("/", 1)[-1]).exists())
             self.assertTrue((Path(directory) / after.rsplit("/", 1)[-1]).exists())
+
+    def test_label_gets_small_thumbnail_and_old_labels_are_backfilled(self):
+        from PIL import Image
+        entry = self.store._entries[1]
+        with tempfile.TemporaryDirectory() as directory:
+            args = (self.store._categories, self.store._freezer_units, Path(directory),
+                    "http://ha.test/api/webhook/test", "test")
+            name = ensure_label_images([entry], *args)[entry.id].rsplit("/", 1)[-1]
+            thumb = Path(directory) / "thumbs" / name
+            with Image.open(thumb) as image:
+                self.assertLessEqual(max(image.size), 240)
+            thumb.unlink()  # label from before thumbnails existed
+            ensure_label_images([entry], *args)
+            self.assertTrue(thumb.exists())
+
+    def test_freezer_unit_short_name_is_optional(self):
+        self.assertEqual(FreezerUnit.from_dict({"id": "a", "name": "A"}).short_name, "")
+        unit = FreezerUnit("tk1", "TK Schublade 1 (oben)", "TK-1")
+        self.assertEqual(FreezerUnit.from_dict(unit.to_dict()), unit)
+        self.assertNotIn("short_name", FreezerUnit("a", "A").to_dict())

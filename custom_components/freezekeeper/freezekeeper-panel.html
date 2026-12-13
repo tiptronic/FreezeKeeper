@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FreezeKeeper</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -11,7 +11,7 @@ body{background:#111827;color:#f1f5f9;font-family:system-ui,sans-serif;font-size
 #app{height:100%;display:flex;flex-direction:column}
 .hdr{display:flex;align-items:center;gap:6px;padding:10px 16px;
   background:#1e293b;border-bottom:1px solid #334155;flex-shrink:0}
-.htitle{flex:1;font-weight:600;font-size:16px}
+.htitle{flex:1;min-width:0;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ibtn{background:none;border:none;cursor:pointer;color:#94a3b8;
   font-size:18px;padding:3px 6px;border-radius:5px;line-height:1}
 .ibtn:hover{background:#334155;color:#f1f5f9}
@@ -22,14 +22,20 @@ body{background:#111827;color:#f1f5f9;font-family:system-ui,sans-serif;font-size
 .columns-menu{position:absolute;right:0;top:100%;z-index:3;min-width:170px;padding:8px;
   background:#1e293b;border:1px solid #334155;border-radius:6px;box-shadow:0 6px 16px #0006}
 .columns-menu label{display:flex;flex-direction:row;align-items:center;gap:8px;padding:5px;color:#f1f5f9;white-space:nowrap}
-.searchbar{padding:8px 16px;background:#111827;flex-shrink:0}
-.searchbar input{width:100%}
+.searchbar{padding:8px 16px;background:#111827;flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.searchbar input{flex:1 1 220px;min-width:0}
+/* quick filters (location chips) */
+.chips{display:flex;gap:6px;overflow-x:auto;flex:0 1 auto;max-width:100%;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:6px 12px;border-radius:999px;border:1px solid #334155;background:none;color:#94a3b8;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip:hover{background:#334155;color:#f1f5f9}
+.chip[aria-pressed=true]{background:var(--fk-primary,#0ea5e9);border-color:var(--fk-primary,#0ea5e9);color:#fff}
 /* table */
 .tw{flex:1;overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th{background:#0f172a;position:sticky;top:0;z-index:1;padding:0;vertical-align:top}
 .tw thead th:first-child,.tw tr.dr td:first-child{text-align:center;vertical-align:middle}
-.tw #ca,.tw .rc{display:block;margin:auto}
+.tw #ca,.tw .rc{display:grid;margin:auto}
 .sh{display:block;height:22px;line-height:16px;background:none;border:none;cursor:pointer;text-align:left;padding:3px 8px;
   font-size:11px;font-weight:600;color:#94a3b8;width:100%;white-space:nowrap}
 .sh:hover{color:#0ea5e9}
@@ -38,6 +44,7 @@ th{background:#0f172a;position:sticky;top:0;z-index:1;padding:0;vertical-align:t
 .sf:focus{outline:none;background:#1e3a5f}
 td{padding:6px 8px;border-bottom:1px solid #33415530;vertical-align:middle}
 tr.dr:hover td{background:#0f172a40}
+tr.dr,.card{cursor:pointer}
 tr.exp td{background:#0f172a60!important}
 tr.ar td{padding:3px 8px 8px;background:#0f172a40}
 .mo{font-family:monospace}.trsm{font-size:11px}.cc{text-align:center}
@@ -62,6 +69,15 @@ label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#94a3b8}
 input,select{padding:8px 10px;border-radius:6px;border:1px solid #334155;
   background:#0f172a;color:#f1f5f9;font-size:14px}
 input:focus,select:focus{outline:2px solid #0ea5e9;border-color:transparent}
+/* checkboxes like HA's: empty bordered square, filled with the theme's primary colour when checked */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;padding:0;flex-shrink:0;cursor:pointer;
+  display:inline-grid;place-content:center;background:transparent;border:2px solid var(--fk-cb-border,#9ca3af);border-radius:2px}
+input[type=checkbox]:focus{outline:none}
+input[type=checkbox]:focus-visible{outline:2px solid var(--fk-primary,#0ea5e9);outline-offset:2px}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--fk-primary,#0ea5e9);border-color:var(--fk-primary,#0ea5e9)}
+input[type=checkbox]:checked::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+input[type=checkbox]:indeterminate::after{content:'';width:10px;height:2px;background:#fff}
+input[type=checkbox]:disabled{opacity:.4;cursor:default}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ir{display:flex;gap:8px}.ir input{flex:1}
 .filled{border-color:#22c55e!important;box-shadow:0 0 0 1px #22c55e55}
@@ -128,6 +144,88 @@ input:focus,select:focus{outline:2px solid #0ea5e9;border-color:transparent}
 .sname{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .smeta{font-size:11px;color:#94a3b8;margin-top:1px}
 .sadd{padding:8px 16px 16px;flex-shrink:0}
+/* grid view */
+.gbar{display:flex;align-items:center;gap:8px;padding:6px 16px;font-size:12px;color:#94a3b8;flex-wrap:wrap}
+.gbar label{flex-direction:row;align-items:center;gap:6px}
+.gbar select{padding:5px 8px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));grid-auto-rows:1fr;gap:10px;padding:4px 16px 16px}
+.card{position:relative;overflow:hidden;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px 12px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.exp{grid-row:span 2}
+/* bottom bar: width = share of shelf life left, colour = status */
+.card-bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:#334155}
+.card-bar>i{display:block;height:100%;background:#475569}
+.card.green .card-bar>i{background:#22c55e}.card.orange .card-bar>i{background:#f59e0b}.card.red .card-bar>i{background:#ef4444}
+.card.sel{border-color:#0ea5e9;box-shadow:0 0 0 1px #0ea5e9}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.card-top .rc{margin:3px 0 0;flex-shrink:0}.gbar #ca{margin:0}
+.card-main{flex:1;min-width:0}
+.card-title{font-size:15px;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card .label-thumb{width:56px;height:40px;flex-shrink:0}
+.card-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#94a3b8}
+.card-meta b{color:#f1f5f9;font-weight:500}
+.card .row-actions{margin-top:auto;padding-top:8px;border-top:1px solid #334155}
+.cards .empty{grid-column:1/-1}
+/* days ring, in the wrench's spot while Werkzeug is off */
+.card-ring{width:44px;height:44px;flex-shrink:0}
+.card-ring circle{fill:none;stroke-width:3}
+.card-ring .ring-bg{stroke:#334155}
+.card-ring .ring-arc{stroke:#22c55e;stroke-linecap:round}
+.card-ring.due .ring-arc{stroke:#ef4444}
+.card-ring text{fill:#f1f5f9;font-weight:700;text-anchor:middle}
+.card-ring.due text{fill:#f87171}
+.tw.tools .card-ring{display:none}
+/* test 2026-12-13: bottom status bar hidden, the ring carries the status; delete this line to bring it back */
+.card-bar{display:none}
+.card{padding-bottom:10px}
+/* grid modes (like iOS "Select"): checkbox and wrench only when chosen in the … menu */
+.tw:not(.selecting) .card .rc,.tw:not(.selecting) .gbar .sel-only,.tw:not(.tools) .card .row-tool{display:none}
+.gbar-end{margin-left:auto;display:flex;align-items:center;gap:6px}
+.more{position:relative}
+.more-btn{font-size:20px;font-weight:700;letter-spacing:1px}
+.more-menu{display:grid;gap:2px;min-width:150px}
+.more-menu[hidden]{display:none}
+.more-menu .abtn{border:0;background:none;text-align:left;color:#f1f5f9;padding:9px 10px}
+.more-menu .abtn:hover{background:#334155}
+.more-menu .abtn[aria-checked=true]::after{content:' ✓';color:var(--fk-primary,#0ea5e9)}
+/* touch devices: bigger targets, 16px inputs stop iOS focus zoom */
+@media (pointer:coarse){
+  .ibtn{min-width:40px;min-height:40px;font-size:20px}
+  .ibtn.sm{font-size:13px}
+  .row-tool{width:40px;height:40px}
+  .abtn{padding:9px 14px;font-size:14px}.abtn.sm{padding:7px 10px;font-size:13px}
+  input,select,.sf{font-size:16px}
+  input[type=checkbox]{width:22px;height:22px}
+  .stab{padding:13px 9px}
+}
+/* safe areas (notch, home indicator, landscape) */
+.hdr,.searchbar,.gbar,.cards,.bulk{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.bulk{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.cards{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+@media (max-width:600px){
+  .hdr{gap:2px;padding-top:6px;padding-bottom:6px;flex-wrap:wrap}
+  .htitle{order:-1;flex-basis:100%;padding:2px 0 4px}
+  .hdr .ibtn{min-width:34px}
+  .sort-lbl{display:none}
+  .hdr .abtn{white-space:nowrap;margin-left:auto;padding:7px 8px}
+  .cards{grid-template-columns:1fr}
+  .bulk-actions{margin-left:0}
+}
+/* details: iOS-style push page */
+.detail{position:fixed;inset:0;z-index:8;background:#111827;display:flex;flex-direction:column;box-shadow:-8px 0 24px #0009}
+.detail.in{animation:fk-push .3s cubic-bezier(.2,.8,.2,1)}
+.detail.out{animation:fk-pop .25s ease-in forwards}
+@keyframes fk-push{from{transform:translateX(100%)}}
+@keyframes fk-pop{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.detail.in,.detail.out{animation:none}}
+.dhdr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:#1e293b;border-bottom:1px solid #334155;flex-shrink:0;
+  padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+.dhdr .back{justify-self:start;font-size:16px;color:#0ea5e9;min-height:40px;white-space:nowrap}
+.dhdr .back:hover{background:none;color:#38bdf8}
+.dhdr span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
+.dbody{flex:1;overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.dbody>div{max-width:560px;margin:0 auto;display:grid;gap:12px}
+.detail h2{font-size:22px;overflow-wrap:anywhere}
+.detail img{display:block;max-width:100%;max-height:30vh;margin:auto;background:#fff;border-radius:4px}
 /* misc */
 .loading{display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:15px}
 .errpage{display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -156,6 +254,8 @@ function _statusCell(e){
   if(e.traffic_light==='red')return`<span class="status red" title="Seit dem spätesten MHD" aria-label="${-last} ${last===-1?'Tag':'Tage'} seit dem spätesten MHD"><strong>${last} ${last===-1?'Tag':'Tage'} <span aria-hidden="true">?</span></strong></span>`;
   return'–';
 }
+// Small copy written next to each label by the backend (label_printer.ensure_label_images).
+function _thumb(url){return url.replace('/freezekeeper-labels/','/freezekeeper-labels/thumbs/')}
 function _fmtD(d){return`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`}
 function _addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
 function _wdRow(l,v){return`<div class="wdr"><span>${l}</span><span>${_esc(String(v))}</span></div>`}
@@ -227,24 +327,52 @@ const INVENTORY_COLS=[
   {k:'updated_at',l:'Geändert',w:'90px'},
 ];
 let columnsKey;
+// Hidden columns are switched off by CSS, so toggling one does not rebuild the table (no thumbnail flicker).
+function _applyColumns(){
+  let st=document.getElementById('fk-cols');
+  if(!st){st=document.createElement('style');st.id='fk-cols';document.head.append(st)}
+  st.textContent=_s.hiddenCols.map(k=>`.tw th[data-col="${k}"],.tw td[data-col="${k}"]{display:none}`).join('\n');
+}
+function _setColumnsOpen(open){
+  _s.columnsOpen=open;
+  const m=document.querySelector('.columns .columns-menu');if(m)m.hidden=!open;
+  document.querySelector('[data-a="columns"]')?.setAttribute('aria-expanded',open);
+}
 function _visible(k){return k==='description'||!_s.hiddenCols.includes(k)}
-function _hasFilters(){return !!(_s.search.trim()||Object.values(_s.colFilters).some(Boolean)||_s.filter!=='all')}
+function _unitChips(){
+  const units=(_d.freezer_units||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  if(!units.length)return'';
+  return`<div class="chips" role="group" aria-label="Nach Ort filtern">${[{id:'',name:'Alle'},...units].map(u=>
+    `<button class="chip" data-a="unit-filter" data-unit="${_esc(u.id)}" aria-pressed="${(_s.unitFilter||'')===u.id}"${u.short_name?` title="${_esc(u.name)}"`:''}>${_esc(u.short_name||u.name)}</button>`).join('')}</div>`;
+}
+function _hasFilters(){return !!(_s.search.trim()||_s.unitFilter||Object.values(_s.colFilters).some(Boolean)||_s.filter!=='all')}
 const _s={
   view:'inventory',filter:'all',
   sortCol:'mhd_min',sortDir:'asc',
   colFilters:{},search:'',expandedId:null,selectedIds:new Set(),hiddenCols:[],columnsOpen:false,
   form:_emptyForm(),gtinInfo:null,gtinLooked:'',filled:[],focus:null,withdrawInput:'',withdrawEntry:null,
   loading:false,error:null,printMsg:null,labelUrls:[],bulkEditOpen:false,editRowId:null,
-  settingsTab:'categories',editForm:null,
+  settingsTab:'categories',editForm:null,layout:'list',detailId:null,unitFilter:'',
 };
 
 // ── Init / Load ───────────────────────────────────────────────────────────
 async function _init(){
   columnsKey='fk_columns_'+(_ha()?.user?.id||'local');
+  // take HA's theme colours for the checkboxes (same-origin parent)
   try{
-    const saved=JSON.parse(localStorage.getItem(columnsKey)||'[]');
-    if(Array.isArray(saved))_s.hiddenCols=saved.filter(k=>INVENTORY_COLS.some(c=>c.k===k&&k!=='description'));
+    const cs=getComputedStyle(parent.document.querySelector('home-assistant')||parent.document.documentElement);
+    for(const[own,ha]of[['--fk-primary','--primary-color'],['--fk-cb-border','--secondary-text-color']]){
+      const v=cs.getPropertyValue(ha).trim();if(v)document.documentElement.style.setProperty(own,v);
+    }
   }catch{}
+  try{
+    // default: show Etikett, ID, Beschreibung, Kategorie, Status, Einheit
+    const saved=JSON.parse(localStorage.getItem(columnsKey)||'["mhd_min","portions","frozen_date","created_at","updated_at"]');
+    if(Array.isArray(saved))_s.hiddenCols=saved.filter(k=>INVENTORY_COLS.some(c=>c.k===k&&k!=='description'));
+    _applyColumns();
+  }catch{}
+  let lay=null;try{lay=localStorage.getItem('fk_layout')}catch{}
+  _s.layout=lay==='grid'||lay==='list'?lay:(matchMedia('(max-width:700px)').matches?'grid':'list');
   const iv=sessionStorage.getItem('fk_view');
   const fi=sessionStorage.getItem('fk_filter');
   if(iv){_s.view=iv;sessionStorage.removeItem('fk_view')}
@@ -291,34 +419,21 @@ function _render(){
 // ── Inventory ─────────────────────────────────────────────────────────────
 function _vInventory(){
   const{sortCol,sortDir,colFilters,selectedIds,filter}=_s;
+  const grid=_s.layout==='grid';
   const lb={all:'Gesamtbestand',green:'haltbar 🟢',orange:'bald ablaufend 🟠',red:'abgelaufen 🔴'}[filter];
-  const thead=INVENTORY_COLS.filter(c=>_visible(c.k)).map(c=>{
-    if(c.k==='label')return`<th style="width:${c.w}"><span class="sh">${c.l}</span></th>`;
+  const thead=INVENTORY_COLS.map(c=>{
+    if(c.k==='label')return`<th data-col="${c.k}" style="width:${c.w}"><span class="sh">${c.l}</span></th>`;
     const active=sortCol===c.k,arr=active?(sortDir==='asc'?'▲':'▼'):'⇅',fv=_esc(colFilters[c.k]||'');
     const field=c.k==='traffic_light'
       ?`<select class="sf" data-col="${c.k}" aria-label="Status filtern"><option value="">Alle</option>${[['green','Haltbar'],['orange','Jetzt verbrauchen'],['red','Zeitraum vorbei']].map(([value,label])=>`<option value="${value}"${colFilters[c.k]===value?' selected':''}>${label}</option>`).join('')}</select>`
       :`<input class="sf" data-col="${c.k}" value="${fv}" placeholder="…">`;
-    return`<th style="width:${c.w}">
+    return`<th data-col="${c.k}" style="width:${c.w}">
       <button class="sh" data-a="sort" data-col="${c.k}">${c.l} <span>${arr}</span></button>
       ${field}
     </th>`;
   }).join('');
   const rows=_inventoryRows();
   const editCount=_s.editRowId===null?selectedIds.size:1;
-  const allLabelled=[...selectedIds].every(id=>(_d.entries||[]).some(e=>e.id===id&&e.label_url));
-  const busy=_s.loading?' disabled':'';
-  const labelDisabled=allLabelled?busy:' disabled title="Ein Etikett fehlt"';
-  const bulk=selectedIds.size?`<div class="bulk">
-    <span>${selectedIds.size} ausgewählt</span>
-    <div class="bulk-actions">
-      <button class="abtn" data-a="bulk-edit"${busy}>Bearbeiten</button>
-      <button class="abtn" data-a="bulk-withdraw"${busy}>Entnehmen</button>
-      <button class="abtn" data-a="bulk-print"${busy}>Direkt drucken</button>
-      <button class="abtn" data-a="bulk-print-os"${labelDisabled}>Drucken</button>
-      <button class="abtn" data-a="bulk-label"${labelDisabled}>Etikett öffnen</button>
-      <button class="abtn sec" data-a="clear-sel"${busy}>✕ Aufheben</button>
-    </div>
-  </div>`:'';
   const pm=_s.printMsg?`<div class="pmsg ${_s.printMsg.ok?'ok':'er'}">${_esc(_s.printMsg.text)}</div>`:'';
   return`
     <div class="hdr">
@@ -327,23 +442,39 @@ function _vInventory(){
       <button class="ibtn" data-a="to-add"      title="Neu einfrieren">＋</button>
       <button class="ibtn" data-a="to-withdraw" title="Entnehmen">↑</button>
       <button class="ibtn" data-a="to-settings" title="Einstellungen">⚙</button>
+      <button class="ibtn" data-a="layout" title="${grid?'Listenansicht':'Kachelansicht'}" aria-label="${grid?'Listenansicht':'Kachelansicht'}">${grid?'☰':'▦'}</button>
       <div class="columns"><button class="ibtn sm" data-a="columns" aria-expanded="${_s.columnsOpen}">Spalten</button>
-      ${_s.columnsOpen?`<div class="columns-menu">${INVENTORY_COLS.filter(c=>c.k!=='description').map(c=>`<label><input type="checkbox" class="column-toggle" data-col="${c.k}"${_visible(c.k)?' checked':''}>${c.l}</label>`).join('')}</div>`:''}</div>
+      <div class="columns-menu"${_s.columnsOpen?'':' hidden'}>${INVENTORY_COLS.filter(c=>c.k!=='description').map(c=>`<label><input type="checkbox" class="column-toggle" data-col="${c.k}"${_visible(c.k)?' checked':''}>${c.l}</label>`).join('')}</div></div>
       <button class="abtn sm" data-a="clear-filters"${_hasFilters()?'':' disabled'}>Filter löschen</button>
     </div>
-    <div class="searchbar"><input id="inventory-search" type="search" aria-label="Beschreibung suchen" placeholder="Beschreibung suchen…" value="${_esc(_s.search)}"></div>
+    <div class="searchbar"><input id="inventory-search" type="search" aria-label="Beschreibung suchen" placeholder="Beschreibung suchen…" value="${_esc(_s.search)}">${_unitChips()}</div>
     ${pm}
-    <div class="tw">
-      <table>
+    <div class="tw${_s.selectMode?' selecting':''}${_s.toolMode?' tools':''}">
+      ${grid?`<div class="gbar">
+        <label class="sel-only"><input type="checkbox" id="ca">Alle</label>
+        <label><span class="sort-lbl">Sortieren</span><select class="grid-sort" aria-label="Sortieren nach">${INVENTORY_COLS.filter(c=>c.k!=='label').map(c=>`<option value="${c.k}"${sortCol===c.k?' selected':''}>${c.l}</option>`).join('')}</select></label>
+        <button class="abtn sm sec" data-a="sort" data-col="${sortCol}" aria-label="Sortierrichtung umkehren">${sortDir==='asc'?'▲':'▼'}</button>
+        <span class="gbar-end">
+          <button class="abtn sm sel-only" data-a="select-done">Fertig</button>
+          <span class="more">
+            <button class="ibtn more-btn" data-a="more" aria-haspopup="menu" aria-label="Mehr">…</button>
+            <div class="columns-menu more-menu" role="menu" hidden>
+              <button class="abtn" role="menuitemcheckbox" data-a="mode-select" aria-checked="${!!_s.selectMode}">Wählen</button>
+              <button class="abtn" role="menuitemcheckbox" data-a="mode-tools" aria-checked="${!!_s.toolMode}">Werkzeug</button>
+            </div>
+          </span>
+        </span>
+      </div>
+      <div class="cards" id="tbody">${rows}</div>`:`<table>
         <thead><tr>
           <th style="width:32px"><input type="checkbox" id="ca"></th>
           ${thead}
           <th style="width:44px" aria-label="Aktionen"></th>
         </tr></thead>
         <tbody id="tbody">${rows}</tbody>
-      </table>
+      </table>`}
     </div>
-    ${bulk}
+    <div id="bulkwrap" style="display:contents">${_bulkBar()}</div>
     ${_s.bulkEditOpen?`<div class="bulk-edit" role="dialog" aria-modal="true" aria-labelledby="bulk-edit-title">
       <form id="bulk-edit-form">
         <h2 id="bulk-edit-title">${editCount} ${editCount===1?'Eintrag':'Einträge'} bearbeiten</h2>
@@ -357,11 +488,30 @@ function _vInventory(){
         <div class="actions"><button class="abtn sec" type="button" data-a="cancel-bulk-edit">Abbrechen</button><button class="abtn" type="submit">Änderungen speichern</button></div>
       </form>
     </div>`:''}
+    ${_vDetail()}
     ${_s.labelUrls.length?`<div class="label-preview" role="dialog" aria-label="Etikett"><div>
       ${_s.labelUrls.map((url,i)=>`<img src="${_esc(url)}" alt="Etikett ${i+1}">`).join('')}
       ${_s.labelUrls.length===1?`<label>Direktlink<input readonly value="${_esc(location.origin+_s.labelUrls[0])}"></label>`:''}
       <button class="abtn" data-a="close-label">Schließen</button>
     </div></div>`:''}`;
+}
+
+function _bulkBar(){
+  const{selectedIds}=_s;
+  const allLabelled=[...selectedIds].every(id=>(_d.entries||[]).some(e=>e.id===id&&e.label_url));
+  const busy=_s.loading?' disabled':'';
+  const labelDisabled=allLabelled?busy:' disabled title="Ein Etikett fehlt"';
+  return selectedIds.size?`<div class="bulk">
+    <span>${selectedIds.size} ausgewählt</span>
+    <div class="bulk-actions">
+      <button class="abtn" data-a="bulk-edit"${busy}>Bearbeiten</button>
+      <button class="abtn" data-a="bulk-withdraw"${busy}>Entnehmen</button>
+      <button class="abtn" data-a="bulk-print"${busy}>Direkt drucken</button>
+      <button class="abtn" data-a="bulk-print-os"${labelDisabled}>Drucken</button>
+      <button class="abtn" data-a="bulk-label"${labelDisabled}>Etikett öffnen</button>
+      <button class="abtn sec" data-a="clear-sel"${busy}>✕ Aufheben</button>
+    </div>
+  </div>`:'';
 }
 
 function _rowActionItems(e,closeAction){
@@ -370,11 +520,12 @@ function _rowActionItems(e,closeAction){
     <button class="abtn" data-a="print-row" data-id="${e.id}">Direkt drucken</button>
     ${e.label_url?`<button class="abtn" data-a="print-os" data-id="${e.id}">Drucken</button>
     <a class="abtn" data-a="label" data-id="${e.id}" href="${_esc(e.label_url)}">Etikett öffnen</a>`:''}
-    <button class="abtn sec" data-a="${closeAction}">✕ Schließen</button>`;
+    ${closeAction?`<button class="abtn sec" data-a="${closeAction}">✕ Schließen</button>`:''}`;
 }
 
 function _inventoryRows(){
-  const span=2+INVENTORY_COLS.filter(c=>_visible(c.k)).length;
+  if(_s.layout==='grid')return _inventoryCards();
+  const span=2+INVENTORY_COLS.length;
   if(!_d)return`<tr><td colspan="${span}" class="empty">Keine Einträge</td></tr>`;
   const cats=_d.categories||[],units=_d.freezer_units||[];
   const{expandedId,selectedIds}=_s;
@@ -386,7 +537,7 @@ function _inventoryRows(){
     const exp=expandedId===e.id,chk=selectedIds.has(e.id);
     const ar=exp?`<tr class="ar"><td colspan="${span}"><div class="row-actions">${_rowActionItems(e,'collapse')}</div></td></tr>`:'';
     const cells={
-      label:`<td>${e.label_url?`<a data-a="label" data-id="${e.id}" href="${_esc(e.label_url)}" title="Etikett öffnen"><img class="label-thumb" src="${_esc(e.label_url)}" alt="Etikett ${e.id}" loading="lazy"></a>`:'–'}</td>`,
+      label:`<td>${e.label_url?`<a data-a="label" data-id="${e.id}" href="${_esc(e.label_url)}" title="Etikett öffnen"><img class="label-thumb" src="${_esc(_thumb(e.label_url))}" decoding="async" alt="Etikett ${e.id}" loading="lazy"></a>`:'–'}</td>`,
       id:`<td class="mo">${String(e.id).padStart(6,'0')}</td>`,
       description:`<td>${_esc(e.description)}<br><small>${e.package_index}/${e.package_total}</small></td>`,
       category_id:`<td class="trsm">${_esc(cat)}</td>`,
@@ -400,10 +551,76 @@ function _inventoryRows(){
     };
     return`<tr class="dr${exp?' exp':''}" data-id="${e.id}">
       <td><input type="checkbox" class="rc" data-id="${e.id}"${chk?' checked':''}></td>
-      ${INVENTORY_COLS.filter(c=>_visible(c.k)).map(c=>cells[c.k]).join('')}
+      ${INVENTORY_COLS.map(c=>cells[c.k].replace('<td',`<td data-col="${c.k}"`)).join('')}
       <td><button class="ibtn row-tool" data-a="toggle-row" data-id="${e.id}" aria-label="Aktionen für ${_esc(e.description)}" title="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5a5 5 0 0 1-6.5 6.5L7 20.5a2.1 2.1 0 0 1-3-3l7.5-7.5A5 5 0 0 1 18 3.5L15 7l2 2 4-2.5Z"/></svg></button></td>
     </tr>${ar}`;
   }).join('');
+}
+
+function _inventoryCards(){
+  const entries=_filtered();
+  if(!entries.length)return`<div class="empty">${_hasFilters()?'Keine Treffer':'Keine Einträge'}</div>`;
+  return entries.map(e=>{
+    const exp=_s.expandedId===e.id,chk=_s.selectedIds.has(e.id);
+    const life=Date.parse(e.mhd_max)-Date.parse(e.frozen_date);
+    const left=life>0?Math.max(0,Math.min(100,(Date.parse(e.mhd_max)-Date.parse(_d.today))/life*100)):0;
+    return`<div class="card ${_esc(e.traffic_light||'')}${chk?' sel':''}${exp?' exp':''}" data-id="${e.id}" title="${_esc(e.description)}">
+      <div class="card-top">
+        <input type="checkbox" class="rc" data-id="${e.id}" aria-label="${_esc(e.description)} auswählen"${chk?' checked':''}>
+        ${e.label_url?`<a data-a="label" data-id="${e.id}" href="${_esc(e.label_url)}" title="Etikett öffnen"><img class="label-thumb" src="${_esc(_thumb(e.label_url))}" decoding="async" alt="Etikett ${e.id}" loading="lazy"></a>`:''}
+        <div class="card-main">
+          <div class="card-title">${_esc(e.description)}</div>
+          <small>${e.package_index}/${e.package_total} · <span class="mo">${String(e.id).padStart(6,'0')}</span></small>
+        </div>
+        <button class="ibtn row-tool" data-a="toggle-row" data-id="${e.id}" aria-label="Aktionen für ${_esc(e.description)}" aria-expanded="${exp}" title="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5a5 5 0 0 1-6.5 6.5L7 20.5a2.1 2.1 0 0 1-3-3l7.5-7.5A5 5 0 0 1 18 3.5L15 7l2 2 4-2.5Z"/></svg></button>
+        ${_ring(e,left)}
+      </div>
+      <div class="card-meta">
+        <span>Eingefr. <b>${_fmtS(e.frozen_date)}</b></span>
+      </div>
+      ${exp?`<div class="row-actions">${_rowActionItems(e,'collapse')}</div>`:''}
+      <div class="card-bar" role="img" aria-label="${Math.round(left)} % Haltbarkeit übrig"><i style="width:${e.traffic_light==='red'?100:left}%"></i></div>
+    </div>`;
+  }).join('');
+}
+
+// Days to due in a ring; the arc is the share of shelf life left (full red once overdue).
+function _ring(e,left){
+  const days=_daysUntil(e.traffic_light==='green'?e.mhd_min:e.mhd_max),due=days<0,C=94.25;
+  const arc=due?C:left/100*C;
+  return`<svg class="card-ring${due?' due':''}" viewBox="0 0 36 36" role="img" aria-label="${due?`seit ${-days} ${days===-1?'Tag':'Tagen'} fällig`:`noch ${days} ${days===1?'Tag':'Tage'}`}">
+    <circle cx="18" cy="18" r="15" class="ring-bg"/>
+    <circle cx="18" cy="18" r="15" class="ring-arc" stroke-dasharray="${arc.toFixed(1)} ${C}" transform="rotate(-90 18 18)"/>
+    <text x="18" y="18" dominant-baseline="central" font-size="${[14,14,12,10,8][String(days).length]}">${days}</text>
+  </svg>`;
+}
+
+function _vDetail(){
+  const e=_s.detailId!==null&&(_d.entries||[]).find(x=>x.id===_s.detailId);
+  if(!e)return'';
+  const cat=((_d.categories||[]).find(c=>c.id===e.category_id)||{}).name||e.category_id;
+  const unit=((_d.freezer_units||[]).find(u=>u.id===e.freezer_unit)||{}).name||e.freezer_unit;
+  const anim=_s.detailAnim;_s.detailAnim=false;
+  return`<div class="detail${anim?' in':''}" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="dhdr"><button class="ibtn back" data-a="close-detail">‹ Zurück</button><span aria-hidden="true">${_esc(e.description)}</span><i></i></div>
+    <div class="dbody"><div>
+    <h2 id="detail-title">${_esc(e.description)}</h2>
+    <div>${_statusCell(e)}</div>
+    ${e.label_url?`<a data-a="label" data-id="${e.id}" href="${_esc(e.label_url)}" title="Etikett öffnen"><img src="${_esc(e.label_url)}" alt="Etikett ${e.id}"></a>`:''}
+    <div>
+      ${_wdRow('ID',String(e.id).padStart(6,'0'))}
+      ${_wdRow('Paket',`${e.package_index}/${e.package_total}`)}
+      ${_wdRow('Kategorie',cat||'–')}
+      ${_wdRow('Einheit',unit||'–')}
+      ${_wdRow('Portionen',e.portions)}
+      ${_wdRow('Eingefroren',_fmtS(e.frozen_date)||'–')}
+      ${_wdRow('MHD',`${_fmtS(e.mhd_min)} – ${_fmtS(e.mhd_max)}`)}
+      ${e.gtin?_wdRow('EAN',e.gtin):''}
+      ${_wdRow('Erstellt',_fmtS(e.created_at?.slice(0,10))||'–')}
+      ${_wdRow('Geändert',_fmtS(e.updated_at?.slice(0,10))||'–')}
+    </div>
+    <div class="row-actions">${_rowActionItems(e,'')}</div>
+  </div></div></div>`;
 }
 
 // ── Neuaufnahme ───────────────────────────────────────────────────────────
@@ -513,7 +730,8 @@ function _vSettings(){
            <label>Min. Tage<input name="min_days" type="number" min="1" value="${d2.min_days||''}"></label>
            <label>Max. Tage<input name="max_days" type="number" min="1" value="${d2.max_days||''}"></label>
          </div>`
-      :`<label>Name<input name="name" value="${_esc(d2.name)}" required placeholder="z. B. Gefriertruhe"></label>`;
+      :`<label>Name<input name="name" value="${_esc(d2.name)}" required placeholder="z. B. TK Schublade 1 (oben)"></label>
+         <label>Kurzname (optional, für die Schnellfilter)<input name="short_name" value="${_esc(d2.short_name||'')}" maxlength="12" placeholder="z. B. TK-1"></label>`;
     return`${hdr}<div class="scrl"><form class="form" id="edit-form">
       ${err}
       <div class="stitle">${isNew?(editForm.type==='cat'?'Neue Kategorie':'Neue Gefriereinheit'):'Bearbeiten'}</div>
@@ -532,7 +750,7 @@ function _vSettings(){
         <button class="abtn sm sec" data-a="del-cat" data-id="${_esc(c.id)}">✕</button>
       </div>`).join('')||'<div class="empty">Keine Kategorien</div>'
     :units.map(u=>`<div class="srow">
-        <div class="sinfo"><div class="sname">${_esc(u.name)}</div></div>
+        <div class="sinfo"><div class="sname">${_esc(u.name)}</div>${u.short_name?`<div class="smeta">${_esc(u.short_name)}</div>`:''}</div>
         <button class="abtn sm" data-a="edit-unit" data-id="${_esc(u.id)}">✎</button>
         <button class="abtn sm sec" data-a="del-unit" data-id="${_esc(u.id)}">✕</button>
       </div>`).join('')||'<div class="empty">Keine Gefriereinheiten</div>';
@@ -567,15 +785,16 @@ function _onKeyDown(e){
   if(_s.bulkEditOpen&&_s.loading){e.preventDefault();return}
   if(_s.labelUrls.length){_s.labelUrls=[];_render()}
   else if(_s.bulkEditOpen){_s.bulkEditOpen=false;_s.editRowId=null;_render()}
+  else if(_s.detailId!==null)history.back();
   else if(document.querySelector('.context-menu'))_closeContextMenu();
   else if(_s.expandedId!==null){_s.expandedId=null;_render()}
-  else if(_s.columnsOpen){_s.columnsOpen=false;_render()}
+  else if(_s.columnsOpen)_setColumnsOpen(false);
   else return;
   e.preventDefault();
   e.stopPropagation();
 }
 function _onContextMenu(e){
-  const row=e.target.closest('.tw tr.dr');
+  const row=e.target.closest('.tw tr.dr,.tw .card');
   if(!row)return;
   const entry=(_d.entries||[]).find(x=>x.id===Number(row.dataset.id));
   if(!entry)return;
@@ -592,20 +811,28 @@ function _onContextMenu(e){
 function _onClick(e){
   const contextAction=e.target.closest('.context-menu [data-a]');
   _closeContextMenu();
-  if(_s.columnsOpen&&!e.target.closest('.columns')){
-    _s.columnsOpen=false;
-    document.querySelector('.columns-menu')?.remove();
-    document.querySelector('[data-a="columns"]')?.setAttribute('aria-expanded','false');
-  }
+  if(_s.columnsOpen&&!e.target.closest('.columns'))_setColumnsOpen(false);
+
+  if(!e.target.closest('.more')){const m=document.querySelector('.more-menu');if(m)m.hidden=true}
   if(e.target.id==='ca'){_toggleAll(e.target.checked);return}
   if(e.target.classList.contains('rc')){
     const id=parseInt(e.target.dataset.id);
     e.target.checked?_s.selectedIds.add(id):_s.selectedIds.delete(id);
-    _render();
+    _syncSelection();
     return;
   }
   const btn=contextAction||e.target.closest('[data-a]');
-  if(!btn)return;
+  if(!btn){
+    // tap on a row/card (not on its checkbox or buttons) opens the details
+    const item=!e.target.closest('input,select,a,label,tr.dr>td:first-child')&&e.target.closest('.tw tr.dr,.tw .card');
+    if(item&&_s.selectMode&&item.classList.contains('card')){
+      const id=Number(item.dataset.id);
+      _s.selectedIds.has(id)?_s.selectedIds.delete(id):_s.selectedIds.add(id);
+      _syncSelection();
+    }
+    else if(item)_openDetail(Number(item.dataset.id));
+    return;
+  }
   const a=btn.dataset.a,id=btn.dataset.id??null;
   switch(a){
     case 'to-ha':        _toHA();break;
@@ -613,10 +840,11 @@ function _onClick(e){
     case 'to-add':       _nav('add');break;
     case 'to-withdraw':  _nav('withdraw');break;
     case 'to-settings':  _nav('settings');break;
-    case 'columns':      _s.columnsOpen=!_s.columnsOpen;_render();break;
+    case 'layout':       _s.layout=_s.layout==='grid'?'list':'grid';try{localStorage.setItem('fk_layout',_s.layout)}catch{};_render();break;
+    case 'columns':      _setColumnsOpen(!_s.columnsOpen);break;
     case 'settings-tab': _s.settingsTab=btn.dataset.tab;_render();break;
     case 'new-cat':      _s.editForm={type:'cat',id:null,data:{name:'',min_days:90,max_days:180}};_render();break;
-    case 'new-unit':     _s.editForm={type:'unit',id:null,data:{name:''}};_render();break;
+    case 'new-unit':     _s.editForm={type:'unit',id:null,data:{name:'',short_name:''}};_render();break;
     case 'edit-cat': {const c=(_d.categories||[]).find(c=>c.id===id);if(c){_s.editForm={type:'cat',id:c.id,data:{...c}};_render();}break}
     case 'edit-unit':{const u=(_d.freezer_units||[]).find(u=>u.id===id);if(u){_s.editForm={type:'unit',id:u.id,data:{...u}};_render();}break}
     case 'del-cat':      _deleteCat(id);break;
@@ -624,14 +852,28 @@ function _onClick(e){
     case 'save-next-id': _submitNextId();break;
     case 'cancel-edit':  _s.editForm=null;_s.error=null;_render();break;
     case 'sort':         _sort(btn.dataset.col);break;
-    case 'clear-filters':_s.colFilters={};_s.search='';_s.filter='all';_render();break;
-    case 'clear-sel':    _s.selectedIds.clear();_render();break;
+    case 'clear-filters':_s.colFilters={};_s.search='';_s.filter='all';_s.unitFilter='';_render();break;
+    case 'unit-filter':  {
+      _s.unitFilter=btn.dataset.unit;
+      for(const c of document.querySelectorAll('[data-a="unit-filter"]'))c.setAttribute('aria-pressed',c===btn);
+      const tbody=document.getElementById('tbody');
+      if(tbody)tbody.innerHTML=_inventoryRows();
+      _syncSelectAll();
+      document.querySelector('[data-a="clear-filters"]').disabled=!_hasFilters();
+      break;
+    }
+    case 'clear-sel':    _s.selectedIds.clear();_syncSelection();break;
     case 'bulk-edit':    _openBulkEdit();break;
     case 'edit-row':     _openBulkEdit(parseInt(id));break;
     case 'cancel-bulk-edit':if(!_s.loading){_s.bulkEditOpen=false;_s.editRowId=null;_render()}break;
     case 'toggle-row':   _toggleExpand(parseInt(id));break;
     case 'collapse':     _s.expandedId=null;_render();break;
     case 'close-context':break;
+    case 'more':         {const m=document.querySelector('.more-menu');if(m)m.hidden=!m.hidden;break}
+    case 'mode-select':  _setGridMode('selectMode','selecting',!_s.selectMode);break;
+    case 'mode-tools':   _setGridMode('toolMode','tools',!_s.toolMode);break;
+    case 'select-done':  _setGridMode('selectMode','selecting',false);break;
+    case 'close-detail': history.back();break;
     case 'withdraw-row': _openWithdrawById(parseInt(id));break;
     case 'confirm-wd':   _confirmWithdraw(parseInt(id));break;
     case 'cancel-wd':    _s.withdrawEntry=null;_render();break;
@@ -654,10 +896,14 @@ function _onChange(e){
   if(el.classList.contains('column-toggle')){
     const col=el.dataset.col;
     _s.hiddenCols=el.checked?_s.hiddenCols.filter(k=>k!==col):[..._s.hiddenCols,col];
-    if(!el.checked){delete _s.colFilters[col];if(_s.sortCol===col)_s.sortCol='description'}
+    let refresh=false;
+    if(!el.checked&&(_s.colFilters[col]||_s.sortCol===col)){delete _s.colFilters[col];if(_s.sortCol===col)_s.sortCol='description';refresh=true}
     try{localStorage.setItem(columnsKey,JSON.stringify(_s.hiddenCols))}catch{}
-    _render();return;
+    _applyColumns();
+    if(refresh)_render();
+    return;
   }
+  if(el.classList.contains('grid-sort')){_s.sortCol=el.value;_s.sortDir='asc';_render();return}
   if(_s.view==='add'&&el.name==='gtin'){_s.form.gtin=el.value;_lookupGtin();return}
   if(_s.view==='add'&&el.name){
     _s.form[el.name]=el.value;
@@ -727,7 +973,25 @@ function _sort(col){
 }
 
 function _toggleExpand(id){_s.expandedId=_s.expandedId===id?null:id;_render()}
-function _toggleAll(checked){for(const e of _filtered())checked?_s.selectedIds.add(e.id):_s.selectedIds.delete(e.id);_render()}
+function _toggleAll(checked){for(const e of _filtered())checked?_s.selectedIds.add(e.id):_s.selectedIds.delete(e.id);_syncSelection()}
+// Mode switches only flip classes, so the thumbnails are not reloaded.
+function _setGridMode(key,cls,on){
+  _s[key]=on;
+  document.querySelector('.tw')?.classList.toggle(cls,on);
+  document.querySelector(`[data-a="${key==='selectMode'?'mode-select':'mode-tools'}"]`)?.setAttribute('aria-checked',on);
+  const m=document.querySelector('.more-menu');if(m)m.hidden=true;
+  if(key==='selectMode'&&!on){_s.selectedIds.clear();_syncSelection()}
+  if(key==='toolMode'&&!on&&_s.expandedId!==null){_s.expandedId=null;_render()}
+}
+function _syncSelection(){
+  for(const box of document.querySelectorAll('.rc')){
+    const on=_s.selectedIds.has(Number(box.dataset.id));
+    box.checked=on;box.closest('.card')?.classList.toggle('sel',on);
+  }
+  _syncSelectAll();
+  const wrap=document.getElementById('bulkwrap');
+  if(wrap)wrap.innerHTML=_bulkBar();
+}
 function _syncSelectAll(){
   const box=document.getElementById('ca');if(!box)return;
   const entries=_filtered(),selected=entries.filter(e=>_s.selectedIds.has(e.id)).length;
@@ -848,7 +1112,7 @@ async function _submitEdit(){
       if(!d.min_days||!d.max_days){_s.error='Min/Max-Tage erforderlich.';_s.loading=false;_render();return}
       await _callSvc('upsert_category',{id,name:d.name,min_days:parseInt(d.min_days),max_days:parseInt(d.max_days)});
     }else{
-      await _callSvc('upsert_freezer_unit',{id,name:d.name});
+      await _callSvc('upsert_freezer_unit',{id,name:d.name,short_name:(d.short_name||'').trim()});
     }
     _s.editForm=null;_s.error=null;
   }catch(err){_s.error=String(err.message||err);}
@@ -1097,6 +1361,7 @@ function _filtered(){
   const{filter,sortCol,sortDir,colFilters}=_s;
   const cats=_d.categories||[],units=_d.freezer_units||[];
   if(filter!=='all')list=list.filter(e=>e.traffic_light===filter);
+  if(_s.unitFilter)list=list.filter(e=>e.freezer_unit===_s.unitFilter);
   const search=_s.search.trim().toLocaleLowerCase('de');
   if(search)list=list.filter(e=>e.description.toLocaleLowerCase('de').includes(search));
   for(const[col,val]of Object.entries(colFilters)){
@@ -1121,13 +1386,50 @@ function _filtered(){
   return list;
 }
 
+// ── Details drill-down (History API: back button, HA/browser back, edge swipe) ──
+function _openDetail(id){
+  _s.detailId=id;_s.detailAnim=true;
+  history.pushState({fkDetail:id},'');
+  _render();
+}
+function _closeDetail(){
+  const el=document.querySelector('.detail');
+  const done=()=>{_s.detailId=null;_render()};
+  if(!el||_s.swiped||matchMedia('(prefers-reduced-motion: reduce)').matches){_s.swiped=false;done();return}
+  el.classList.remove('in');el.classList.add('out');
+  setTimeout(done,250); // = .out animation length; animationend is unreliable in hidden/throttled frames
+}
+window.addEventListener('popstate',e=>{
+  const id=e.state?.fkDetail??null;
+  if(id===_s.detailId)return;
+  if(id!==null&&(_d?.entries||[]).some(x=>x.id===id)){_s.detailId=id;_s.detailAnim=true;_render()}
+  else _closeDetail();
+});
+let _sw=null;
+document.addEventListener('touchstart',e=>{
+  const el=e.target.closest('.detail'),t=e.touches[0];
+  if(el&&t.clientX<30)_sw={x:t.clientX,dx:0,el};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!_sw)return;
+  _sw.dx=Math.max(0,e.touches[0].clientX-_sw.x);
+  _sw.el.style.transform=`translateX(${_sw.dx}px)`;
+},{passive:true});
+document.addEventListener('touchend',()=>{
+  if(!_sw)return;
+  const{el,dx}=_sw;_sw=null;
+  el.style.transition='transform .2s ease-out';
+  if(dx>innerWidth*0.3){el.style.transform='translateX(100%)';_s.swiped=true;setTimeout(()=>history.back(),200)}
+  else el.style.transform='';
+});
+
 // ── Start ─────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded',_init);
 document.addEventListener('click',_onClick);
 document.addEventListener('contextmenu',_onContextMenu);
 document.addEventListener('keydown',_onKeyDown);
 document.addEventListener('scroll',_closeContextMenu,true);
-window.addEventListener('blur',()=>{if(_s.columnsOpen){_s.columnsOpen=false;_render()}});
+window.addEventListener('blur',()=>{if(_s.columnsOpen)_setColumnsOpen(false)});
 document.addEventListener('change',_onChange);
 document.addEventListener('input',_onInput);
 // Select the EAN on focus so the next scan replaces it instead of appending.

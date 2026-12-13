@@ -75,7 +75,7 @@ _VERSION    = json.loads((Path(__file__).parent / "manifest.json").read_text()).
 _CARD_JS    = "freezekeeper-card.js"
 _PANEL_HTML = "freezekeeper-panel.html"
 _CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}"
-_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-label2"
+_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-mobile16"
 
 
 def _deploy_file(src: Path, dst: Path) -> bool:
@@ -325,7 +325,8 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
 
     async def upsert_freezer_unit(call: ServiceCall) -> None:
         await store.async_upsert_freezer_unit(
-            FreezerUnit(id=call.data["id"], name=call.data["name"])
+            FreezerUnit(id=call.data["id"], name=call.data["name"],
+                        short_name=call.data.get("short_name", "").strip())
         )
 
     async def delete_freezer_unit(call: ServiceCall) -> None:
@@ -400,6 +401,7 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
         schema=vol.Schema({
             vol.Required("id"): cv.string,
             vol.Required("name"): cv.string,
+            vol.Optional("short_name", default=""): cv.string,
         }),
     )
     hass.services.async_register(

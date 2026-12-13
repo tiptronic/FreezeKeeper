@@ -27,6 +27,7 @@ body{background:#111827;color:#f1f5f9;font-family:system-ui,sans-serif;font-size
 /* quick filters (location chips) */
 .chips{display:flex;gap:6px;overflow-x:auto;flex:0 1 auto;max-width:100%;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chip.area{font-weight:600}
 .chip{flex-shrink:0;padding:6px 12px;border-radius:999px;border:1px solid #334155;background:none;color:#94a3b8;font-size:13px;cursor:pointer;white-space:nowrap}
 .chip:hover{background:#334155;color:#f1f5f9}
 .chip[aria-pressed=true]{background:var(--fk-primary,#0ea5e9);border-color:var(--fk-primary,#0ea5e9);color:#fff}
@@ -167,6 +168,9 @@ input[type=checkbox]:disabled{opacity:.4;cursor:default}
 .card-meta .frz{display:inline-flex;align-items:center;gap:4px}
 .card-meta .snow{color:#7dd3fc;font-size:14px;line-height:1}
 .card-meta .loc{margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+/* list: description on one line, cut with …; max-width:0 lets the column take the remaining width */
+.tw td.dsc{max-width:0;width:100%;min-width:140px}
+.tw td.dsc .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .row-actions{margin-top:auto;padding-top:8px;border-top:1px solid #334155}
 .cards .empty{grid-column:1/-1}
 /* gallery view */
@@ -189,7 +193,7 @@ input[type=checkbox]:disabled{opacity:.4;cursor:default}
 .card-bar{display:none}
 .card{padding-bottom:10px}
 /* grid modes (like iOS "Select"): checkbox and wrench only when chosen in the … menu */
-.tw:not(.selecting) .card .rc,.tw:not(.selecting) .gbar .sel-only,.tw:not(.tools) .card .row-tool{display:none}
+.tw:not(.selecting) .card .rc,.tw:not(.selecting) .gbar .sel-only,.tw:not(.tools) .card .row-tool,.tw:not(.selecting) .sel-col,.tw:not(.tools) .tool-col{display:none}
 .gbar-end{margin-left:auto;display:flex;align-items:center;gap:6px}
 .more{position:relative}
 .more-btn{font-size:20px;font-weight:700;letter-spacing:1px}
@@ -258,8 +262,11 @@ function _parseGermanDate(value){
   return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===iso?iso:null;
 }
 function _daysUntil(iso){return Math.round((Date.parse(iso)-Date.parse(_d.today))/86400000)}
-function _statusCell(e){
+// compact (list): number only, colour carries the status
+function _statusCell(e,compact=false){
   const first=_daysUntil(e.mhd_min),last=_daysUntil(e.mhd_max);
+  if(compact&&e.traffic_light){const n=e.traffic_light==='green'?first:last,t={green:'Tage bis zum frühesten MHD',orange:'Tage bis zum spätesten MHD',red:'Tage seit dem spätesten MHD'}[e.traffic_light];
+    return`<span class="status ${e.traffic_light}" title="${Math.abs(n)} ${t}"><strong>${n}</strong></span>`}
   if(e.traffic_light==='green')return`<span class="status green" title="Bis zum frühesten MHD" aria-label="${first} ${first===1?'Tag':'Tage'} bis zum frühesten MHD"><strong>${first} ${first===1?'Tag':'Tage'} <span aria-hidden="true">✓</span></strong></span>`;
   if(e.traffic_light==='orange')return`<span class="status orange" title="Bis zum spätesten MHD" aria-label="${last} ${last===1?'Tag':'Tage'} bis zum spätesten MHD"><strong>${last} ${last===1?'Tag':'Tage'} <span aria-hidden="true">✓</span></strong></span>`;
   if(e.traffic_light==='red')return`<span class="status red" title="Seit dem spätesten MHD" aria-label="${-last} ${last===-1?'Tag':'Tage'} seit dem spätesten MHD"><strong>${last} ${last===-1?'Tag':'Tage'} <span aria-hidden="true">?</span></strong></span>`;
@@ -330,9 +337,9 @@ function _authErr(){
 // ── State ─────────────────────────────────────────────────────────────────
 let _d=null;
 const INVENTORY_COLS=[
-  {k:'label',l:'Etikett',w:'58px'},{k:'id',l:'ID',w:'68px'},
-  {k:'description',l:'Beschreibung',w:'auto'},{k:'category_id',l:'Kategorie',w:'150px'},
-  {k:'mhd_min',l:'MHD',w:'90px'},{k:'traffic_light',l:'Status',w:'105px'},
+  {k:'id',l:'ID',w:'68px'},
+  {k:'description',l:'Beschreibung',w:'auto'},{k:'package_index',l:'Paket',w:'60px'},{k:'category_id',l:'Kategorie',w:'150px'},
+  {k:'mhd_min',l:'MHD',w:'90px'},{k:'traffic_light',l:'Status',w:'70px'},
   {k:'portions',l:'Port.',w:'50px'},{k:'freezer_unit',l:'Einheit',w:'110px'},
   {k:'frozen_date',l:'Eingefroren',w:'100px'},{k:'created_at',l:'Erstellt',w:'90px'},
   {k:'updated_at',l:'Geändert',w:'90px'},
@@ -350,20 +357,49 @@ function _setColumnsOpen(open){
   document.querySelector('[data-a="columns"]')?.setAttribute('aria-expanded',open);
 }
 function _visible(k){return k==='description'||!_s.hiddenCols.includes(k)}
-function _unitChips(){
-  const units=(_d.freezer_units||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  if(!units.length)return'';
-  return`<div class="chips" role="group" aria-label="Nach Ort filtern">${[{id:'',name:'Alle'},...units].map(u=>
-    `<button class="chip" data-a="unit-filter" data-unit="${_esc(u.id)}" aria-pressed="${(_s.unitFilter||'')===u.id}"${u.short_name?` title="${_esc(u.name)}"`:''}>${_esc(u.short_name||u.name)}</button>`).join('')}</div>`;
+// Lagerorte: ohne parent_id = Gerät (eigenes HA-Gerät mit Bereich), sonst Fach in diesem Gerät.
+function _unitById(id){return(_d.freezer_units||[]).find(u=>u.id===id)}
+function _deviceOf(id){const u=_unitById(id);return u&&u.parent_id?u.parent_id:id}
+function _areaOf(id){return(_unitById(_deviceOf(id))||{}).area_id||''}
+function _unitLabel(u){if(!u)return'';const p=u.parent_id&&_unitById(u.parent_id);return p?`${p.name} › ${u.name}`:u.name}
+// short form as on the cards: "TK-1 · S3"
+function _unitShortOf(id){const u=_unitById(id);if(!u)return id||'';const p=u.parent_id&&_unitById(u.parent_id);return(p?`${p.short_name||p.name} · `:'')+(u.short_name||u.name)}
+function _unitNameOf(id){const u=_unitById(id);return u?_unitLabel(u):(id||'')}
+function _byName(a,b){return a.name.localeCompare(b.name,'de')}
+function _devices(){return(_d.freezer_units||[]).filter(u=>!u.parent_id||!_unitById(u.parent_id)).sort(_byName)}
+function _childrenOf(id){return(_d.freezer_units||[]).filter(u=>u.parent_id===id).sort(_byName)}
+function _unitsTree(){return _devices().flatMap(d=>[d,..._childrenOf(d.id)])}
+function _entriesIn(id){return(_d.entries||[]).filter(e=>e.freezer_unit===id).length}
+// Lagerort bearbeiten: alle Einträge gesammelt in einen anderen Ort verschieben.
+function _moveBox(id){
+  const n=_entriesIn(id);
+  if(!n)return`<div class="smeta">Keine Einträge an diesem Ort.</div>`;
+  const opts=_unitsTree().filter(u=>u.id!==id).map(u=>`<option value="${_esc(u.id)}">${_esc(_unitLabel(u))}</option>`).join('');
+  return`<label>${n} ${n===1?'Eintrag':'Einträge'} hier – alle verschieben nach<select id="move-target"><option value="">– Lagerort wählen –</option>${opts}</select></label>
+    <button class="abtn sec" type="button" data-a="move-entries" data-id="${_esc(id)}">⇄ Alle ${n} verschieben</button>`;
 }
-function _hasFilters(){return !!(_s.search.trim()||_s.unitFilter||Object.values(_s.colFilters).some(Boolean)||_s.filter!=='all')}
+function _unitChips(){
+  const devs=_devices();
+  if(!devs.length)return'';
+  const chip=(a,key,val,label,title,on)=>`<button class="chip${a==='area-filter'?' area':''}" data-a="${a}" data-${key}="${_esc(val)}" aria-pressed="${on}"${title?` title="${_esc(title)}"`:''}>${_esc(label)}</button>`;
+  const used=new Set(devs.map(d=>d.area_id||''));
+  const areas=(_d.areas||[]).filter(a=>used.has(a.id));
+  const sel=_s.unitFilter,selDev=sel?_deviceOf(sel):'';
+  const shown=devs.filter(d=>!_s.areaFilter||(d.area_id||'')===_s.areaFilter);
+  const parts=[chip('area-filter','area','','Alle','',!_s.areaFilter&&!sel)];
+  if(areas.length)parts.push(...areas.map(a=>chip('area-filter','area',a.id,a.name,'Bereich',_s.areaFilter===a.id&&!sel)));
+  parts.push(...shown.map(d=>chip('unit-filter','unit',d.id,d.short_name||d.name,d.short_name?d.name:'',sel===d.id)));
+  if(selDev)parts.push(..._childrenOf(selDev).map(c=>chip('unit-filter','unit',c.id,c.short_name||c.name,_unitLabel(c),sel===c.id)));
+  return`<div class="chips" role="group" aria-label="Nach Ort filtern">${parts.join('')}</div>`;
+}
+function _hasFilters(){return !!(_s.search.trim()||_s.unitFilter||_s.areaFilter||Object.values(_s.colFilters).some(Boolean)||_s.filter!=='all')}
 const _s={
   view:'inventory',filter:'all',
   sortCol:'mhd_min',sortDir:'asc',
   colFilters:{},search:'',expandedId:null,selectedIds:new Set(),hiddenCols:[],columnsOpen:false,
   form:_emptyForm(),gtinInfo:null,gtinLooked:'',filled:[],focus:null,withdrawInput:'',withdrawEntry:null,
   loading:false,error:null,printMsg:null,labelUrls:[],bulkEditOpen:false,editRowId:null,
-  settingsTab:'categories',editForm:null,layout:'list',detailId:null,unitFilter:'',
+  settingsTab:'categories',editForm:null,layout:'list',detailId:null,unitFilter:'',areaFilter:'',
 };
 
 // ── Init / Load ───────────────────────────────────────────────────────────
@@ -377,8 +413,10 @@ async function _init(){
     }
   }catch{}
   try{
-    // default: show Etikett, ID, Beschreibung, Kategorie, Status, Einheit
-    const saved=JSON.parse(localStorage.getItem(columnsKey)||'["mhd_min","portions","frozen_date","created_at","updated_at"]');
+    // default: show ID, Beschreibung, Kategorie, Status, Einheit
+    const saved=JSON.parse(localStorage.getItem(columnsKey)||'["package_index","mhd_min","portions","frozen_date","created_at","updated_at"]');
+    // Paket column added later: hidden once for saved choices too
+    if(Array.isArray(saved)&&!localStorage.getItem(columnsKey+'_pkg')){if(!saved.includes('package_index'))saved.push('package_index');localStorage.setItem(columnsKey+'_pkg','1');localStorage.setItem(columnsKey,JSON.stringify(saved))}
     if(Array.isArray(saved))_s.hiddenCols=saved.filter(k=>INVENTORY_COLS.some(c=>c.k===k&&k!=='description'));
     _applyColumns();
   }catch{}
@@ -388,13 +426,25 @@ async function _init(){
   const fi=sessionStorage.getItem('fk_filter');
   if(iv){_s.view=iv;sessionStorage.removeItem('fk_view')}
   if(fi&&iv==='inventory'){_s.filter=fi;sessionStorage.removeItem('fk_filter')}
+  // /freezekeeper?location=… or ?area=… (device page "Besuchen", cards); the panel runs in an iframe.
+  let qs=location.search;try{if(parent!==window&&parent.location.search)qs=parent.location.search}catch{}
+  const q=new URLSearchParams(qs);
+  _s.unitFilter=q.get('location')||'';_s.areaFilter=_s.unitFilter?'':(q.get('area')||'');
+  // HA keeps the panel iframe alive: take the filter again on each navigation to /freezekeeper?….
+  try{parent.addEventListener('location-changed',()=>setTimeout(()=>{
+    if(!parent.location.pathname.startsWith('/freezekeeper'))return;
+    const p=new URLSearchParams(parent.location.search);
+    if(!p.has('location')&&!p.has('area'))return;
+    _s.unitFilter=p.get('location')||'';_s.areaFilter=_s.unitFilter?'':(p.get('area')||'');
+    _s.view='inventory';_render();
+  },0))}catch{}
   await _load();
 }
 
 async function _load(){
   try{
     const[ed,cd]=await Promise.all([_callSvcData('get_entries'),_callSvcData('get_config')]);
-    _d={entries:ed?.entries||[],...(ed?.counts||{}),today:ed?.today||new Date().toISOString().slice(0,10),categories:cd?.categories||[],freezer_units:cd?.freezer_units||[],next_id:cd?.next_id??1,printer_configured:!!cd?.printer_configured,label_output:cd?.label_output||'browser'};
+    _d={entries:ed?.entries||[],...(ed?.counts||{}),today:ed?.today||new Date().toISOString().slice(0,10),categories:cd?.categories||[],freezer_units:cd?.freezer_units||[],areas:cd?.areas||[],next_id:cd?.next_id??1,printer_configured:!!cd?.printer_configured,label_output:cd?.label_output||'browser'};
   }catch(e){
     document.getElementById('app').innerHTML=
       `<div class="errpage"><div>⚠ Ladefehler: ${_esc(e.message)}</div>
@@ -436,7 +486,6 @@ function _vInventory(){
   const grid=_s.layout!=='list',[nIco,nLbl]=LAYOUT_BTN[LAYOUTS[_s.layout].next];
   const lb={all:'Gesamtbestand',green:'haltbar 🟢',orange:'bald ablaufend 🟠',red:'abgelaufen 🔴'}[filter];
   const thead=INVENTORY_COLS.map(c=>{
-    if(c.k==='label')return`<th data-col="${c.k}" style="width:${c.w}"><span class="sh">${c.l}</span></th>`;
     const active=sortCol===c.k,arr=active?(sortDir==='asc'?'▲':'▼'):'⇅',fv=_esc(colFilters[c.k]||'');
     const field=c.k==='traffic_light'
       ?`<select class="sf" data-col="${c.k}" aria-label="Status filtern"><option value="">Alle</option>${[['green','Haltbar'],['orange','Jetzt verbrauchen'],['red','Zeitraum vorbei']].map(([value,label])=>`<option value="${value}"${colFilters[c.k]===value?' selected':''}>${label}</option>`).join('')}</select>`
@@ -464,26 +513,26 @@ function _vInventory(){
     <div class="searchbar"><input id="inventory-search" type="search" aria-label="Beschreibung suchen" placeholder="Beschreibung suchen…" value="${_esc(_s.search)}">${_unitChips()}</div>
     ${pm}
     <div class="tw${_s.selectMode?' selecting':''}${_s.toolMode?' tools':''}">
-      ${grid?`<div class="gbar">
-        <label class="sel-only"><input type="checkbox" id="ca">Alle</label>
-        <label><span class="sort-lbl">Sortieren</span><select class="grid-sort" aria-label="Sortieren nach">${INVENTORY_COLS.filter(c=>c.k!=='label').map(c=>`<option value="${c.k}"${sortCol===c.k?' selected':''}>${c.l}</option>`).join('')}</select></label>
-        <button class="abtn sm sec" data-a="sort" data-col="${sortCol}" aria-label="Sortierrichtung umkehren">${sortDir==='asc'?'▲':'▼'}</button>
+      <div class="gbar">
+        ${grid?`<label class="sel-only"><input type="checkbox" id="ca">Alle</label>
+        <label><span class="sort-lbl">Sortieren</span><select class="grid-sort" aria-label="Sortieren nach">${INVENTORY_COLS.map(c=>`<option value="${c.k}"${sortCol===c.k?' selected':''}>${c.l}</option>`).join('')}</select></label>
+        <button class="abtn sm sec" data-a="sort" data-col="${sortCol}" aria-label="Sortierrichtung umkehren">${sortDir==='asc'?'▲':'▼'}</button>`:''}
         <span class="gbar-end">
           <button class="abtn sm sel-only" data-a="select-done">Fertig</button>
           <span class="more">
             <button class="ibtn more-btn" data-a="more" aria-haspopup="menu" aria-label="Mehr">…</button>
             <div class="columns-menu more-menu" role="menu" hidden>
               <button class="abtn" role="menuitemcheckbox" data-a="mode-select" aria-checked="${!!_s.selectMode}">Wählen</button>
-              ${_s.layout==='grid'?`<button class="abtn" role="menuitemcheckbox" data-a="mode-tools" aria-checked="${!!_s.toolMode}">Werkzeug</button>`:''}
+              ${_s.layout!=='gallery'?`<button class="abtn" role="menuitemcheckbox" data-a="mode-tools" aria-checked="${!!_s.toolMode}">Werkzeug</button>`:''}
             </div>
           </span>
         </span>
       </div>
-      <div class="cards${_s.layout==='gallery'?' gallery':''}" id="tbody">${rows}</div>`:`<table>
+      ${grid?`<div class="cards${_s.layout==='gallery'?' gallery':''}" id="tbody">${rows}</div>`:`<table>
         <thead><tr>
-          <th style="width:32px"><input type="checkbox" id="ca"></th>
+          <th class="sel-col" style="width:32px"><input type="checkbox" id="ca"></th>
           ${thead}
-          <th style="width:44px" aria-label="Aktionen"></th>
+          <th class="tool-col" style="width:44px" aria-label="Aktionen"></th>
         </tr></thead>
         <tbody id="tbody">${rows}</tbody>
       </table>`}
@@ -492,12 +541,7 @@ function _vInventory(){
     ${_s.bulkEditOpen?`<div class="bulk-edit" role="dialog" aria-modal="true" aria-labelledby="bulk-edit-title">
       <form id="bulk-edit-form">
         <h2 id="bulk-edit-title">${editCount} ${editCount===1?'Eintrag':'Einträge'} bearbeiten</h2>
-        <p>Nur ausgefüllte Felder werden geändert.</p>
-        <label>Gefriereinheit<select name="freezer_unit"><option value="">Unverändert</option>${(_d.freezer_units||[]).map(u=>`<option value="${_esc(u.id)}">${_esc(u.name)}</option>`).join('')}</select></label>
-        <label>Beschreibung<input name="description" placeholder="Unverändert"></label>
-        <label>Kategorie<select name="category_id"><option value="">Unverändert</option>${(_d.categories||[]).map(c=>`<option value="${_esc(c.id)}">${_esc(c.name)}</option>`).join('')}</select></label>
-        <label>Portionen<input name="portions" type="number" min="1" max="100" placeholder="Unverändert"></label>
-        <label>Einfrierdatum<input name="frozen_date" type="text" inputmode="numeric" placeholder="TT.MM.JJJJ" autocomplete="off"></label>
+${_editFields()}
         <div class="err" id="bulk-edit-error" hidden></div>
         <div class="actions"><button class="abtn sec" type="button" data-a="cancel-bulk-edit">Abbrechen</button><button class="abtn" type="submit">Änderungen speichern</button></div>
       </form>
@@ -548,26 +592,26 @@ function _inventoryRows(){
   if(!entries.length)return`<tr><td colspan="${span}" class="empty">${_hasFilters()?'Keine Treffer':'Keine Einträge'}</td></tr>`;
   return entries.map(e=>{
     const cat=(cats.find(c=>c.id===e.category_id)||{}).name||e.category_id;
-    const unit=(units.find(u=>u.id===e.freezer_unit)||{}).name||e.freezer_unit;
+    const unit=_unitNameOf(e.freezer_unit);
     const exp=expandedId===e.id,chk=selectedIds.has(e.id);
     const ar=exp?`<tr class="ar"><td colspan="${span}"><div class="row-actions">${_rowActionItems(e,'collapse')}</div></td></tr>`:'';
     const cells={
-      label:`<td>${e.label_url?`<a data-a="label" data-id="${e.id}" href="${_esc(e.label_url)}" title="Etikett öffnen"><img class="label-thumb" src="${_esc(_thumb(e.label_url))}" decoding="async" alt="Etikett ${e.id}" loading="lazy"></a>`:'–'}</td>`,
       id:`<td class="mo">${String(e.id).padStart(6,'0')}</td>`,
-      description:`<td>${_esc(e.description)}<br><small>${e.package_index}/${e.package_total}</small></td>`,
+      description:`<td class="dsc" title="${_esc(e.description)}"><div class="ell">${_esc(e.description)}</div></td>`,
+      package_index:`<td class="cc mo">${e.package_index}/${e.package_total}</td>`,
       category_id:`<td class="trsm">${_esc(cat)}</td>`,
       mhd_min:`<td class="trsm mo">${_fmtS(e.mhd_min)}</td>`,
-      traffic_light:`<td>${_statusCell(e)}</td>`,
+      traffic_light:`<td>${_statusCell(e,true)}</td>`,
       portions:`<td class="cc">${e.portions}</td>`,
-      freezer_unit:`<td class="trsm">${_esc(unit)}</td>`,
+      freezer_unit:`<td class="trsm" title="${_esc(unit)}">${_esc(_unitShortOf(e.freezer_unit))}</td>`,
       frozen_date:`<td class="trsm mo">${_fmtS(e.frozen_date)}</td>`,
       created_at:`<td class="trsm mo">${_fmtS(e.created_at?.slice(0,10))}</td>`,
       updated_at:`<td class="trsm mo">${_fmtS(e.updated_at?.slice(0,10))||'–'}</td>`,
     };
     return`<tr class="dr${exp?' exp':''}" data-id="${e.id}">
-      <td><input type="checkbox" class="rc" data-id="${e.id}"${chk?' checked':''}></td>
+      <td class="sel-col"><input type="checkbox" class="rc" data-id="${e.id}"${chk?' checked':''}></td>
       ${INVENTORY_COLS.map(c=>cells[c.k].replace('<td',`<td data-col="${c.k}"`)).join('')}
-      <td><button class="ibtn row-tool" data-a="toggle-row" data-id="${e.id}" aria-label="Aktionen für ${_esc(e.description)}" title="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5a5 5 0 0 1-6.5 6.5L7 20.5a2.1 2.1 0 0 1-3-3l7.5-7.5A5 5 0 0 1 18 3.5L15 7l2 2 4-2.5Z"/></svg></button></td>
+      <td class="tool-col"><button class="ibtn row-tool" data-a="toggle-row" data-id="${e.id}" aria-label="Aktionen für ${_esc(e.description)}" title="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5a5 5 0 0 1-6.5 6.5L7 20.5a2.1 2.1 0 0 1-3-3l7.5-7.5A5 5 0 0 1 18 3.5L15 7l2 2 4-2.5Z"/></svg></button></td>
     </tr>${ar}`;
   }).join('');
 }
@@ -577,7 +621,7 @@ function _inventoryCards(){
   if(!entries.length)return`<div class="empty">${_hasFilters()?'Keine Treffer':'Keine Einträge'}</div>`;
   return entries.map(e=>{
     const exp=_s.expandedId===e.id,chk=_s.selectedIds.has(e.id);
-    const uObj=(_d.freezer_units||[]).find(u=>u.id===e.freezer_unit)||{name:e.freezer_unit||''},uName=uObj.short_name||uObj.name;
+    const uObj=_unitById(e.freezer_unit)||{name:e.freezer_unit||''},uName=_unitShortOf(e.freezer_unit);
     const life=Date.parse(e.mhd_max)-Date.parse(e.frozen_date);
     const left=life>0?Math.max(0,Math.min(100,(Date.parse(e.mhd_max)-Date.parse(_d.today))/life*100)):0;
     return`<div class="card ${_esc(e.traffic_light||'')}${chk?' sel':''}${exp?' exp':''}" data-id="${e.id}" title="${_esc(e.description)}">
@@ -629,7 +673,7 @@ function _vDetail(){
   const e=_s.detailId!==null&&(_d.entries||[]).find(x=>x.id===_s.detailId);
   if(!e)return'';
   const cat=((_d.categories||[]).find(c=>c.id===e.category_id)||{}).name||e.category_id;
-  const unit=((_d.freezer_units||[]).find(u=>u.id===e.freezer_unit)||{}).name||e.freezer_unit;
+  const unit=_unitNameOf(e.freezer_unit);
   const anim=_s.detailAnim;_s.detailAnim=false;
   return`<div class="detail${anim?' in':''}" role="dialog" aria-modal="true" aria-labelledby="detail-title">
     <div class="dhdr"><button class="ibtn back" data-a="close-detail">‹ Zurück</button><span aria-hidden="true">${_esc(e.description)}</span><i></i></div>
@@ -656,10 +700,10 @@ function _vDetail(){
 // ── Neuaufnahme ───────────────────────────────────────────────────────────
 function _vAdd(){
   const cats=(_d.categories||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  const units=(_d.freezer_units||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const units=_unitsTree();
   const f=_s.form;
   const catOpts=cats.map(c=>`<option value="${_esc(c.id)}"${f.category_id===c.id?' selected':''}>${_esc(c.name)}</option>`).join('');
-  const unitOpts=units.map(u=>`<option value="${_esc(u.id)}"${f.freezer_unit===u.id?' selected':''}>${_esc(u.name)}</option>`).join('');
+  const unitOpts=units.map(u=>`<option value="${_esc(u.id)}"${f.freezer_unit===u.id?' selected':''}>${_esc(_unitLabel(u))}</option>`).join('');
   let mhd='';
   if(f.category_id&&f.frozen_date){
     const cat=cats.find(c=>c.id===f.category_id);
@@ -719,7 +763,7 @@ function _vWithdraw(){
     const tl={green:'🟢 noch haltbar',orange:'🟠 bald ablaufend',red:'🔴 abgelaufen'}[e.traffic_light]||'';
     return`<div class="wd">
       <div class="wdt">${_esc(e.description)}</div>
-      ${_wdRow('Kategorie',cat)}${_wdRow('Einheit',e.freezer_unit)}
+      ${_wdRow('Kategorie',cat)}${_wdRow('Einheit',_unitNameOf(e.freezer_unit))}
       ${_wdRow('Portionen',e.portions)}${_wdRow('Eingefroren',_fmtS(e.frozen_date))}
       ${_wdRow('MHD',_fmtS(e.mhd_min)+' – '+_fmtS(e.mhd_max))}${_wdRow('Status',tl)}
       ${e.gtin?_wdRow('EAN',e.gtin):''}
@@ -761,11 +805,20 @@ function _vSettings(){
            <label>Max. Tage<input name="max_days" type="number" min="1" value="${d2.max_days||''}"></label>
          </div>`
       :`<label>Name<input name="name" value="${_esc(d2.name)}" required placeholder="z. B. TK Schublade 1 (oben)"></label>
-         <label>Kurzname (optional, für die Schnellfilter)<input name="short_name" value="${_esc(d2.short_name||'')}" maxlength="12" placeholder="z. B. TK-1"></label>`;
+         <label>Kurzname (optional, für die Schnellfilter)<input name="short_name" value="${_esc(d2.short_name||'')}" maxlength="12" placeholder="z. B. TK-1"></label>
+         <label>Gehört zu<select name="parent_id"${_childrenOf(editForm.id||'').length?' disabled':''}>
+           <option value="">– eigenes Gerät –</option>
+           ${_devices().filter(u=>u.id!==editForm.id).map(u=>`<option value="${_esc(u.id)}"${d2.parent_id===u.id?' selected':''}>${_esc(u.name)}</option>`).join('')}
+         </select></label>
+         ${d2.parent_id?'':`<label>Bereich in Home Assistant<select name="area_id">
+           <option value="">– kein Bereich –</option>
+           ${(_d.areas||[]).map(a=>`<option value="${_esc(a.id)}"${d2.area_id===a.id?' selected':''}>${_esc(a.name)}</option>`).join('')}
+         </select></label>`}`;
     return`${hdr}<div class="scrl"><form class="form" id="edit-form">
       ${err}
-      <div class="stitle">${isNew?(editForm.type==='cat'?'Neue Kategorie':'Neue Gefriereinheit'):'Bearbeiten'}</div>
+      <div class="stitle">${isNew?(editForm.type==='cat'?'Neue Kategorie':'Neuer Lagerort'):'Bearbeiten'}</div>
       ${body}
+      ${editForm.type==='unit'&&!isNew?_moveBox(editForm.id):''}
       <div class="r2">
         <button class="sbtn" type="submit">${_s.loading?'Speichern…':'✓ Speichern'}</button>
         <button class="abtn sec" type="button" data-a="cancel-edit" style="padding:11px">✕ Abbrechen</button>
@@ -779,19 +832,19 @@ function _vSettings(){
         <button class="abtn sm" data-a="edit-cat" data-id="${_esc(c.id)}">✎</button>
         <button class="abtn sm sec" data-a="del-cat" data-id="${_esc(c.id)}">✕</button>
       </div>`).join('')||'<div class="empty">Keine Kategorien</div>'
-    :units.map(u=>`<div class="srow">
-        <div class="sinfo"><div class="sname">${_esc(u.name)}</div>${u.short_name?`<div class="smeta">${_esc(u.short_name)}</div>`:''}</div>
+    :_unitsTree().map(u=>{const meta=[u.short_name,u.parent_id?'':(u.area_name||'kein Bereich')].filter(Boolean).join(' · ');return`<div class="srow"${u.parent_id?' style="padding-left:32px"':''}>
+        <div class="sinfo"><div class="sname">${u.parent_id?'↳ ':''}${_esc(u.name)}</div>${meta?`<div class="smeta">${_esc(meta)}</div>`:''}</div>
         <button class="abtn sm" data-a="edit-unit" data-id="${_esc(u.id)}">✎</button>
         <button class="abtn sm sec" data-a="del-unit" data-id="${_esc(u.id)}">✕</button>
-      </div>`).join('')||'<div class="empty">Keine Gefriereinheiten</div>';
+      </div>`}).join('')||'<div class="empty">Keine Lagerorte</div>';
   const addBtn=tabCat
     ?`<button class="abtn" data-a="new-cat">＋ Kategorie</button>`
-    :`<button class="abtn" data-a="new-unit">＋ Gefriereinheit</button>`;
+    :`<button class="abtn" data-a="new-unit">＋ Lagerort</button>`;
   const nextId=_d.next_id??1;
   return`${hdr}
     <div class="stabs">
       <button class="stab${tabCat?' act':''}" data-a="settings-tab" data-tab="categories">Kategorien (${cats.length})</button>
-      <button class="stab${!tabCat?' act':''}" data-a="settings-tab" data-tab="units">Gefriereinheiten (${units.length})</button>
+      <button class="stab${!tabCat?' act':''}" data-a="settings-tab" data-tab="units">Lagerorte (${units.length})</button>
     </div>
     ${err}
     <div class="slist">${list}</div>
@@ -855,7 +908,7 @@ function _onClick(e){
   if(!btn){
     // tap on a row/card (not on its checkbox or buttons) opens the details
     const item=!e.target.closest('input,select,a,label,tr.dr>td:first-child')&&e.target.closest('.tw tr.dr,.tw .card');
-    if(item&&_s.selectMode&&item.classList.contains('card')){
+    if(item&&_s.selectMode){
       const id=Number(item.dataset.id);
       _s.selectedIds.has(id)?_s.selectedIds.delete(id):_s.selectedIds.add(id);
       _syncSelection();
@@ -874,24 +927,18 @@ function _onClick(e){
     case 'columns':      _setColumnsOpen(!_s.columnsOpen);break;
     case 'settings-tab': _s.settingsTab=btn.dataset.tab;_render();break;
     case 'new-cat':      _s.editForm={type:'cat',id:null,data:{name:'',min_days:90,max_days:180}};_render();break;
-    case 'new-unit':     _s.editForm={type:'unit',id:null,data:{name:'',short_name:''}};_render();break;
+    case 'new-unit':     _s.editForm={type:'unit',id:null,data:{name:'',short_name:'',parent_id:'',area_id:''}};_render();break;
     case 'edit-cat': {const c=(_d.categories||[]).find(c=>c.id===id);if(c){_s.editForm={type:'cat',id:c.id,data:{...c}};_render();}break}
     case 'edit-unit':{const u=(_d.freezer_units||[]).find(u=>u.id===id);if(u){_s.editForm={type:'unit',id:u.id,data:{...u}};_render();}break}
     case 'del-cat':      _deleteCat(id);break;
     case 'del-unit':     _deleteUnit(id);break;
+    case 'move-entries': _moveEntries(id);break;
     case 'save-next-id': _submitNextId();break;
     case 'cancel-edit':  _s.editForm=null;_s.error=null;_render();break;
     case 'sort':         _sort(btn.dataset.col);break;
-    case 'clear-filters':_s.colFilters={};_s.search='';_s.filter='all';_s.unitFilter='';_render();break;
-    case 'unit-filter':  {
-      _s.unitFilter=btn.dataset.unit;
-      for(const c of document.querySelectorAll('[data-a="unit-filter"]'))c.setAttribute('aria-pressed',c===btn);
-      const tbody=document.getElementById('tbody');
-      if(tbody)tbody.innerHTML=_inventoryRows();
-      _syncSelectAll();
-      document.querySelector('[data-a="clear-filters"]').disabled=!_hasFilters();
-      break;
-    }
+    case 'clear-filters':_s.colFilters={};_s.search='';_s.filter='all';_s.unitFilter='';_s.areaFilter='';_render();break;
+    case 'unit-filter':  _s.unitFilter=btn.dataset.unit;_render();break;
+    case 'area-filter':  _s.areaFilter=btn.dataset.area;_s.unitFilter='';_render();break;
     case 'clear-sel':    _s.selectedIds.clear();_syncSelection();break;
     case 'bulk-edit':    _openBulkEdit();break;
     case 'edit-row':     _openBulkEdit(parseInt(id));break;
@@ -940,7 +987,7 @@ function _onChange(e){
     _unfill(el);
     if(['category_id','frozen_date','package_total'].includes(el.name))_render();
   }
-  if(_s.view==='settings'&&_s.editForm&&el.name)_s.editForm.data[el.name]=el.value;
+  if(_s.view==='settings'&&_s.editForm&&el.name){_s.editForm.data[el.name]=el.value;if(el.name==='parent_id')_render()}
 }
 
 function _onInput(e){
@@ -991,7 +1038,7 @@ function _nav(view,filter){
   _s.view=view;_s.error=null;
   if(filter)_s.filter=filter;
   if(view==='withdraw'){_s.withdrawEntry=null;_s.withdrawInput='';}
-  if(view==='add'){_s.form=_emptyForm();_s.gtinInfo=null;_s.gtinLooked='';_s.filled=[];_s.focus='gtin'}
+  if(view==='add'){_s.form=_emptyForm();if(_unitById(_s.unitFilter))_s.form.freezer_unit=_s.unitFilter;_s.gtinInfo=null;_s.gtinLooked='';_s.filled=[];_s.focus='gtin'}
   if(view==='settings')_s.editForm=null;
   _render();
 }
@@ -1063,6 +1110,28 @@ async function _withdrawSelected(){
 function _openWithdrawById(id){const e=(_d.entries||[]).find(e=>e.id===id);if(e){_s.withdrawEntry=e;_s.view='withdraw';_s.error=null;_render();}}
 
 // ── Actions ───────────────────────────────────────────────────────────────
+// Edit dialog fields: values shared by all edited entries are prefilled; differing fields stay empty ("Unterschiedlich") and unchanged unless filled.
+const EDIT_FIELDS=['freezer_unit','description','category_id','portions','frozen_date'];
+function _editIds(){return _s.editRowId!==null?[_s.editRowId]:[..._s.selectedIds]}
+function _editCommon(){
+  const es=(_d.entries||[]).filter(e=>_editIds().includes(e.id)),c={};
+  for(const k of EDIT_FIELDS){const v=es.map(e=>String(e[k]??''));c[k]=v.length&&v.every(x=>x===v[0])?v[0]:null}
+  return c;
+}
+function _isoToDE(iso){return iso?iso.slice(0,10).split('-').reverse().join('.'):''}
+function _editFields(){
+  const c=_editCommon(),diff=EDIT_FIELDS.some(k=>c[k]===null),U='Unterschiedlich';
+  const orig=k=>` data-orig="${_esc(k==='frozen_date'?_isoToDE(c[k]):c[k]??'')}"`;
+  const sel=(k,opts)=>{const known=opts.some(([v])=>v===c[k]);
+    return`<select name="${k}"${orig(k)}>${known?'':`<option value="" selected>${c[k]===null?U:'–'}</option>`}${opts.map(([v,l])=>`<option value="${_esc(v)}"${v===c[k]?' selected':''}>${_esc(l)}</option>`).join('')}</select>`};
+  const inp=(k,attrs,val)=>`<input name="${k}" ${attrs} value="${_esc(val??'')}"${c[k]===null?` placeholder="${U}"`:''}${orig(k)}>`;
+  return`${diff?`<p>Felder mit „${U}“ bleiben unverändert, solange sie leer bleiben.</p>`:''}
+        <label>Gefriereinheit${sel('freezer_unit',_unitsTree().map(u=>[u.id,_unitLabel(u)]))}</label>
+        <label>Beschreibung${inp('description','',c.description)}</label>
+        <label>Kategorie${sel('category_id',(_d.categories||[]).map(x=>[x.id,x.name]))}</label>
+        <label>Portionen${inp('portions','type="number" min="1" max="100"',c.portions)}</label>
+        <label>Einfrierdatum${inp('frozen_date','type="text" inputmode="numeric" autocomplete="off"'+(c.frozen_date===null?'':' placeholder="TT.MM.JJJJ"'),_isoToDE(c.frozen_date))}</label>`;
+}
 function _openBulkEdit(rowId=null){
   _s.editRowId=rowId;_s.bulkEditOpen=true;_render();
   document.querySelector('#bulk-edit-form [name="freezer_unit"]')?.focus();
@@ -1073,13 +1142,13 @@ async function _submitBulkEdit(form){
   const ids=editingRow?[_s.editRowId]:[..._s.selectedIds];
   const changes={};
   const error=form.querySelector('#bulk-edit-error');
-  for(const [key,value] of new FormData(form))if(value.trim()){
+  for(const [key,value] of new FormData(form))if(value.trim()&&value.trim()!==form.elements[key].dataset.orig){
     if(key==='frozen_date'){
       changes[key]=_parseGermanDate(value.trim());
       if(!changes[key]){error.textContent='Bitte ein gültiges Datum im Format TT.MM.JJJJ eingeben.';error.hidden=false;return}
     }else changes[key]=key==='portions'?Number(value):value.trim();
   }
-  if(!ids.length||!Object.keys(changes).length){error.textContent='Bitte mindestens ein Feld ausfüllen.';error.hidden=false;return}
+  if(!ids.length||!Object.keys(changes).length){error.textContent='Keine Änderungen.';error.hidden=false;return}
   const buttons=[...form.querySelectorAll('button')];
   _s.loading=true;buttons.forEach(button=>button.disabled=true);
   try{
@@ -1135,14 +1204,20 @@ async function _submitEdit(){
   const ef=_s.editForm;if(!ef)return;
   const d=ef.data;
   if(!d.name){_s.error='Name erforderlich.';_render();return}
-  const id=ef.id||_toId(d.name);
+  let id=ef.id;
+  if(!id){
+    // Fächer heißen oft gleich ("Fach 1"): Schlüssel mit dem Gerät davor, dann durchnummerieren.
+    const taken=new Set((ef.type==='cat'?_d.categories:_d.freezer_units||[]).map(x=>x.id));
+    const base=_toId(ef.type==='unit'&&d.parent_id?`${d.parent_id} ${d.name}`:d.name);
+    id=base;for(let n=2;taken.has(id);n++)id=`${base}_${n}`;
+  }
   _s.loading=true;_s.error=null;_render();
   try{
     if(ef.type==='cat'){
       if(!d.min_days||!d.max_days){_s.error='Min/Max-Tage erforderlich.';_s.loading=false;_render();return}
       await _callSvc('upsert_category',{id,name:d.name,min_days:parseInt(d.min_days),max_days:parseInt(d.max_days)});
     }else{
-      await _callSvc('upsert_freezer_unit',{id,name:d.name,short_name:(d.short_name||'').trim()});
+      await _callSvc('upsert_freezer_unit',{id,name:d.name,short_name:(d.short_name||'').trim(),parent_id:d.parent_id||'',...(d.parent_id?{}:{area_id:d.area_id||''})});
     }
     _s.editForm=null;_s.error=null;
   }catch(err){_s.error=String(err.message||err);}
@@ -1164,9 +1239,27 @@ async function _deleteCat(id){
   catch(err){_s.error=String(err.message||err);_render();}
 }
 
+async function _moveEntries(fromId){
+  const to=document.getElementById('move-target')?.value;
+  if(!to){_s.error='Bitte einen Ziel-Lagerort wählen.';_render();return}
+  const n=_entriesIn(fromId),target=_unitNameOf(to);
+  if(!confirm(`${n} ${n===1?'Eintrag':'Einträge'} nach „${target}" verschieben?`))return;
+  _s.loading=true;_s.error=null;_render();
+  try{await _callSvc('move_entries',{from_id:fromId,to_id:to});_s.error=null}
+  catch(err){_s.error=String(err.message||err)}
+  _s.loading=false;await _reload();
+}
+
 async function _deleteUnit(id){
   const unit=(_d.freezer_units||[]).find(u=>u.id===id);
-  if(!confirm(`Gefriereinheit „${unit?unit.name:id}" löschen?`))return;
+  const n=_entriesIn(id);
+  if(n){
+    // Löschschutz: erst verschieben. Öffnet den Lagerort mit der Verschiebe-Auswahl.
+    _s.editForm={type:'unit',id:unit.id,data:{...unit}};
+    _s.error=`In „${unit.name}" liegen noch ${n} ${n===1?'Eintrag':'Einträge'}. Zuerst verschieben, dann löschen.`;
+    _render();return;
+  }
+  if(!confirm(`Lagerort „${unit?unit.name:id}" löschen?`))return;
   try{await _callSvc('delete_freezer_unit',{id});_reload();}
   catch(err){_s.error=String(err.message||err);_render();}
 }
@@ -1391,7 +1484,8 @@ function _filtered(){
   const{filter,sortCol,sortDir,colFilters}=_s;
   const cats=_d.categories||[],units=_d.freezer_units||[];
   if(filter!=='all')list=list.filter(e=>e.traffic_light===filter);
-  if(_s.unitFilter)list=list.filter(e=>e.freezer_unit===_s.unitFilter);
+  if(_s.unitFilter)list=list.filter(e=>e.freezer_unit===_s.unitFilter||_deviceOf(e.freezer_unit)===_s.unitFilter);
+  else if(_s.areaFilter)list=list.filter(e=>_areaOf(e.freezer_unit)===_s.areaFilter);
   const search=_s.search.trim().toLocaleLowerCase('de');
   if(search)list=list.filter(e=>e.description.toLocaleLowerCase('de').includes(search));
   for(const[col,val]of Object.entries(colFilters)){
@@ -1400,11 +1494,12 @@ function _filtered(){
       if(col==='id')          return String(e.id).includes(q);
       if(col==='description') return e.description.toLowerCase().includes(q);
       if(col==='category_id') return((cats.find(c=>c.id===e.category_id)||{}).name||'').toLowerCase().includes(q);
-      if(col==='freezer_unit')return((units.find(u=>u.id===e.freezer_unit)||{}).name||'').toLowerCase().includes(q);
+      if(col==='freezer_unit')return _unitNameOf(e.freezer_unit).toLowerCase().includes(q);
       if(col==='mhd_min')     return _fmtS(e.mhd_min).includes(q);
       if(['frozen_date','created_at','updated_at'].includes(col))return _fmtS(e[col]?.slice(0,10)).includes(q);
       if(col==='traffic_light')return e.traffic_light===q;
       if(col==='portions')    return String(e.portions).includes(q);
+      if(col==='package_index')return`${e.package_index}/${e.package_total}`.includes(q);
       return true;
     });
   }

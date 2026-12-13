@@ -47,7 +47,7 @@ class FreezeKeeperStore:
             "freezer_units": [u.to_dict() for u in self._freezer_units.values()],
             "next_id": self._next_id,
         })
-        for cb in self._listeners:
+        for cb in list(self._listeners):
             cb()
 
     def register_listener(self, cb: Callable[[], None]) -> None:
@@ -150,6 +150,30 @@ class FreezeKeeperStore:
     def get_active_entries(self) -> list[FreezeEntry]:
         return [e for e in self._entries.values() if e.status == EntryStatus.ACTIVE]
 
+    def get_device_id(self, unit_id: str) -> str:
+        """Device a location belongs to: its parent if it is a compartment, else itself."""
+        unit = self._freezer_units.get(unit_id)
+        return unit.parent_id if unit and unit.parent_id else unit_id
+
+    def get_devices(self) -> list[FreezerUnit]:
+        """Locations without a parent; each one is a Home Assistant device."""
+        return [u for u in self._freezer_units.values() if not u.parent_id]
+
+    def get_active_entries_for(self, device_id: str | None) -> list[FreezeEntry]:
+        """Active entries of one device and its compartments; None = all."""
+        active = self.get_active_entries()
+        if device_id is None:
+            return active
+        return [e for e in active if self.get_device_id(e.freezer_unit) == device_id]
+
+    def get_status_counts(self, device_id: str | None = None) -> dict[str, int]:
+        entries = self.get_active_entries_for(device_id)
+        counts = {"ok": 0, "due_soon": 0, "overdue": 0}
+        names = {TrafficLight.GREEN: "ok", TrafficLight.ORANGE: "due_soon", TrafficLight.RED: "overdue"}
+        for entry in entries:
+            counts[names[entry.traffic_light()]] += 1
+        return {**counts, "total": len(entries)}
+
     def get_traffic_light_counts(self) -> dict[str, int]:
         active = self.get_active_entries()
         counts: dict[str, int] = {tl.value: 0 for tl in TrafficLight}
@@ -184,13 +208,40 @@ class FreezeKeeperStore:
         self._next_id = value
         await self._async_save()
 
+    async def async_move_entries(self, from_id: str, to_id: str) -> int:
+        """Move all active entries of one location to another; returns how many moved."""
+        if to_id not in self._freezer_units:
+            raise ValueError("Ziel-Lagerort nicht gefunden.")
+        if from_id == to_id:
+            raise ValueError("Quelle und Ziel sind gleich.")
+        now = datetime.now()
+        moved = [e.id for e in self.get_active_entries() if e.freezer_unit == from_id]
+        for entry_id in moved:
+            self._entries[entry_id] = replace(self._entries[entry_id], freezer_unit=to_id, updated_at=now)
+        if moved:
+            await self._async_save()
+        return len(moved)
+
     def get_freezer_units(self) -> list[FreezerUnit]:
         return list(self._freezer_units.values())
 
     async def async_upsert_freezer_unit(self, unit: FreezerUnit) -> None:
+        if unit.parent_id:
+            parent = self._freezer_units.get(unit.parent_id)
+            if parent is None or parent.parent_id or parent.id == unit.id:
+                raise ValueError("Übergeordneter Ort muss ein Gerät sein.")
+            if any(u.parent_id == unit.id for u in self._freezer_units.values()):
+                raise ValueError("Ein Gerät mit Fächern kann kein Fach werden.")
         self._freezer_units[unit.id] = unit
         await self._async_save()
 
     async def async_delete_freezer_unit(self, unit_id: str) -> None:
+        if any(u.parent_id == unit_id for u in self._freezer_units.values()):
+            raise ValueError("Zuerst die Fächer dieses Geräts löschen oder verschieben.")
+        count = sum(1 for e in self.get_active_entries() if e.freezer_unit == unit_id)
+        if count:
+            name = self._freezer_units[unit_id].name if unit_id in self._freezer_units else unit_id
+            word = "Eintrag" if count == 1 else "Einträge"
+            raise ValueError(f"In „{name}“ liegen noch {count} {word}. Zuerst verschieben.")
         self._freezer_units.pop(unit_id, None)
         await self._async_save()

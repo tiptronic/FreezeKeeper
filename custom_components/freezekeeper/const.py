@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 DOMAIN = "freezekeeper"
 STORAGE_KEY = DOMAIN
 STORAGE_VERSION = 1
 
-PLATFORMS = ["sensor"]
+PLATFORMS = ["sensor", "todo"]
+
+VERSION = json.loads((Path(__file__).parent / "manifest.json").read_text()).get("version", "0")
 
 CONF_PRINTER_URL = "printer_url"
 CONF_LABEL_TYPE = "label_type"

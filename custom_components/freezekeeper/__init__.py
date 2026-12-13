@@ -26,6 +26,12 @@ from .const import (
     DOMAIN,
     PLATFORMS,
 )
+from .devices import (
+    async_list_areas,
+    async_location_areas,
+    async_set_location_area,
+    async_sync_devices,
+)
 from .barcode_lookup import async_lookup_gtin, normalize_gtin
 from .label_printer import ensure_label_images
 from .models import FreezeCategory, FreezeEntry, FreezerUnit
@@ -74,8 +80,8 @@ def _build_webhook_url(hass: HomeAssistant, webhook_id: str, ha_url: str = "") -
 _VERSION    = json.loads((Path(__file__).parent / "manifest.json").read_text()).get("version", "0")
 _CARD_JS    = "freezekeeper-card.js"
 _PANEL_HTML = "freezekeeper-panel.html"
-_CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}"
-_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-mobile19"
+_CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}-devices9"
+_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-devices9"
 
 
 def _deploy_file(src: Path, dst: Path) -> bool:
@@ -182,6 +188,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await store.async_load()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = store
 
+    # One HA device per top-level location; follows renames and deletions.
+    def _sync_devices() -> None:
+        async_sync_devices(hass, entry.entry_id, store, _VERSION)
+
+    _sync_devices()
+    store.register_listener(_sync_devices)
+    entry.async_on_unload(lambda: store.unregister_listener(_sync_devices))
+
+    _migrate_entity_ids(hass, entry)
     await async_register_webhook(hass, entry, store)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
@@ -189,6 +204,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _register_services(hass, store)
 
     return True
+
+
+def _migrate_entity_ids(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Device count sensors are called "Anzahl": sensor.<device>_freezekeeper → sensor.<device>_anzahl."""
+    from homeassistant.helpers import entity_registry as er
+    reg = er.async_get(hass)
+    for ent in er.async_entries_for_config_entry(reg, entry.entry_id):
+        if ent.domain == "sensor" and ent.unique_id.endswith("_total") and ent.entity_id.endswith("_freezekeeper"):
+            new_id = ent.entity_id.removesuffix("_freezekeeper") + "_anzahl"
+            if reg.async_get(new_id) is None:
+                reg.async_update_entity(ent.entity_id, new_entity_id=new_id)
+    # "Nächstes Ablaufdatum" uses the same prefix as the count sensor of its device.
+    for ent in er.async_entries_for_config_entry(reg, entry.entry_id):
+        if ent.domain != "sensor" or not ent.unique_id.endswith("_next_expiry"):
+            continue
+        count_uid = ent.unique_id.removesuffix("_next_expiry") + "_total"
+        count_id = reg.async_get_entity_id("sensor", DOMAIN, count_uid)
+        if count_id and count_id.endswith("_anzahl"):
+            new_id = count_id.removesuffix("_anzahl") + "_nachstes_ablaufdatum"
+            if ent.entity_id != new_id and reg.async_get(new_id) is None:
+                reg.async_update_entity(ent.entity_id, new_entity_id=new_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -301,9 +337,21 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
         cfg = hass.config_entries.async_entries(DOMAIN)
         entry_data = {**cfg[0].data, **cfg[0].options} if cfg else {}
         printer_configured = bool(entry_data.get(CONF_PRINTER_URL, "").strip())
+        areas = async_list_areas(hass)
+        area_names = {a["id"]: a["name"] for a in areas}
+        location_areas = async_location_areas(hass, cfg[0].entry_id, store) if cfg else {}
+        units = []
+        for u in store.get_freezer_units():
+            data = u.to_dict()
+            area_id = location_areas.get(u.id)
+            if area_id:
+                data["area_id"] = area_id
+                data["area_name"] = area_names.get(area_id, area_id)
+            units.append(data)
         return {
             "categories": [c.to_dict() for c in store.get_categories()],
-            "freezer_units": [u.to_dict() for u in store.get_freezer_units()],
+            "freezer_units": units,
+            "areas": areas,
             "next_id": store.get_next_id(),
             "printer_configured": printer_configured,
             "label_output": entry_data.get(CONF_LABEL_OUTPUT)
@@ -324,13 +372,32 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
         await store.async_delete_category(call.data["id"])
 
     async def upsert_freezer_unit(call: ServiceCall) -> None:
-        await store.async_upsert_freezer_unit(
-            FreezerUnit(id=call.data["id"], name=call.data["name"],
-                        short_name=call.data.get("short_name", "").strip())
-        )
+        parent_id = (call.data.get("parent_id") or "").strip()
+        try:
+            await store.async_upsert_freezer_unit(
+                FreezerUnit(id=call.data["id"], name=call.data["name"],
+                            short_name=call.data.get("short_name", "").strip(),
+                            parent_id=parent_id)
+            )
+            # Area belongs to the HA device (devices only, not compartments).
+            if "area_id" in call.data and not parent_id:
+                cfg = hass.config_entries.async_entries(DOMAIN)
+                async_set_location_area(hass, cfg[0].entry_id, call.data["id"], call.data["area_id"] or None)
+        except ValueError as exc:
+            raise ServiceValidationError(str(exc)) from exc
 
     async def delete_freezer_unit(call: ServiceCall) -> None:
-        await store.async_delete_freezer_unit(call.data["id"])
+        try:
+            await store.async_delete_freezer_unit(call.data["id"])
+        except ValueError as exc:
+            raise ServiceValidationError(str(exc)) from exc
+
+    async def move_entries(call: ServiceCall) -> dict:
+        try:
+            moved = await store.async_move_entries(call.data["from_id"], call.data["to_id"])
+        except ValueError as exc:
+            raise ServiceValidationError(str(exc)) from exc
+        return {"moved": moved}
 
     async def set_next_id(call: ServiceCall) -> None:
         value = int(call.data["value"])
@@ -402,11 +469,18 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
             vol.Required("id"): cv.string,
             vol.Required("name"): cv.string,
             vol.Optional("short_name", default=""): cv.string,
+            vol.Optional("parent_id", default=""): vol.Any(None, cv.string),
+            vol.Optional("area_id"): vol.Any(None, cv.string),
         }),
     )
     hass.services.async_register(
         DOMAIN, "delete_freezer_unit", delete_freezer_unit,
         schema=vol.Schema({vol.Required("id"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN, "move_entries", move_entries,
+        schema=vol.Schema({vol.Required("from_id"): cv.string, vol.Required("to_id"): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
     )
 
     async def print_labels(call: ServiceCall) -> None:

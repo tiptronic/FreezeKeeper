@@ -42,16 +42,21 @@ class FreezerUnit:
     id: str
     name: str
     short_name: str = ""  # optional, e.g. "TK-1"; shown in the quick filters
+    # Empty: a device (own HA device). Set: a compartment of that device.
+    parent_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         data = {"id": self.id, "name": self.name}
         if self.short_name:
             data["short_name"] = self.short_name
+        if self.parent_id:
+            data["parent_id"] = self.parent_id
         return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> FreezerUnit:
-        return cls(id=data["id"], name=data["name"], short_name=data.get("short_name", ""))
+        return cls(id=data["id"], name=data["name"], short_name=data.get("short_name", ""),
+                   parent_id=data.get("parent_id") or "")
 
 
 @dataclass

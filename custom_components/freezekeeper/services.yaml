@@ -183,9 +183,40 @@ upsert_freezer_unit:
       example: "TK-1"
       selector:
         text:
+    parent_id:
+      name: Gehört zu
+      description: Leer = eigenes Gerät in Home Assistant; sonst ID des Geräts, in dem dieses Fach liegt.
+      required: false
+      example: "gefrierschrank"
+      selector:
+        text:
+    area_id:
+      name: Bereich
+      description: Bereich des Geräts in Home Assistant (nur für Geräte).
+      required: false
+      selector:
+        area:
+
+move_entries:
+  name: Einträge verschieben
+  description: Verschiebt alle eingelagerten Einträge eines Lagerorts in einen anderen.
+  fields:
+    from_id:
+      name: Von
+      required: true
+      example: "fridge_middle"
+      selector:
+        text:
+    to_id:
+      name: Nach
+      required: true
+      example: "kuehl_gefrier_kombi_schublade_1"
+      selector:
+        text:
 
 delete_freezer_unit:
-  name: Gefriereinheit löschen
+  name: Lagerort löschen
+  description: Nur ohne Fächer und ohne eingelagerte Einträge.
   fields:
     id:
       name: ID

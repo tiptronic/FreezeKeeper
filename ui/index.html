@@ -19,6 +19,7 @@
         <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
         <link href="../css/screenshots.css" rel="stylesheet">
         <link href="../css/headings.css" rel="stylesheet">
+        <link href="../css/layout.css" rel="stylesheet">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
         <script>hljs.highlightAll();</script> 
     </head>
@@ -192,11 +193,54 @@
 <h1 id="ui">UI</h1>
 <p>Damit nicht alles in einem einzigen Fenster dargestellt wird, sondern das UI besser strukturiert ist, halte ich es für sinnvoll, das UI in mehrere Seiten aufzuteilen.</p>
 <p>So liesse sich der Bestand und die Zuordnungen (oder Etiketten) am Computer oder Smartphone bedienen. Auf Touch-Geräten sind Buttons, Checkboxen und Eingabefelder größer.</p>
-<p><img alt="1797158632305" src="../image/ui/1797158632305.png" />
-<img alt="1797158614616" src="../image/ui/1797158614616.png" />
+<p><img alt="1797171590818" src="../image/ui/1797171590818.png" />
+<img alt="1797170930378" src="../image/ui/1797170930378.png" />
 <img alt="1797160321562" src="../image/ui/1797160321562.png" /></p>
 <h2 id="liste-kacheln-und-galerie">Liste, Kacheln und Galerie</h2>
-<p>Der Button in der Kopfzeile schaltet weiter: Liste → Kacheln → Galerie → Liste. Er zeigt das Symbol der nächsten Ansicht (<strong>▦</strong>, <strong>⊞</strong>, <strong>☰</strong>). Die zuletzt gewählte Ansicht bleibt gespeichert. Ohne gespeicherte Wahl startet das iPhone mit Kacheln, größere Bildschirme mit der Liste.</p>
+<p><img alt="1797169536756" src="../image/ui/1797169536756.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>＋</strong></td>
+<td>Neu einfrieren.</td>
+</tr>
+<tr>
+<td><strong>↑</strong></td>
+<td>Entnehmen.</td>
+</tr>
+<tr>
+<td><strong>⚙</strong></td>
+<td>Einstellungen.</td>
+</tr>
+<tr>
+<td><strong>▦</strong></td>
+<td>Wechselt zu Kacheln (sichtbar in der Liste).</td>
+</tr>
+<tr>
+<td><strong>⊞</strong></td>
+<td>Wechselt zur Galerie (sichtbar bei Kacheln).</td>
+</tr>
+<tr>
+<td><strong>☰</strong></td>
+<td>Wechselt zur Liste (sichtbar in der Galerie).</td>
+</tr>
+<tr>
+<td><strong>Spalten</strong></td>
+<td>Spalten der Liste ein- und ausblenden.</td>
+</tr>
+<tr>
+<td><strong>Filter löschen</strong></td>
+<td>Hebt Suche, Schnell- und Spaltenfilter auf.</td>
+</tr>
+</tbody>
+</table>
+<p>Der Ansichts-Button schaltet weiter: Liste → Kacheln → Galerie → Liste. Er zeigt das Symbol der nächsten Ansicht. Die zuletzt gewählte Ansicht bleibt gespeichert. Ohne gespeicherte Wahl startet das iPhone mit Kacheln, größere Bildschirme mit der Liste.</p>
 <table>
 <thead>
 <tr>
@@ -207,7 +251,7 @@
 <tbody>
 <tr>
 <td>Liste</td>
-<td>Tabelle mit Spalten, Sortierung per Spaltentitel, Spaltenfilter; Spalten über <strong>Spalten</strong> wählbar.</td>
+<td>Tabelle mit Spalten, Sortierung per Spaltentitel, Spaltenfilter; Spalten über <strong>Spalten</strong> wählbar. Ohne Etikettbild; das Etikett zeigt die Detailseite. Lange Beschreibungen werden einzeilig mit „…“ gekürzt, der volle Text steht im Tooltip und auf der Detailseite. Status nur als Zahl in der Statusfarbe, Einheit in Kurzform wie auf den Kacheln.</td>
 </tr>
 <tr>
 <td>Kacheln</td>
@@ -221,13 +265,13 @@
 </table>
 <p><img alt="1797158834944" src="../image/ui/1797158834944.png" /></p>
 <blockquote>
-<p>Standardmäßig sichtbare Spalten: Etikett, ID, Beschreibung, Kategorie, Status, Einheit.</p>
+<p>Standardmäßig sichtbare Spalten: ID, Beschreibung, Kategorie, Status, Einheit. Die Spalte <strong>Paket</strong> (<code>1/6</code>, <code>2/6</code> …) lässt sich über <strong>Spalten</strong> einblenden.</p>
 </blockquote>
 <h3 id="kachel">Kachel</h3>
 <p>Eine Kachel zeigt Etikettbild, Beschreibung (höchstens zwei Zeilen), <code>1/3</code> und ID, ❄ mit Einfrierdatum, den Lagerort (Kurzname, sonst Name; bei Fächern mit Gerät, z. B. „TK-1 · S3“) und rechts einen Ring.</p>
 <p>Der Ring zeigt die Tage bis zum MHD als Zahl. Grün füllt sich der Ring nach der verbleibenden Haltbarkeit; ist das MHD überschritten, wird er rot und die Zahl negativ.</p>
 <h2 id="menu">Menü <strong>…</strong></h2>
-<p>Rechts über den Kacheln. Checkbox und Werkzeug sind ausgeblendet, bis sie hier eingeschaltet werden.</p>
+<p>Rechts über Liste, Kacheln und Galerie. Checkbox und Werkzeug sind ausgeblendet, bis sie hier eingeschaltet werden. (Ich bin mir nicht sicher, ob das ideal ist... aber es ist ein Anfang)</p>
 <table>
 <thead>
 <tr>
@@ -238,11 +282,11 @@
 <tbody>
 <tr>
 <td>Wählen</td>
-<td>Zeigt Checkboxen und <strong>Alle</strong>; Antippen einer Kachel wählt sie aus. <strong>Fertig</strong> beendet die Auswahl und hebt sie auf.</td>
+<td>Zeigt Checkboxen und <strong>Alle</strong>; Antippen einer Zeile oder Kachel wählt sie aus. <strong>Fertig</strong> beendet die Auswahl und hebt sie auf.</td>
 </tr>
 <tr>
 <td>Werkzeug</td>
-<td>Zeigt das Werkzeug-Symbol statt des Rings; es öffnet die Aktionen in der Kachel.</td>
+<td>Zeigt das Werkzeug-Symbol, in der Liste als letzte Spalte, bei Kacheln statt des Rings; es öffnet die Aktionen in Zeile oder Kachel. In der Galerie nicht vorhanden.</td>
 </tr>
 </tbody>
 </table>
@@ -279,7 +323,7 @@
 </tr>
 </tbody>
 </table>
-<p>Geräte und Fächer zeigen den Kurznamen, sonst den Namen; der volle Name steht im Tooltip. Der Filter wirkt zusammen mit Suche und Spaltenfiltern; <strong>Filter löschen</strong> oder <strong>Alle</strong> heben ihn auf. Ein neuer Eintrag übernimmt das gefilterte Gerät oder Fach als Lagerort.</p>
+<p>Geräte und Fächer zeigen den Kurznamen, sonst den Namen; der volle Name steht im Tooltip. Der Filter wirkt zusammen mit Suche und Spaltenfiltern; <strong>Filter löschen</strong> oder <strong>Alle</strong> heben ihn auf. Ein neuer Eintrag übernimmt das gefilterte Gerät oder Fach als Lagerort. (Das ist nicht ideal, vor allem wenn man mehrere TK-Geräte oder welche mit vielen Schubladen hat)</p>
 <p>Die Adresse <code>/freezekeeper?location=gefrierschrank</code> öffnet FreezeKeeper mit dem Filter für ein Gerät, <code>/freezekeeper?area=keller</code> mit dem Filter für einen Bereich. <strong>Besuchen</strong> auf der Geräteseite in Home Assistant nutzt diese Adresse.</p>
 <h2 id="lagerorte">Lagerorte</h2>
 <p>Einstellungen → <strong>Lagerorte</strong> listet die Geräte, darunter eingerückt ihre Fächer, jeweils mit Kurzname und Bereich.</p>
@@ -309,14 +353,16 @@
 </tr>
 </tbody>
 </table>
-<p>Ein Gerät mit Fächern lässt sich erst löschen, wenn seine Fächer gelöscht oder einem anderen Gerät zugeordnet sind.</p>
+<p>Der Kurzname wird beim Anlegen eines Geräte zunächst berechnet - kann aber händisch geändert werden.
+Beim Bearbeiten eines Lagerorts steht, wie viele Einträge dort liegen. <strong>Alle verschieben</strong> bringt sie gesammelt in einen anderen Lagerort oder ein anderes Fach, z. B. von „Gefrierschrank › Schublade 3“ nach „Kühl-Gefrier-Kombi › Schublade 1“. Code und Etikett bleiben gleich.</p>
+<p>Gelöscht wird ein Lagerort nur, wenn er leer ist: Liegen noch Einträge darin, öffnet <strong>✕</strong> den Lagerort mit dem Hinweis „In „Schublade 3“ liegen noch 4 Einträge“ und der Auswahl zum Verschieben. Ein Gerät mit Fächern lässt sich erst löschen, wenn seine Fächer gelöscht oder einem anderen Gerät zugeordnet sind.</p>
 <h2 id="teilentnahme">Teilentnahme</h2>
 <p>Wird nur ein Teil entnommen, z. B. 7 von 15 Fischstäbchen, setzt man im Eintrag über <strong>Bearbeiten</strong> die Portionen herab, hier auf 8. Code und Etikett bleiben gültig. Ist das letzte Stück entnommen, wird der Eintrag mit <strong>Entnehmen</strong> abgeschlossen.</p>
 <h2 id="checkboxen">Checkboxen</h2>
 <p><img alt="1797160258298" src="../image/ui/1797160258298.png" /></p>
 <p>Wie in Home Assistant: leer ein umrandetes Quadrat, ausgewählt gefüllt mit Haken, teilweise ausgewählt mit Strich. Die Farben kommen aus dem Home-Assistant-Theme.</p>
 <h2 id="etikettbilder">Etikettbilder</h2>
-<p>Liste und Kacheln laden ein kleines Vorschaubild (240 px), Detailseite und Druck das volle Etikett. Zu jedem Etikett liegt das Vorschaubild unter gleichem Namen in <code>www/freezekeeper-labels/thumbs/</code>; fehlt es, wird es beim Laden des Bestands erzeugt. Bilder laden erst, wenn sie ins Bild scrollen.</p></div>
+<p>Kacheln und Galerie laden ein kleines Vorschaubild (240 px), Detailseite und Druck das volle Etikett. Zu jedem Etikett liegt das Vorschaubild unter gleichem Namen in <code>www/freezekeeper-labels/thumbs/</code>; fehlt es, wird es beim Laden des Bestands erzeugt. Bilder laden erst, wenn sie ins Bild scrollen.</p></div>
             </div>
         </div>
 

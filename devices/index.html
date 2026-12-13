@@ -19,6 +19,7 @@
         <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
         <link href="../css/screenshots.css" rel="stylesheet">
         <link href="../css/headings.css" rel="stylesheet">
+        <link href="../css/layout.css" rel="stylesheet">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
         <script>hljs.highlightAll();</script> 
     </head>
@@ -156,7 +157,11 @@
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#entitaten" class="nav-link">Entitäten</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="3"><a href="#sensor" class="nav-link">Sensor</a>
+            <li class="nav-item" data-bs-level="3"><a href="#nachstes-ablaufdatum" class="nav-link">Nächstes Ablaufdatum</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#anzahl" class="nav-link">Anzahl</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -171,6 +176,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#direkt-offnen" class="nav-link">Direkt öffnen</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#karte" class="nav-link">Karte</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -218,7 +227,7 @@
 │   └── Korb 2
 └── Keller TK-2    Bereich: Keller
 </code></pre>
-<p>Neuer Lagerort: Das Gerät entsteht sofort. Umbenennen: Der Gerätename folgt, außer er wurde in Home Assistant geändert. Lagerort löschen: Gerät und Entitäten werden entfernt; ein Gerät mit Fächern wird erst gelöscht, wenn seine Fächer gelöscht oder verschoben sind. Fächer haben genau eine Ebene: Ein Fach liegt immer direkt in einem Gerät.</p>
+<p>Neuer Lagerort: Das Gerät entsteht sofort. Umbenennen: Der Gerätename folgt, außer er wurde in Home Assistant geändert. Lagerort löschen: Gerät und Entitäten werden entfernt; ein Lagerort mit Einträgen wird erst gelöscht, wenn die Einträge verschoben sind, ein Gerät mit Fächern wird erst gelöscht, wenn seine Fächer gelöscht oder verschoben sind. Fächer haben genau eine Ebene: Ein Fach liegt immer direkt in einem Gerät.</p>
 <h2 id="bereiche">Bereiche</h2>
 <p>Der Bereich gehört zum Gerät und wird in Home Assistant gespeichert. Er lässt sich an zwei Stellen wählen:</p>
 <ul>
@@ -227,7 +236,7 @@
 </ul>
 <p>Beide zeigen denselben Wert. Etagen ordnet Home Assistant den Bereichen zu, z. B. „Küche OG“ zur Etage „Obergeschoss“.</p>
 <h2 id="entitaten">Entitäten</h2>
-<p>Jedes Gerät hat drei Sensoren und eine To-do-Liste. Die Entity-ID bildet Home Assistant aus Plattform, Gerätename und Entitätsname.</p>
+<p>Jedes Gerät hat eine To-do-Liste und vier Sensoren. Die Entity-ID bildet Home Assistant aus Plattform, Gerätename und Entitätsname.</p>
 <table>
 <thead>
 <tr>
@@ -238,38 +247,65 @@
 </thead>
 <tbody>
 <tr>
-<td>Sensor „FreezeKeeper“</td>
-<td><code>sensor.keller_tk_1_freezekeeper</code></td>
-<td>Anzahl der eingelagerten Einträge im Gerät und seinen Fächern; Attribute <code>ok</code>, <code>due_soon</code>, <code>overdue</code>, <code>location_id</code>.</td>
+<td>To-do-Liste „FreezeKeeper“</td>
+<td><code>todo.gefrierschrank_freezekeeper</code></td>
+<td>Anzahl offener Positionen; jede Position ist ein Eintrag mit Fälligkeit. Antippen öffnet die Liste.</td>
+</tr>
+<tr>
+<td>Sensor „Nächstes Ablaufdatum“</td>
+<td><code>sensor.gefrierschrank_nachstes_ablaufdatum</code></td>
+<td>Frühestes <code>best_before</code> im Gerät und seinen Fächern; Attribut <code>next</code> mit den nächsten fünf Einträgen.</td>
+</tr>
+<tr>
+<td>Sensor „Anzahl“</td>
+<td><code>sensor.gefrierschrank_anzahl</code></td>
+<td>Anzahl der eingelagerten Einträge; Attribute <code>ok</code>, <code>due_soon</code>, <code>overdue</code>, <code>location_id</code>.</td>
 </tr>
 <tr>
 <td>Sensor „Bald fällig“</td>
-<td><code>sensor.keller_tk_1_bald_fallig</code></td>
+<td><code>sensor.gefrierschrank_bald_fallig</code></td>
 <td>Anzahl mit <code>expiry_status</code> = <code>due_soon</code>.</td>
 </tr>
 <tr>
 <td>Sensor „Überfällig“</td>
-<td><code>sensor.keller_tk_1_uberfallig</code></td>
+<td><code>sensor.gefrierschrank_uberfallig</code></td>
 <td>Anzahl mit <code>expiry_status</code> = <code>overdue</code>.</td>
-</tr>
-<tr>
-<td>To-do-Liste „FreezeKeeper“</td>
-<td><code>todo.keller_tk_1_freezekeeper</code></td>
-<td>Anzahl offener Positionen; jede Position ist ein Eintrag.</td>
 </tr>
 </tbody>
 </table>
-<p>Das Gerät „FreezeKeeper“ hat dieselben Entitäten für den Gesamtbestand, z. B. <code>sensor.freezekeeper</code> und <code>todo.freezekeeper</code>.</p>
+<p>Die Sensoren „Nächstes Ablaufdatum“, „Anzahl“, „Bald fällig“ und „Überfällig“ sind Diagnose-Entitäten: In der Bereichsansicht steht pro Gerät nur die To-do-Liste „FreezeKeeper“. Die Sensoren stehen auf der Geräteseite unter <strong>Diagnose</strong> und in Automationen zur Verfügung, die Zähler ohne Langzeitstatistik. Das Datum zeigt Home Assistant im Format des Benutzerprofils (Profil → <strong>Datumsformat</strong>).</p>
+<p>Das Gerät „FreezeKeeper“ hat dieselben Entitäten für den Gesamtbestand: <code>todo.freezekeeper</code>, <code>sensor.freezekeeper_nachstes_ablaufdatum</code>, <code>sensor.freezekeeper</code> (Anzahl), <code>sensor.freezekeeper_bald_fallig</code> und <code>sensor.freezekeeper_uberfallig</code>.</p>
 <p>Einträge sind Positionen der To-do-Liste, keine eigenen Entitäten. Einfrieren und Entnehmen ändern so nur Positionen und Zahlen, die Zahl der Entitäten bleibt gleich.</p>
-<h3 id="sensor">Sensor</h3>
-<pre><code class="language-yaml">entity_id: sensor.keller_tk_1_freezekeeper
-state: &quot;14&quot;
+<h3 id="nachstes-ablaufdatum">Nächstes Ablaufdatum</h3>
+<pre><code class="language-yaml">entity_id: sensor.gefrierschrank_nachstes_ablaufdatum
+state: &quot;2026-12-04&quot;
 attributes:
-  friendly_name: Keller TK-1 FreezeKeeper
-  ok: 10
-  due_soon: 3
+  device_class: date
+  friendly_name: Gefrierschrank Nächstes Ablaufdatum
+  next:
+    - code: 1
+      description: Quiche
+      place: Schublade 3
+      due_soon: &quot;2026-12-04&quot;
+      best_before: &quot;2026-12-04&quot;
+      expiry_status: overdue
+    - code: 20
+      description: Schlemmer-Filet à la Bordelaise (Iglo)
+      place: Schublade 2
+      due_soon: &quot;2027-01-11&quot;
+      best_before: &quot;2027-02-10&quot;
+      expiry_status: ok
+</code></pre>
+<h3 id="anzahl">Anzahl</h3>
+<pre><code class="language-yaml">entity_id: sensor.gefrierschrank_anzahl
+state: &quot;27&quot;
+attributes:
+  unit_of_measurement: Einträge
+  friendly_name: Gefrierschrank Anzahl
+  ok: 26
+  due_soon: 0
   overdue: 1
-  location_id: keller_tk_1
+  location_id: gefrierschrank
 </code></pre>
 <h3 id="to-do-positionen">To-do-Positionen</h3>
 <p>Eine To-do-Liste ist in Home Assistant eine Entität mit einzelnen Positionen, jede mit Titel, Beschreibung, Fälligkeit und Haken, wie eine Einkaufsliste. Home Assistant zeigt sie in der Seitenleiste unter <strong>To-do-Listen</strong>, in der Bereichsansicht und als Karte „To-do-Liste“ im Dashboard; Sprachassistenten können sie vorlesen.</p>
@@ -307,9 +343,9 @@ attributes:
 </table>
 <pre><code class="language-yaml">action: todo.get_items
 target:
-  entity_id: todo.keller_tk_1_freezekeeper
+  entity_id: todo.gefrierschrank_freezekeeper
 </code></pre>
-<pre><code class="language-yaml">todo.keller_tk_1_freezekeeper:
+<pre><code class="language-yaml">todo.gefrierschrank_freezekeeper:
   items:
     - summary: Rahmspinat (Iglo) · 2 Portionen
       description: Code 1234 · Korb 1
@@ -326,8 +362,8 @@ target:
 <pre><code class="language-yaml">triggers:
   - trigger: numeric_state
     entity_id:
-      - sensor.keller_tk_1_uberfallig
-      - sensor.keller_tk_2_uberfallig
+      - sensor.gefrierschrank_uberfallig
+      - sensor.kuhl_gefrier_kombi_uberfallig
     above: 0
 actions:
   - action: notify.notify
@@ -338,10 +374,10 @@ actions:
 <pre><code class="language-yaml">type: entities
 title: Keller
 entities:
-  - sensor.keller_tk_1_freezekeeper
-  - sensor.keller_tk_1_bald_fallig
-  - sensor.keller_tk_2_freezekeeper
-  - sensor.keller_tk_2_bald_fallig
+  - sensor.gefrierschrank_nachstes_ablaufdatum
+  - todo.gefrierschrank_freezekeeper
+  - sensor.kuhl_gefrier_kombi_nachstes_ablaufdatum
+  - todo.kuhl_gefrier_kombi_freezekeeper
 </code></pre>
 <p>Da die Entitäten zum Gerät gehören, erscheinen sie in der Bereichsansicht von Home Assistant und in Automationen nach Bereich.</p>
 <h2 id="direkt-offnen">Direkt öffnen</h2>
@@ -358,20 +394,49 @@ entities:
 <td>Öffnet FreezeKeeper mit dem Schnellfilter für dieses Gerät.</td>
 </tr>
 <tr>
-<td>Adresse <code>/freezekeeper?location=keller_tk_1</code></td>
+<td>Adresse <code>/freezekeeper?location=gefrierschrank</code></td>
 <td>Bestand eines Geräts.</td>
 </tr>
 <tr>
 <td>Adresse <code>/freezekeeper?area=keller</code></td>
-<td>Bestand aller Geräte im Bereich, z. B. Keller TK-1 und Keller TK-2.</td>
+<td>Bestand aller Geräte im Bereich, z. B. Gefrierschrank und Kühl-Gefrier-Kombi.</td>
 </tr>
 <tr>
-<td>Karte mit <code>location: keller_tk_1</code> oder <code>area: keller</code></td>
-<td>Zahlen für dieses Gerät oder diesen Bereich; <strong>+</strong>, <strong>↑</strong> und ein Klick auf die Karte öffnen FreezeKeeper mit dem passenden Filter.</td>
+<td>Karte „FreezeKeeper“</td>
+<td>Siehe unten.</td>
 </tr>
 </tbody>
 </table>
 <p>Die Schnellfilter in FreezeKeeper sind nach Bereich gruppiert. Neue Einträge übernehmen den gefilterten Lagerort als Vorgabe.</p>
+<h2 id="karte">Karte</h2>
+<p>Die Bereichsansicht von Home Assistant zeigt Kacheln, die beim Antippen einen Verlauf öffnen. Für den Überblick gibt es deshalb die Karte „FreezeKeeper“ und das Dashboard <strong>Gefriergut</strong> in der Seitenleiste, mit je einer Karte für Keller, Küche und den Gesamtbestand.</p>
+<p><img alt="Karten für Keller, Küche, Gesamtbestand und ein Gerät" src="../images/devices-cards.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>Teil</th>
+<th>Inhalt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kopfzeile</td>
+<td>Name des Bereichs oder Geräts; antippen öffnet FreezeKeeper mit dem passenden Filter. <strong>+</strong> legt einen Eintrag an, <strong>↑</strong> öffnet die Entnahme.</td>
+</tr>
+<tr>
+<td>Zahlen</td>
+<td>Eingelagert, bald fällig, überfällig; antippen öffnet die gefilterte Liste.</td>
+</tr>
+<tr>
+<td>Liste</td>
+<td>Die nächsten Einträge nach Ablaufdatum, mit Fach, Datum und Tagen; rot überfällig, orange bald fällig. Antippen öffnet FreezeKeeper mit dem Gerät des Eintrags.</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-yaml">type: custom:freezekeeper-card
+area: keller            # oder location: gefrierschrank; ohne beides: Gesamtbestand
+show: 5                 # Zeilen in der Liste, 0 = keine Liste
+</code></pre>
 <h2 id="datenformat">Datenformat</h2>
 <p>Keine Änderung nötig</p>
 <table>

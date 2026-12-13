@@ -17,6 +17,8 @@
         <link href="../css/base.css" rel="stylesheet">
         <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" disabled>
         <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../css/screenshots.css" rel="stylesheet">
+        <link href="../css/headings.css" rel="stylesheet">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
         <script>hljs.highlightAll();</script> 
     </head>
@@ -40,8 +42,11 @@
                             <li class="nav-item">
                                 <a href="../labels/" class="nav-link">Etiketten</a>
                             </li>
+                            <li class="nav-item">
+                                <a href="../ui/" class="nav-link">UI</a>
+                            </li>
                             <li class="nav-item dropdown">
-                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Projekt</a>
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ideen</a>
                                 <ul class="dropdown-menu">
                                     
 <li>
@@ -53,11 +58,23 @@
 </li>
                                     
 <li>
+    <a href="../print-codes/" class="dropdown-item">Etiketten auf Vorrat</a>
+</li>
+                                    
+<li>
+    <a href="../barcode-lookup/" class="dropdown-item">Barcode-Abfrage</a>
+</li>
+                                    
+<li>
+    <a href="../devices/" class="dropdown-item">Geräte und Bereiche</a>
+</li>
+                                    
+<li>
     <a href="./" class="dropdown-item active" aria-current="page">Entwicklung</a>
 </li>
                                     
 <li>
-    <a href="../changes/" class="dropdown-item">Änderungen und offene Fragen</a>
+    <a href="../changes/" class="dropdown-item">Experimente</a>
 </li>
                                 </ul>
                             </li>
@@ -70,7 +87,7 @@
                             </a>
                         </li>
                             <li class="nav-item">
-                                <a rel="prev" href="../data-model/" class="nav-link">
+                                <a rel="prev" href="../devices/" class="nav-link">
                                     <i class="fa fa-arrow-left"></i> Zurück
                                 </a>
                             </li>
@@ -131,14 +148,38 @@
               <ul class="nav flex-column">
             <li class="nav-item" data-bs-level="2"><a href="#etiketten-und-vorschau" class="nav-link">Etiketten und Vorschau</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#bitmappng" class="nav-link">Bitmap/PNG</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#pillow" class="nav-link">Pillow</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#vorschau-in-der-bestandsliste" class="nav-link">Vorschau in der Bestandsliste</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#svg" class="nav-link">SVG</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#templates" class="nav-link">Templates</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#bestandsansicht" class="nav-link">Bestandsansicht</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#suche-spalten-und-auswahl" class="nav-link">Suche, Spalten und Auswahl</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#aktionen-und-mehrfachbearbeitung" class="nav-link">Aktionen und Mehrfachbearbeitung</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
               </ul>
@@ -156,6 +197,7 @@
 <p>Pillow zeichnet das Etikett als Bild mit Rahmen, Text, Datumsfeldern und QR-Code; die Höhe des Bildes passt sich daran an. Für den Druck wird das Bild mit derselben Zeichenroutine erzeugt und anschließend in Druckerdaten umgewandelt.</p>
 <h3 id="vorschau-in-der-bestandsliste">Vorschau in der Bestandsliste</h3>
 <p>Die Spalte <strong>Etikett</strong> zeigt eine kleine Vorschau des PNGs. Ein Klick öffnet das Etikett in voller Größe. Fehlt ein gespeichertes Etikett, erscheint an seiner Stelle ein Strich. Auf dem <a href="../images/inventory-selection.jpg">Bestands-Screenshot</a> sind die kleinen Vorschaubilder zu sehen.</p>
+<p><img alt="1797087995735" src="../image/development/1797087995735.png" /></p>
 <h2 id="svg">SVG</h2>
 <h3 id="templates">Templates</h3>
 <p>Ein SVG-Template trennt Gestaltung und Daten. Die <a href="../labels/#svg-etiketten-ausprobieren">Demo</a> ersetzt Text in Elementen mit den IDs <code>entry-id</code>, <code>name</code>, <code>frozen-date</code>, <code>portions</code>, <code>category</code> und <code>mhd</code>. Die Ausrichtung legt das SVG fest, zum Beispiel mit <code>text-anchor="end"</code> für rechtsbündigen Text.</p>
@@ -164,6 +206,11 @@
 <h2 id="bestandsansicht">Bestandsansicht</h2>
 <h3 id="suche-spalten-und-auswahl">Suche, Spalten und Auswahl</h3>
 <p>Die Suche filtert beim Tippen nach der Beschreibung. Spaltenfilter und Sortierung wirken auf dieselbe Liste. Optionale Spalten lassen sich pro Benutzer ausblenden. Die Checkbox oben wählt nur die gerade sichtbaren Treffer aus oder ab. Die Fußleiste bezieht sich weiterhin auf alle <em>ausgewählten</em> Einträge, auch auf später ausgeblendete.</p>
+<p>Jede Zeile zeigt ein Werkzeug-Icon, wo mehrere Aktionen auswählbar sind (könnte man auch in ein Kontext-Menü legen). </p>
+<p><img alt="1797088116333" src="../image/development/1797088116333.png" /></p>
+<p>Sind mehrere Einträge ausgewählt, erscheint diese Toolbar unten in der Fußzeile</p>
+<p><img alt="1797088212971" src="../image/development/1797088212971.png" /></p>
+<p>(die Screenshots sind aus meiner Demo-Instanz)</p>
 <h3 id="aktionen-und-mehrfachbearbeitung">Aktionen und Mehrfachbearbeitung</h3>
 <p>Ein Werkzeug-Symbol am Zeilenende und ein Rechtsklick öffnen dieselben Aktionen.</p>
 <ul>
@@ -184,6 +231,7 @@
         </script>
         <script src="../js/base.js"></script>
         <script src="../js/theme-labels.js"></script>
+        <script src="../js/lightbox.js"></script>
         <script src="../search/main.js"></script>
 
         <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">

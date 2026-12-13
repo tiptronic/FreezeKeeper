@@ -8,7 +8,7 @@
         
         
         <link rel="shortcut icon" href="../img/favicon.ico">
-        <title>Änderungen und offene Fragen - FreezeKeeper</title>
+        <title>Experimente - FreezeKeeper</title>
         <link href="../css/bootstrap.min.css" rel="stylesheet">
         <link href="../css/fontawesome.min.css" rel="stylesheet">
         <link href="../css/brands.min.css" rel="stylesheet">
@@ -17,6 +17,8 @@
         <link href="../css/base.css" rel="stylesheet">
         <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" disabled>
         <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../css/screenshots.css" rel="stylesheet">
+        <link href="../css/headings.css" rel="stylesheet">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
         <script>hljs.highlightAll();</script> 
     </head>
@@ -40,8 +42,11 @@
                             <li class="nav-item">
                                 <a href="../labels/" class="nav-link">Etiketten</a>
                             </li>
+                            <li class="nav-item">
+                                <a href="../ui/" class="nav-link">UI</a>
+                            </li>
                             <li class="nav-item dropdown">
-                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Projekt</a>
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ideen</a>
                                 <ul class="dropdown-menu">
                                     
 <li>
@@ -53,11 +58,23 @@
 </li>
                                     
 <li>
+    <a href="../print-codes/" class="dropdown-item">Etiketten auf Vorrat</a>
+</li>
+                                    
+<li>
+    <a href="../barcode-lookup/" class="dropdown-item">Barcode-Abfrage</a>
+</li>
+                                    
+<li>
+    <a href="../devices/" class="dropdown-item">Geräte und Bereiche</a>
+</li>
+                                    
+<li>
     <a href="../development/" class="dropdown-item">Entwicklung</a>
 </li>
                                     
 <li>
-    <a href="./" class="dropdown-item active" aria-current="page">Änderungen und offene Fragen</a>
+    <a href="./" class="dropdown-item active" aria-current="page">Experimente</a>
 </li>
                                 </ul>
                             </li>
@@ -127,9 +144,13 @@
     <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
         <ul class="nav flex-column">
             
-            <li class="nav-item" data-bs-level="1"><a href="#anderungen-und-offene-fragen" class="nav-link">Änderungen und offene Fragen</a>
+            <li class="nav-item" data-bs-level="1"><a href="#experimente" class="nav-link">Experimente</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#im-fork-umgesetzt" class="nav-link">Im Fork umgesetzt</a>
+            <li class="nav-item" data-bs-level="2"><a href="#bereits-im-fork" class="nav-link">Bereits im Fork</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#todos" class="nav-link">ToDos</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -144,9 +165,8 @@
 </div></div>
                     <div class="col-md-9" role="main">
 
-<h1 id="anderungen-und-offene-fragen">Änderungen und offene Fragen</h1>
-<p>Diese Übersicht nennt die Erweiterungen im FreezeKeeper-Fork. Die Bedienung steht auf den verlinkten Handbuchseiten.</p>
-<h2 id="im-fork-umgesetzt">Im Fork umgesetzt</h2>
+<h1 id="experimente">Experimente</h1>
+<h2 id="bereits-im-fork">Bereits im Fork</h2>
 <table>
 <thead>
 <tr>
@@ -168,7 +188,7 @@
 </tr>
 <tr>
 <td>Bestand</td>
-<td>Die Live-Suche nach Beschreibung, Spaltenfilter und Sortierung aktualisieren die Zeilen, ohne die gesamte Ansicht neu aufzubauen oder die Scrollposition zurückzusetzen.</td>
+<td>Die Suche nach Beschreibung gibt es bereits als Spaltenfilter. Das zusätzliche Suchfeld im Fork ist ein Vorschlag, diese Funktion deutlicher anzubieten.</td>
 <td><a href="../inventory/">Bestand</a></td>
 </tr>
 <tr>
@@ -193,6 +213,10 @@
 </tr>
 </tbody>
 </table>
+<h2 id="todos">ToDos</h2>
+<ul>
+<li>Fluid/Responsive Card-Layout, damit das auch auf dem SmartPhone cool und praktisch aussieht</li>
+</ul>
 <h2 id="offene-entscheidungen">Offene Entscheidungen</h2>
 <ul>
 <li>Entscheiden, ob sowohl die Werkzeug-Aktionen in der Zeile als auch das Kontextmenü bleiben sollen.</li>
@@ -214,6 +238,7 @@
         </script>
         <script src="../js/base.js"></script>
         <script src="../js/theme-labels.js"></script>
+        <script src="../js/lightbox.js"></script>
         <script src="../search/main.js"></script>
 
         <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">

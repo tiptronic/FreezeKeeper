@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+body{background:#111827;color:#f1f5f9;font-family:system-ui,sans-serif;font-size:14px}
+#app{height:100%;display:flex;flex-direction:column}
+.hdr{display:flex;align-items:center;gap:6px;padding:10px 16px;
+  background:#1e293b;border-bottom:1px solid #334155;flex-shrink:0}
+.htitle{flex:1;font-weight:600;font-size:16px}
+.ibtn{background:none;border:none;cursor:pointer;color:#94a3b8;
+  font-size:18px;padding:3px 6px;border-radius:5px;line-height:1}
+.ibtn:hover{background:#334155;color:#f1f5f9}
+.ibtn.sm{font-size:11px}.ibtn.lg{font-size:21px}
+.row-tool{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:4px}
+.row-tool svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.columns{position:relative}
+.columns-menu{position:absolute;right:0;top:100%;z-index:3;min-width:170px;padding:8px;
+  background:#1e293b;border:1px solid #334155;border-radius:6px;box-shadow:0 6px 16px #0006}
+.columns-menu label{display:flex;flex-direction:row;align-items:center;gap:8px;padding:5px;color:#f1f5f9;white-space:nowrap}
+.searchbar{padding:8px 16px;background:#111827;flex-shrink:0}
+.searchbar input{width:100%}
+/* table */
+.tw{flex:1;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#0f172a;position:sticky;top:0;z-index:1;padding:0;vertical-align:top}
+.tw thead th:first-child,.tw tr.dr td:first-child{text-align:center;vertical-align:middle}
+.tw #ca,.tw .rc{display:block;margin:auto}
+.sh{display:block;height:22px;line-height:16px;background:none;border:none;cursor:pointer;text-align:left;padding:3px 8px;
+  font-size:11px;font-weight:600;color:#94a3b8;width:100%;white-space:nowrap}
+.sh:hover{color:#0ea5e9}
+.sf{width:100%;border:none;border-top:1px solid #334155;
+  background:#0f172a;color:#f1f5f9;padding:3px 8px;font-size:11px}
+.sf:focus{outline:none;background:#1e3a5f}
+td{padding:6px 8px;border-bottom:1px solid #33415530;vertical-align:middle}
+tr.dr:hover td{background:#0f172a40}
+tr.exp td{background:#0f172a60!important}
+tr.ar td{padding:3px 8px 8px;background:#0f172a40}
+.mo{font-family:monospace}.trsm{font-size:11px}.cc{text-align:center}
+.status{white-space:nowrap}.status.green{color:#4ade80}.status.orange{color:#fbbf24}.status.red{color:#f87171}
+.label-thumb{display:block;width:42px;height:30px;object-fit:contain;background:#fff;border-radius:3px}
+small{color:#94a3b8}
+.empty{text-align:center;color:#94a3b8;padding:24px}
+/* bulk */
+.bulk{display:flex;align-items:center;gap:8px;padding:8px 16px;
+  background:#0f172a;border-top:1px solid #334155;font-size:12px;flex-wrap:wrap;flex-shrink:0}
+.bulk span{color:#94a3b8}
+.bulk-actions,.row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bulk-actions{margin-left:auto;justify-content:flex-end}
+.context-menu{position:fixed;z-index:9;display:flex;flex-direction:column;min-width:170px;padding:5px;
+  background:#1e293b;border:1px solid #475569;border-radius:7px;box-shadow:0 8px 24px #0009}
+.context-menu .abtn{border:0;background:none;text-align:left;color:#f1f5f9;padding:7px 10px}
+.context-menu .abtn:hover{background:#334155}
+/* form */
+.scrl{flex:1;overflow-y:auto}
+.form{padding:16px;display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#94a3b8}
+input,select{padding:8px 10px;border-radius:6px;border:1px solid #334155;
+  background:#0f172a;color:#f1f5f9;font-size:14px}
+input:focus,select:focus{outline:2px solid #0ea5e9;border-color:transparent}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ir{display:flex;gap:8px}.ir input{flex:1}
+.mhd{padding:8px 12px;border-radius:6px;background:#22c55e1a;border:1px solid #22c55e35;color:#4ade80;font-size:13px}
+.err{padding:8px 12px;border-radius:6px;background:#ef44441a;border:1px solid #ef444435;color:#f87171;font-size:13px}
+.pmsg{padding:8px 12px;border-radius:6px;font-size:13px;margin:6px 16px 0;
+  overflow-wrap:anywhere}
+.pmsg.ok{background:#22c55e1a;border:1px solid #22c55e35;color:#4ade80}
+.pmsg.er{background:#ef44441a;border:1px solid #ef444435;color:#f87171}
+.sbtn{width:100%;padding:11px;border-radius:7px;border:none;background:#0ea5e9;
+  color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+.sbtn:hover{background:#0284c7}.sbtn:disabled{opacity:.55;cursor:default}
+/* action buttons */
+.abtn{display:inline-block;text-decoration:none;padding:4px 12px;border-radius:5px;border:1px solid #0ea5e9;
+  background:#0ea5e918;color:#0ea5e9;cursor:pointer;font-size:12px}
+.abtn:hover{background:#0ea5e935}
+.abtn.sm{padding:2px 8px;font-size:11px}
+.abtn.sec{border-color:#334155;color:#94a3b8;background:none}
+.abtn.sec:hover{background:#334155}
+.abtn:disabled{opacity:.5;cursor:default}
+.label-preview{position:fixed;inset:0;z-index:10;background:#000b;display:grid;place-items:center;padding:16px}
+.label-preview>div{background:#1e293b;padding:16px;border-radius:8px;max-width:min(500px,100%);width:100%;display:grid;gap:12px}
+.label-preview>div{max-height:90vh;overflow:auto}
+.label-preview img{max-width:100%;max-height:60vh;object-fit:contain;background:white;margin:auto}
+.bulk-edit{position:fixed;inset:0;z-index:11;background:#000b;display:grid;place-items:center;padding:16px}
+.bulk-edit>form{width:min(440px,100%);max-height:90vh;overflow:auto;background:#1e293b;border-radius:8px;padding:20px;display:grid;gap:12px}
+.bulk-edit h2{font-size:17px}.bulk-edit p{font-size:12px;color:#94a3b8}
+.bulk-edit .actions{display:flex;justify-content:flex-end;gap:8px}
+@media print{
+  @page{margin:0}
+  html,body,#app{height:auto;overflow:visible;background:white}
+  #app>*:not(.label-preview){display:none!important}
+  .label-preview{position:static;display:block;padding:0;background:white}
+  .label-preview>div{display:block;width:62mm;max-width:none;max-height:none;overflow:visible;padding:0;background:white}
+  .label-preview img{display:block;width:62mm;max-width:none;max-height:none}
+  .label-preview img:not(:last-of-type){break-after:page}
+  .label-preview label,.label-preview button{display:none}
+}
+/* withdraw */
+.wd{padding:16px}.wdt{font-size:15px;font-weight:600;margin-bottom:10px}
+.wdr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #33415528;font-size:13px}
+.wdr span:first-child{color:#94a3b8}
+.fa{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+/* settings */
+.stabs{display:flex;border-bottom:1px solid #334155;flex-shrink:0}
+.stab{flex:1;padding:9px;background:none;border:none;border-bottom:2px solid transparent;
+  cursor:pointer;color:#94a3b8;font-size:13px}
+.stab.act{color:#0ea5e9;border-bottom-color:#0ea5e9}
+.stitle{font-size:13px;font-weight:600;color:#94a3b8}
+.slist{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:2px}
+.srow{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #33415530}
+.sinfo{flex:1;min-width:0}
+.sname{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smeta{font-size:11px;color:#94a3b8;margin-top:1px}
+.sadd{padding:8px 16px 16px;flex-shrink:0}
+/* misc */
+.loading{display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:15px}
+.errpage{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;height:100%;color:#f87171;font-size:15px}
+.errpage button{padding:9px 22px;border-radius:6px;border:none;background:#0ea5e9;color:#fff;cursor:pointer;font-size:14px}
+
+body{padding:24px;background:#0b1120}
+.wrap{display:flex;gap:28px;align-items:flex-start}
+.col{width:380px}
+.cap{color:#e2e8f0;font-size:14px;font-weight:600;margin:0 0 4px}
+.sub{color:#94a3b8;font-size:12px;margin:0 0 10px;min-height:32px}
+.phone{background:#111827;border:1px solid #334155;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.new{outline:2px dashed #f59e0b;outline-offset:3px;border-radius:6px}
+.filled{border-color:#22c55e!important;box-shadow:0 0 0 1px #22c55e55}
+.src{padding:8px 12px;border-radius:6px;background:#0ea5e91a;border:1px solid #0ea5e935;color:#7dd3fc;font-size:13px}
+.legend{margin-top:18px;color:#94a3b8;font-size:12px;display:flex;gap:22px}
+.legend span b{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+input,select{width:100%}
+.ir input{width:auto}
+</style></head><body><div class="wrap"><div class="col"><div class="cap">1. Leer</div><div class="sub">Cursor steht im neuen Feld; ein Hand-Scanner tippt sofort hinein. 📷 öffnet die Kamera.</div><div class="phone"><div class="hdr"><button class="ibtn">←</button><span class="htitle">Neuaufnahme</span></div>
+<div class="form">
+<div class="new"><label>EAN / Barcode<div class="ir"><input value="" placeholder="Scannen oder eintippen" style="outline:2px solid #0ea5e9;border-color:transparent"><button class="ibtn lg" type="button">📷</button></div></label></div>
+
+<label>Beschreibung<input value="" placeholder="z. B. Kichererbsen-Curry"></label>
+<label>Kategorie<select><option>– bitte wählen –</option></select></label>
+<div class="r2"><label>Portionen<input type="number" value="1"></label><label>Einträge<input type="number" value="1"></label></div>
+<label>Gefriereinheit<select><option>– bitte wählen –</option></select></label>
+<label>Einfrierdatum<input value="11.12.2026"></label>
+<button class="sbtn">Speichern</button>
+</div></div></div><div class="col"><div class="cap">2a. Schon einmal erfasst</div><div class="sub">Werte aus dem letzten eigenen Eintrag mit dieser EAN.</div><div class="phone"><div class="hdr"><button class="ibtn">←</button><span class="htitle">Neuaufnahme</span></div>
+<div class="form">
+<div class="new"><label>EAN / Barcode<div class="ir"><input value="4001724819806" placeholder="Scannen oder eintippen"><button class="ibtn lg" type="button">📷</button></div></label></div>
+<div class="src">✓ Aus eigenem Eintrag vom 03.11.2026</div>
+<label>Beschreibung<input value="Pizza Margherita" placeholder="z. B. Kichererbsen-Curry" class="filled"></label>
+<label>Kategorie<select class="filled"><option>Fertiggerichte</option></select></label>
+<div class="r2"><label>Portionen<input type="number" value="1" class="filled"></label><label>Einträge<input type="number" value="1"></label></div>
+<label>Gefriereinheit<select class="filled"><option>Schublade 2</option></select></label>
+<label>Einfrierdatum<input value="11.12.2026"></label>
+<button class="sbtn">Speichern</button>
+</div></div></div><div class="col"><div class="cap">2b. Neu, bei Open Food Facts</div><div class="sub">Nur der Name ist bekannt; der Rest wie bisher.</div><div class="phone"><div class="hdr"><button class="ibtn">←</button><span class="htitle">Neuaufnahme</span></div>
+<div class="form">
+<div class="new"><label>EAN / Barcode<div class="ir"><input value="4008400404127" placeholder="Scannen oder eintippen"><button class="ibtn lg" type="button">📷</button></div></label></div>
+<div class="src">✓ Open Food Facts</div>
+<label>Beschreibung<input value="Rahmspinat (Iglo)" placeholder="z. B. Kichererbsen-Curry" class="filled"></label>
+<label>Kategorie<select><option>– bitte wählen –</option></select></label>
+<div class="r2"><label>Portionen<input type="number" value="1"></label><label>Einträge<input type="number" value="1"></label></div>
+<label>Gefriereinheit<select><option>– bitte wählen –</option></select></label>
+<label>Einfrierdatum<input value="11.12.2026"></label>
+<button class="sbtn">Speichern</button>
+</div></div></div><div class="col"><div class="cap">2c. Nicht gefunden</div><div class="sub">EAN bleibt stehen und wird mitgespeichert.</div><div class="phone"><div class="hdr"><button class="ibtn">←</button><span class="htitle">Neuaufnahme</span></div>
+<div class="form">
+<div class="new"><label>EAN / Barcode<div class="ir"><input value="4012345678901" placeholder="Scannen oder eintippen"><button class="ibtn lg" type="button">📷</button></div></label></div>
+<div class="src" style="color:#94a3b8;background:#33415540;border-color:#334155">Kein Produkt gefunden</div>
+<label>Beschreibung<input value="" placeholder="z. B. Kichererbsen-Curry"></label>
+<label>Kategorie<select><option>– bitte wählen –</option></select></label>
+<div class="r2"><label>Portionen<input type="number" value="1"></label><label>Einträge<input type="number" value="1"></label></div>
+<label>Gefriereinheit<select><option>– bitte wählen –</option></select></label>
+<label>Einfrierdatum<input value="11.12.2026"></label>
+<button class="sbtn">Speichern</button>
+</div></div></div></div><div class="legend"><span><b style="outline:2px dashed #f59e0b"></b>neu im Formular</span><span><b style="background:#22c55e"></b>automatisch ausgefüllt</span></div></body></html>

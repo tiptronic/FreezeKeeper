@@ -17,6 +17,8 @@
         <link href="../css/base.css" rel="stylesheet">
         <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" disabled>
         <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../css/screenshots.css" rel="stylesheet">
+        <link href="../css/headings.css" rel="stylesheet">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
         <script>hljs.highlightAll();</script> 
     </head>
@@ -40,8 +42,11 @@
                             <li class="nav-item">
                                 <a href="../labels/" class="nav-link">Etiketten</a>
                             </li>
+                            <li class="nav-item">
+                                <a href="../ui/" class="nav-link">UI</a>
+                            </li>
                             <li class="nav-item dropdown">
-                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Projekt</a>
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ideen</a>
                                 <ul class="dropdown-menu">
                                     
 <li>
@@ -53,11 +58,23 @@
 </li>
                                     
 <li>
+    <a href="../print-codes/" class="dropdown-item">Etiketten auf Vorrat</a>
+</li>
+                                    
+<li>
+    <a href="../barcode-lookup/" class="dropdown-item">Barcode-Abfrage</a>
+</li>
+                                    
+<li>
+    <a href="../devices/" class="dropdown-item">Geräte und Bereiche</a>
+</li>
+                                    
+<li>
     <a href="../development/" class="dropdown-item">Entwicklung</a>
 </li>
                                     
 <li>
-    <a href="../changes/" class="dropdown-item">Änderungen und offene Fragen</a>
+    <a href="../changes/" class="dropdown-item">Experimente</a>
 </li>
                                 </ul>
                             </li>
@@ -129,16 +146,32 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#komponenten" class="nav-link">Komponenten</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#gesamtbestand" class="nav-link">Gesamtbestand</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#liste" class="nav-link">Liste</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#suchfeld" class="nav-link">Suchfeld</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#auswahl-und-fuleiste" class="nav-link">Auswahl und Fußleiste</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#eintrage-finden-und-auswahlen" class="nav-link">Einträge finden und auswählen</a>
               <ul class="nav flex-column">
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#eintrage-andern" class="nav-link">Einträge ändern</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#beispiel-eintrage-in-ein-anderes-fach-verschieben" class="nav-link">Beispiel: Einträge in ein anderes Fach verschieben</a>
+              <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#weitere-aktionen" class="nav-link">Weitere Aktionen</a>
-              <ul class="nav flex-column">
               </ul>
             </li>
               </ul>
@@ -150,11 +183,13 @@
 
 <h1 id="komponenten">Komponenten</h1>
 <h3 id="gesamtbestand">Gesamtbestand</h3>
-<p>In der Kopfzeile kannst du einen neuen Eintrag anlegen (<strong>+</strong>), zur Entnahme wechseln (<strong>↑</strong>) oder die Einstellungen (<strong>⚙</strong>) öffnen. <strong>Filter löschen</strong> entfernt den Suchbegriff und alle Filter; ohne aktive Filter ist der Button deaktiviert. Eine bestehende Auswahl bleibt dabei erhalten.</p>
+<p>In der Kopfzeile kann man einen neuen Eintrag anlegen (<strong>+</strong>), zur Entnahme wechseln (<strong>↑</strong>) oder die Einstellungen (<strong>⚙</strong>) öffnen. <strong>Filter löschen</strong> entfernt den Suchbegriff und alle Filter; ohne aktive Filter ist der Button deaktiviert. Eine bestehende Auswahl bleibt dabei erhalten.</p>
 <h3 id="liste">Liste</h3>
 <p>Jede Zeile steht für einen Eintrag. Unter der Beschreibung zeigt <code>1/3</code> beispielsweise den ersten von drei gemeinsam erfassten Einträgen. Das kleine Etikettbild öffnet die Vorschau. Der Status zeigt die Tage bis zum frühesten oder spätesten MHD; danach wird die Tageszahl negativ. Haken oder Fragezeichen stehen hinter der Zahl. Welches MHD gemeint ist, steht im Tooltip. Die Farbe ergänzt die Zahl.</p>
-<p>Ein Klick auf einen Spaltentitel sortiert die Liste; ein zweiter Klick kehrt die Reihenfolge um. Die Felder direkt unter den Titeln filtern die angezeigten Werte der jeweiligen Spalte. Beim MHD ist das das früheste Verbrauchsdatum. Über <strong>Spalten</strong> blendest du nicht benötigte Spalten aus. Checkbox und Beschreibung bleiben immer sichtbar. Die Spaltenauswahl wird in diesem Browser für deinen Home-Assistant-Benutzer gespeichert. Ein Klick außerhalb des Menüs oder Escape schließt es.</p>
-<p>Unter <strong>Status</strong> wählst du <strong>Alle</strong>, <strong>Haltbar</strong>, <strong>Jetzt verbrauchen</strong> oder <strong>Zeitraum vorbei</strong>.</p>
+<p><img alt="1797088616861" src="../image/inventory/1797088616861.png" /></p>
+<p>Ein Klick auf einen Spaltentitel sortiert die Liste; ein zweiter Klick kehrt die Reihenfolge um. Die Felder direkt unter den Titeln filtern die angezeigten Werte der jeweiligen Spalte. Beim MHD ist das das früheste Verbrauchsdatum. </p>
+<p>Über <strong>Spalten</strong> kann man nicht benötigte Spalten ausblenden. (Checkbox und Beschreibung bleiben immer sichtbar). Die Spaltenauswahl wird im Browser gespeichert. Ein Klick außerhalb des Menüs oder Escape schließt es.</p>
+<p><img alt="1797088716344" src="../image/inventory/1797088716344.png" /></p>
 <p><strong>Eingefroren</strong> ist das eingegebene Einfrierdatum. <strong>Erstellt</strong> zeigt, wann der Eintrag erfasst wurde; <strong>Geändert</strong> zeigt die letzte Bearbeitung und bis dahin einen Strich. Alle drei Daten sind über <strong>Spalten</strong> ein- und ausblendbar.</p>
 <h3 id="suchfeld">Suchfeld</h3>
 <p>Ich persönlich würde ein Suchfeld (hier: <strong>Beschreibung suchen…</strong>) bevorzugen (oder zusätzlich anzeigen). Es bietet dieselbe Suche wie der Filter in der Spalte <strong>Beschreibung</strong>, ist m.E. benutzerfreundlicher und besser sichtbar. Der Spaltenfilter kann parallel benutzt werden.</p>
@@ -165,6 +200,8 @@
 <p>Gib zum Beispiel <strong>Brötchen</strong> in das Suchfeld ein. Die Liste zeigt sofort nur Einträge mit „Brötchen“ in der Beschreibung. Wähle die gewünschten Zeilen per Checkbox aus. Im Beispiel sind zwei von sechs Einträgen markiert; deshalb zeigt die Checkbox oben einen Strich.</p>
 <p><img alt="Gefilterter Bestand mit zwei von sechs ausgewählten Beispiel-Einträgen" src="../images/inventory-selection.jpg" /></p>
 <h2 id="eintrage-andern">Einträge ändern</h2>
+<p>Das kleine Werkzeug-Symbol am Ende einer Zeile öffnet die Aktionen für diesen Eintrag, darunter <strong>Bearbeiten</strong>. Am Computer könnte man sie auch per Rechtsklick auf die Zeile anzeige (oder in einem Kontext-Menü). Escape schließt ein geöffnetes Menü oder die Etikettvorschau.</p>
+<p>Sobald mindestens ein Eintrag ausgewählt ist, bietet die Fußleiste <strong>Bearbeiten</strong>, <strong>Entnehmen</strong>, <strong>Direkt drucken</strong>, <strong>Drucken</strong>, <strong>Etikett öffnen</strong> und <strong>Aufheben</strong> an. Bei <strong>Entnehmen</strong> bestätigst du die gesamte Auswahl, bevor sie aus dem Bestand entfernt wird. Die drei Etikettaktionen sind unter <a href="../labels/">Etiketten und Drucken</a> beschrieben.</p>
 <p>Man kann einen oder mehrere Einträge bearbeiten, indem man in der Fußleiste auf <strong>Bearbeiten</strong> klickt. Der Dialog zeigt, wie viele Einträge geändert werden. Hier werden die Werte eingetragen, die bei allen ausgewählten Einträgen geändert werden sollen. Die Auswahl <strong>Unverändert</strong> läßt den bisherigen Wert stehen.</p>
 <blockquote>
 <p>Bei einer Änderung der Kategorie oder des Einfrierdatums werden beide MHD-Daten neu berechnet. Die Eintrags-IDs und die Nummerierung <code>x/y</code> bleiben erhalten.</p>
@@ -178,10 +215,7 @@
 <li>Wähle <strong>Änderungen speichern</strong>.</li>
 </ol>
 <p><img alt="Mehrfachbearbeitung mit ausgewählter Gefriereinheit" src="../images/bulk-edit.jpg" /></p>
-<p>FreezeKeeper prüft die gesamte Auswahl vor dem Speichern. Wenn ein Eintrag fehlt oder bereits entnommen wurde, wird keiner der ausgewählten Einträge geändert. Bei einem Fehler bleiben Eingaben und Auswahl im Dialog erhalten. <strong>Abbrechen</strong> oder Escape schließt ihn ohne Änderung.</p>
-<h2 id="weitere-aktionen">Weitere Aktionen</h2>
-<p>Das kleine Werkzeug-Symbol am Ende einer Zeile öffnet die Aktionen für diesen Eintrag, darunter <strong>Bearbeiten</strong>. Am Computer erreichst du sie auch per Rechtsklick auf die Zeile. Ein Klick auf die Beschreibung öffnet kein Menü. Escape schließt ein geöffnetes Menü oder die Etikettvorschau.</p>
-<p>Sobald mindestens ein Eintrag ausgewählt ist, bietet die Fußleiste <strong>Bearbeiten</strong>, <strong>Entnehmen</strong>, <strong>Direkt drucken</strong>, <strong>Drucken</strong>, <strong>Etikett öffnen</strong> und <strong>Aufheben</strong> an. Bei <strong>Entnehmen</strong> bestätigst du die gesamte Auswahl, bevor sie aus dem Bestand entfernt wird. Die drei Etikettaktionen sind unter <a href="../labels/">Etiketten und Drucken</a> beschrieben.</p></div>
+<p>FreezeKeeper prüft die gesamte Auswahl vor dem Speichern. Wenn ein Eintrag fehlt oder bereits entnommen wurde, wird keiner der ausgewählten Einträge geändert. Bei einem Fehler bleiben Eingaben und Auswahl im Dialog erhalten. <strong>Abbrechen</strong> oder Escape schließt ihn ohne Änderung.</p></div>
             </div>
         </div>
 
@@ -196,6 +230,7 @@
         </script>
         <script src="../js/base.js"></script>
         <script src="../js/theme-labels.js"></script>
+        <script src="../js/lightbox.js"></script>
         <script src="../search/main.js"></script>
 
         <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">

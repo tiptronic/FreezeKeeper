@@ -1,0 +1,11 @@
+/* Thin hairline above every headline, slightly bolder headlines. */
+[role="main"] :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  border-top: 1px solid rgba(127, 127, 127, .3);
+  padding-top: .6em;
+}
+
+/* Page TOC as a tree: ## indented under #, ### under ## (theme indents ### already). */
+.bs-sidebar .nav .nav {
+  margin-left: 1em;
+}

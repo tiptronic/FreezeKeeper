@@ -17,6 +17,8 @@
         <link href="../css/base.css" rel="stylesheet">
         <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" disabled>
         <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../css/screenshots.css" rel="stylesheet">
+        <link href="../css/headings.css" rel="stylesheet">
         <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
         <script>hljs.highlightAll();</script> 
     </head>
@@ -40,8 +42,11 @@
                             <li class="nav-item">
                                 <a href="./" class="nav-link active" aria-current="page">Etiketten</a>
                             </li>
+                            <li class="nav-item">
+                                <a href="../ui/" class="nav-link">UI</a>
+                            </li>
                             <li class="nav-item dropdown">
-                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Projekt</a>
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ideen</a>
                                 <ul class="dropdown-menu">
                                     
 <li>
@@ -53,11 +58,23 @@
 </li>
                                     
 <li>
+    <a href="../print-codes/" class="dropdown-item">Etiketten auf Vorrat</a>
+</li>
+                                    
+<li>
+    <a href="../barcode-lookup/" class="dropdown-item">Barcode-Abfrage</a>
+</li>
+                                    
+<li>
+    <a href="../devices/" class="dropdown-item">Geräte und Bereiche</a>
+</li>
+                                    
+<li>
     <a href="../development/" class="dropdown-item">Entwicklung</a>
 </li>
                                     
 <li>
-    <a href="../changes/" class="dropdown-item">Änderungen und offene Fragen</a>
+    <a href="../changes/" class="dropdown-item">Experimente</a>
 </li>
                                 </ul>
                             </li>
@@ -75,7 +92,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a rel="next" href=".." class="nav-link">
+                                <a rel="next" href="../ui/" class="nav-link">
                                     Weiter <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
@@ -129,15 +146,31 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#etiketten-und-drucken" class="nav-link">Etiketten und Drucken</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#etiketten-speichern-und-drucken" class="nav-link">Etiketten speichern und drucken</a>
+            <li class="nav-item" data-bs-level="2"><a href="#etiketten" class="nav-link">Etiketten</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#speichern-und-drucken" class="nav-link">Speichern und drucken</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#svg-etiketten-ausprobieren" class="nav-link">SVG-Etiketten ausprobieren</a>
+            <li class="nav-item" data-bs-level="3"><a href="#drucken-tdb" class="nav-link">Drucken (tdb)</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#svg-vorlagen-als-nachster-schritt" class="nav-link">SVG-Vorlagen als nächster Schritt</a>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#svg" class="nav-link">SVG</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#demo" class="nav-link">Demo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#vorlagen" class="nav-link">Vorlagen</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#changes" class="nav-link">Changes</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -149,7 +182,8 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="etiketten-und-drucken">Etiketten und Drucken</h1>
-<h2 id="etiketten-speichern-und-drucken">Etiketten speichern und drucken</h2>
+<h2 id="etiketten">Etiketten</h2>
+<h3 id="speichern-und-drucken">Speichern und drucken</h3>
 <p>FreezeKeeper speichert für jeden Eintrag ein PNG-Etikett und zeigt im Bestand eine anklickbare Vorschau. <strong>Etikett öffnen</strong> zeigt das gespeicherte Bild. Bei einem einzelnen Etikett enthält die Vorschau außerdem einen Direktlink, den ein anderer Rechner öffnen kann. Escape schließt die Vorschau.</p>
 <table>
 <thead>
@@ -161,11 +195,11 @@
 <tbody>
 <tr>
 <td><strong>Direkt drucken</strong></td>
-<td>Sendet das Etikett an den eingerichteten Brother-Drucker. Ohne eingerichteten Drucker erscheint ein Hinweis.</td>
+<td>Sendet das Etikett an den eingerichteten (Brother-) Drucker. Ohne eingerichteten Drucker erscheint ein Hinweis.</td>
 </tr>
 <tr>
 <td><strong>Drucken</strong></td>
-<td>Öffnet den normalen Druckdialog des Browsers für das gespeicherte Etikett. Mehrere ausgewählte Etiketten werden auf getrennten Druckseiten vorbereitet.</td>
+<td>Öffnet den normalen Druckdialog des Browsers für das gespeicherte Etikett. Mehrere ausgewählte Etiketten werden auf getrennten Druckseiten vorbereitet. (nochnicht ideal)</td>
 </tr>
 <tr>
 <td><strong>Etikett öffnen</strong></td>
@@ -176,22 +210,38 @@
 <p>Diese Aktionen sind über das Werkzeug-Symbol der Zeile, das Kontextmenü per Rechtsklick und die Fußleiste erreichbar.</p>
 <p>Wenn sich ein Eintrag ändert, erhält das neu erzeugte Etikett eine neue URL. So zeigt der Browser kein veraltetes Bild aus seinem Zwischenspeicher. Vorhandene PNGs und bereits gedruckte Etiketten bleiben erhalten.</p>
 <p>Lange Texte werden innerhalb der Felder auf dem gespeicherten Etikett abgeschnitten.</p>
-<h2 id="svg-etiketten-ausprobieren">SVG-Etiketten ausprobieren</h2>
-<p>Ändere die Etikettdaten oder lade über <strong>Vorlage → Eigene…</strong> eine SVG-Datei. Der QR-Code öffnet die Demo mit den eingegebenen Werten.</p>
+<h3 id="drucken-tdb">Drucken (tdb)</h3>
+<h2 id="svg">SVG</h2>
+<h3 id="demo">Demo</h3>
+<ul>
+<li>
+<p>Man kann die Daten ändern und das SVG wird 'live' aktualisiert. (die MHD noch nicht)</p>
+</li>
+<li>
+<p>Man kann über <strong>Vorlage → Eigene…</strong> eine eigene SVG-Template laden (.svg). Der QR-Code öffnet die Demo mit den eingegebenen Werten.</p>
+</li>
+<li>
+<p>Ein SVG-Template trennt Gestaltung und Daten. Die Demo ersetzt Text in Elementen mit den IDs entry-id, name, frozen-date, portions, category und mhd. Die Ausrichtung legt das SVG fest, zum Beispiel mit text-anchor="end" für rechtsbündigen Text. Die IDs können beliebige ids sein, die dem JSON-properties im Datenmodell entsprechen (im Grund können es beliebige ids sein).</p>
+</li>
+<li>
+<p>Das Design lässt sich mit einem SVG-Editor beliebig ändern und in der Größe anpassen. So könnte man einfach verschiedene Designs für unterschiedliche Rollen ausprobieren. (Ich habe noch nicht herausbekommen, wie man die installierten Rollen im Drucker identifiziert...)</p>
+</li>
+</ul>
 <p><fk-label-demo></fk-label-demo></p>
 <script src="../demo/qrcodegen.js" defer></script>
 <script src="../demo/label-demo.js?v=keyboard-1" defer></script>
 
 <p><a href="../demo/" target="_blank" rel="noopener">Demo in einem eigenen Tab öffnen</a></p>
-<h2 id="svg-vorlagen-als-nachster-schritt">SVG-Vorlagen als nächster Schritt</h2>
+<h3 id="vorlagen">Vorlagen</h3>
 <p>Eine SVG-Vorlage legt Aussehen und Größe des Etiketts fest. Ein Python-Skript oder Home Assistant könnte die Vorlage mit Eintragsdaten befüllen und mit <code>resvg-py</code> in der benötigten PNG-Größe rendern. Derselbe Renderer würde Vorschau und Druckbild erzeugen; ein Browser wäre dafür nicht nötig. Vorlagen und Daten könnten auch über eine CLI übergeben werden.</p>
-<p>Das PNG ließe sich speichern, im Browser drucken oder über <code>brother-ql</code> direkt an einen Brother-Drucker senden. Für Etikettenbögen müssten mehrere Etiketten zusätzlich auf einer PDF-Seite platziert werden. Andere Druckwege, etwa IPP, sind noch offen.</p>
-<p>Eigene Schriften, etwa von Google Fonts, könnten als lokale TTF- oder OTF-Dateien über <code>font_files</code> an <code>resvg-py</code> übergeben werden.</p>
+<p>Das PNG ließe sich speichern, im Browser drucken oder über <code>brother-ql</code> direkt an einen Brother-Drucker senden (andere Drucker müsste man noch untersuchen, aber es scheint mit Zebra, etc... genauso zu gehen). Für Etikettenbögen (z.B. Avery) müssten mehrere Etiketten zusätzlich auf einer PDF-Seite platziert werden. (Denkbar sind auch andere Druckwege, z.B. IPP -&gt; CUPS würde ich auslassen, wg. Treibern).</p>
+<p>Eigene Schriften, etwa von Google Fonts, könnten als lokale TTF- oder OTF-Dateien über <code>font_files</code> an <code>resvg-py</code> übergeben werden (es gehen auch eigene TTF oder OTF)</p>
+<h2 id="changes">Changes</h2>
 <blockquote>
 <p>Aktuelles QR-Verhalten
-Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webhook-URL, die beim Öffnen sofort eine Entnahme bucht. Im Beispiel oben öffnet der QR-Code die Demo mit den eingegebenen Werten.</p>
+Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webhook-URL, die in der Release-Version beim Öffnen sofort eine Entnahme bucht. Ich halte das für etwas unpraktisch und das sollte zumindest einstellbar sein. Im Beispiel oben öffnet der QR-Code die Demo mit den eingegebenen Werten.</p>
 </blockquote>
-<p>Die geplante Trennung von interner ID und Etikettcode steht im <a href="../data-model/">Datenmodell</a>.</p></div>
+<p>Die geplante Trennung von interner ID und Etikettcode steht im experimentellen <a href="../data-model/">Datenmodell</a>.</p></div>
             </div>
         </div>
 
@@ -206,6 +256,7 @@ Der QR-Code auf gespeicherten FreezeKeeper-Etiketten enthält derzeit eine Webho
         </script>
         <script src="../js/base.js"></script>
         <script src="../js/theme-labels.js"></script>
+        <script src="../js/lightbox.js"></script>
         <script src="../search/main.js"></script>
 
         <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">

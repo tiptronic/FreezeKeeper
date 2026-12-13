@@ -218,7 +218,7 @@
 │   └── Korb 2
 └── Keller TK-2    Bereich: Keller
 </code></pre>
-<p>Neuer Lagerort: Das Gerät entsteht sofort. Umbenennen: Der Gerätename folgt, außer er wurde in Home Assistant geändert. Lagerort löschen: Gerät und Entitäten werden entfernt.</p>
+<p>Neuer Lagerort: Das Gerät entsteht sofort. Umbenennen: Der Gerätename folgt, außer er wurde in Home Assistant geändert. Lagerort löschen: Gerät und Entitäten werden entfernt; ein Gerät mit Fächern wird erst gelöscht, wenn seine Fächer gelöscht oder verschoben sind. Fächer haben genau eine Ebene: Ein Fach liegt immer direkt in einem Gerät.</p>
 <h2 id="bereiche">Bereiche</h2>
 <p>Der Bereich gehört zum Gerät und wird in Home Assistant gespeichert. Er lässt sich an zwei Stellen wählen:</p>
 <ul>
@@ -240,7 +240,7 @@
 <tr>
 <td>Sensor „FreezeKeeper“</td>
 <td><code>sensor.keller_tk_1_freezekeeper</code></td>
-<td>Anzahl der eingelagerten Einträge im Gerät und seinen Fächern.</td>
+<td>Anzahl der eingelagerten Einträge im Gerät und seinen Fächern; Attribute <code>ok</code>, <code>due_soon</code>, <code>overdue</code>, <code>location_id</code>.</td>
 </tr>
 <tr>
 <td>Sensor „Bald fällig“</td>
@@ -266,11 +266,9 @@
 state: &quot;14&quot;
 attributes:
   friendly_name: Keller TK-1 FreezeKeeper
-  unit_of_measurement: Einträge
   ok: 10
   due_soon: 3
   overdue: 1
-  area: Keller
   location_id: keller_tk_1
 </code></pre>
 <h3 id="to-do-positionen">To-do-Positionen</h3>

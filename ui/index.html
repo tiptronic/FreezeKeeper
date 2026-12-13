@@ -166,6 +166,14 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#lagerorte" class="nav-link">Lagerorte</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#teilentnahme" class="nav-link">Teilentnahme</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#checkboxen" class="nav-link">Checkboxen</a>
               <ul class="nav flex-column">
               </ul>
@@ -216,7 +224,7 @@
 <p>Standardmäßig sichtbare Spalten: Etikett, ID, Beschreibung, Kategorie, Status, Einheit.</p>
 </blockquote>
 <h3 id="kachel">Kachel</h3>
-<p>Eine Kachel zeigt Etikettbild, Beschreibung (höchstens zwei Zeilen), <code>1/3</code> und ID, ❄ mit Einfrierdatum, den Lagerort (Kurzname, sonst Name) und rechts einen Ring.</p>
+<p>Eine Kachel zeigt Etikettbild, Beschreibung (höchstens zwei Zeilen), <code>1/3</code> und ID, ❄ mit Einfrierdatum, den Lagerort (Kurzname, sonst Name; bei Fächern mit Gerät, z. B. „TK-1 · S3“) und rechts einen Ring.</p>
 <p>Der Ring zeigt die Tage bis zum MHD als Zahl. Grün füllt sich der Ring nach der verbleibenden Haltbarkeit; ist das MHD überschritten, wird er rot und die Zahl negativ.</p>
 <h2 id="menu">Menü <strong>…</strong></h2>
 <p>Rechts über den Kacheln. Checkbox und Werkzeug sind ausgeblendet, bis sie hier eingeschaltet werden.</p>
@@ -244,7 +252,66 @@
 <p>Zurück geht es über <strong>‹ Zurück</strong>, die Zurück-Geste von Browser oder Home Assistant, Wischen vom linken Rand oder Escape.</p>
 <h2 id="schnellfilter">Schnellfilter</h2>
 <p><img alt="1797160220506" src="../image/ui/1797160220506.png" /></p>
-<p>Neben dem Suchfeld: <strong>Alle</strong> und je ein Button pro angelegter Gefriereinheit, z. B. Gefriertruhe. Hat die Gefriereinheit einen Kurznamen (Einstellungen, z. B. „TK-1“ für „TK Schublade 1 (oben)“), zeigt der Button diesen; der volle Name steht im Tooltip. Ein Tipp zeigt nur die Einträge an diesem Ort. Der Filter wirkt zusammen mit Suche und Spaltenfiltern; <strong>Filter löschen</strong> oder <strong>Alle</strong> heben ihn auf.</p>
+<p>Neben dem Suchfeld, von links nach rechts:</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Zeigt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alle</strong></td>
+<td>Alle Einträge.</td>
+</tr>
+<tr>
+<td>Bereich, z. B. <strong>Keller</strong>, <strong>Küche</strong></td>
+<td>Die Einträge aller Geräte in diesem Bereich; danach stehen nur noch die Geräte dieses Bereichs.</td>
+</tr>
+<tr>
+<td>Gerät, z. B. <strong>TK-1</strong></td>
+<td>Die Einträge im Gerät und in seinen Fächern; danach folgen die Fächer des Geräts.</td>
+</tr>
+<tr>
+<td>Fach, z. B. <strong>S3</strong></td>
+<td>Nur die Einträge in diesem Fach.</td>
+</tr>
+</tbody>
+</table>
+<p>Geräte und Fächer zeigen den Kurznamen, sonst den Namen; der volle Name steht im Tooltip. Der Filter wirkt zusammen mit Suche und Spaltenfiltern; <strong>Filter löschen</strong> oder <strong>Alle</strong> heben ihn auf. Ein neuer Eintrag übernimmt das gefilterte Gerät oder Fach als Lagerort.</p>
+<p>Die Adresse <code>/freezekeeper?location=gefrierschrank</code> öffnet FreezeKeeper mit dem Filter für ein Gerät, <code>/freezekeeper?area=keller</code> mit dem Filter für einen Bereich. <strong>Besuchen</strong> auf der Geräteseite in Home Assistant nutzt diese Adresse.</p>
+<h2 id="lagerorte">Lagerorte</h2>
+<p>Einstellungen → <strong>Lagerorte</strong> listet die Geräte, darunter eingerückt ihre Fächer, jeweils mit Kurzname und Bereich.</p>
+<table>
+<thead>
+<tr>
+<th>Feld</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>z. B. „Gefrierschrank“ oder „Schublade 3“.</td>
+</tr>
+<tr>
+<td>Kurzname</td>
+<td>Für Schnellfilter und Kacheln, z. B. „TK-1“ oder „S3“.</td>
+</tr>
+<tr>
+<td>Gehört zu</td>
+<td><strong>– eigenes Gerät –</strong> oder das Gerät, in dem das Fach liegt. Ein Gerät mit Fächern bleibt ein Gerät.</td>
+</tr>
+<tr>
+<td>Bereich</td>
+<td>Nur bei Geräten: Bereich in Home Assistant, z. B. „Keller“. Derselbe Wert wie am Gerät in Home Assistant.</td>
+</tr>
+</tbody>
+</table>
+<p>Ein Gerät mit Fächern lässt sich erst löschen, wenn seine Fächer gelöscht oder einem anderen Gerät zugeordnet sind.</p>
+<h2 id="teilentnahme">Teilentnahme</h2>
+<p>Wird nur ein Teil entnommen, z. B. 7 von 15 Fischstäbchen, setzt man im Eintrag über <strong>Bearbeiten</strong> die Portionen herab, hier auf 8. Code und Etikett bleiben gültig. Ist das letzte Stück entnommen, wird der Eintrag mit <strong>Entnehmen</strong> abgeschlossen.</p>
 <h2 id="checkboxen">Checkboxen</h2>
 <p><img alt="1797160258298" src="../image/ui/1797160258298.png" /></p>
 <p>Wie in Home Assistant: leer ein umrandetes Quadrat, ausgewählt gefüllt mit Haken, teilweise ausgewählt mit Strich. Die Farben kommen aus dem Home-Assistant-Theme.</p>

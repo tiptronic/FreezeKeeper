@@ -75,7 +75,7 @@ _VERSION    = json.loads((Path(__file__).parent / "manifest.json").read_text()).
 _CARD_JS    = "freezekeeper-card.js"
 _PANEL_HTML = "freezekeeper-panel.html"
 _CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}"
-_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-mobile16"
+_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-mobile19"
 
 
 def _deploy_file(src: Path, dst: Path) -> bool:

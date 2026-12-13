@@ -163,8 +163,19 @@ input[type=checkbox]:disabled{opacity:.4;cursor:default}
 .card .label-thumb{width:56px;height:40px;flex-shrink:0}
 .card-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#94a3b8}
 .card-meta b{color:#f1f5f9;font-weight:500}
+.card-meta{align-items:center;line-height:16px}
+.card-meta .frz{display:inline-flex;align-items:center;gap:4px}
+.card-meta .snow{color:#7dd3fc;font-size:14px;line-height:1}
+.card-meta .loc{margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
 .card .row-actions{margin-top:auto;padding-top:8px;border-top:1px solid #334155}
 .cards .empty{grid-column:1/-1}
+/* gallery view */
+.cards.gallery{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:auto;gap:8px}
+.tile{padding:6px;gap:6px;background:none;border-color:transparent}
+.tile-img{aspect-ratio:4/3;display:grid;place-items:center;background:#0f172a;border-radius:8px;overflow:hidden;color:#64748b;font-size:12px}
+.tile-img img{max-width:100%;max-height:100%;object-fit:contain}
+.tile-name{font-size:12px;line-height:15px;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tile .rc{position:absolute;top:10px;left:10px;margin:0}
 /* days ring, in the wrench's spot while Werkzeug is off */
 .card-ring{width:44px;height:44px;flex-shrink:0}
 .card-ring circle{fill:none;stroke-width:3}
@@ -372,7 +383,7 @@ async function _init(){
     _applyColumns();
   }catch{}
   let lay=null;try{lay=localStorage.getItem('fk_layout')}catch{}
-  _s.layout=lay==='grid'||lay==='list'?lay:(matchMedia('(max-width:700px)').matches?'grid':'list');
+  _s.layout=LAYOUTS[lay]?lay:(matchMedia('(max-width:700px)').matches?'grid':'list');
   const iv=sessionStorage.getItem('fk_view');
   const fi=sessionStorage.getItem('fk_filter');
   if(iv){_s.view=iv;sessionStorage.removeItem('fk_view')}
@@ -417,9 +428,12 @@ function _render(){
 }
 
 // ── Inventory ─────────────────────────────────────────────────────────────
+// view cycle: list → grid → gallery; the button shows the next view
+const LAYOUTS={list:{next:'grid'},grid:{next:'gallery'},gallery:{next:'list'}};
+const LAYOUT_BTN={list:['☰','Listenansicht'],grid:['▦','Kachelansicht'],gallery:['⊞','Galerieansicht']};
 function _vInventory(){
   const{sortCol,sortDir,colFilters,selectedIds,filter}=_s;
-  const grid=_s.layout==='grid';
+  const grid=_s.layout!=='list',[nIco,nLbl]=LAYOUT_BTN[LAYOUTS[_s.layout].next];
   const lb={all:'Gesamtbestand',green:'haltbar 🟢',orange:'bald ablaufend 🟠',red:'abgelaufen 🔴'}[filter];
   const thead=INVENTORY_COLS.map(c=>{
     if(c.k==='label')return`<th data-col="${c.k}" style="width:${c.w}"><span class="sh">${c.l}</span></th>`;
@@ -442,7 +456,7 @@ function _vInventory(){
       <button class="ibtn" data-a="to-add"      title="Neu einfrieren">＋</button>
       <button class="ibtn" data-a="to-withdraw" title="Entnehmen">↑</button>
       <button class="ibtn" data-a="to-settings" title="Einstellungen">⚙</button>
-      <button class="ibtn" data-a="layout" title="${grid?'Listenansicht':'Kachelansicht'}" aria-label="${grid?'Listenansicht':'Kachelansicht'}">${grid?'☰':'▦'}</button>
+      <button class="ibtn" data-a="layout" title="${nLbl}" aria-label="${nLbl}">${nIco}</button>
       <div class="columns"><button class="ibtn sm" data-a="columns" aria-expanded="${_s.columnsOpen}">Spalten</button>
       <div class="columns-menu"${_s.columnsOpen?'':' hidden'}>${INVENTORY_COLS.filter(c=>c.k!=='description').map(c=>`<label><input type="checkbox" class="column-toggle" data-col="${c.k}"${_visible(c.k)?' checked':''}>${c.l}</label>`).join('')}</div></div>
       <button class="abtn sm" data-a="clear-filters"${_hasFilters()?'':' disabled'}>Filter löschen</button>
@@ -460,12 +474,12 @@ function _vInventory(){
             <button class="ibtn more-btn" data-a="more" aria-haspopup="menu" aria-label="Mehr">…</button>
             <div class="columns-menu more-menu" role="menu" hidden>
               <button class="abtn" role="menuitemcheckbox" data-a="mode-select" aria-checked="${!!_s.selectMode}">Wählen</button>
-              <button class="abtn" role="menuitemcheckbox" data-a="mode-tools" aria-checked="${!!_s.toolMode}">Werkzeug</button>
+              ${_s.layout==='grid'?`<button class="abtn" role="menuitemcheckbox" data-a="mode-tools" aria-checked="${!!_s.toolMode}">Werkzeug</button>`:''}
             </div>
           </span>
         </span>
       </div>
-      <div class="cards" id="tbody">${rows}</div>`:`<table>
+      <div class="cards${_s.layout==='gallery'?' gallery':''}" id="tbody">${rows}</div>`:`<table>
         <thead><tr>
           <th style="width:32px"><input type="checkbox" id="ca"></th>
           ${thead}
@@ -525,6 +539,7 @@ function _rowActionItems(e,closeAction){
 
 function _inventoryRows(){
   if(_s.layout==='grid')return _inventoryCards();
+  if(_s.layout==='gallery')return _inventoryGallery();
   const span=2+INVENTORY_COLS.length;
   if(!_d)return`<tr><td colspan="${span}" class="empty">Keine Einträge</td></tr>`;
   const cats=_d.categories||[],units=_d.freezer_units||[];
@@ -562,6 +577,7 @@ function _inventoryCards(){
   if(!entries.length)return`<div class="empty">${_hasFilters()?'Keine Treffer':'Keine Einträge'}</div>`;
   return entries.map(e=>{
     const exp=_s.expandedId===e.id,chk=_s.selectedIds.has(e.id);
+    const uObj=(_d.freezer_units||[]).find(u=>u.id===e.freezer_unit)||{name:e.freezer_unit||''},uName=uObj.short_name||uObj.name;
     const life=Date.parse(e.mhd_max)-Date.parse(e.frozen_date);
     const left=life>0?Math.max(0,Math.min(100,(Date.parse(e.mhd_max)-Date.parse(_d.today))/life*100)):0;
     return`<div class="card ${_esc(e.traffic_light||'')}${chk?' sel':''}${exp?' exp':''}" data-id="${e.id}" title="${_esc(e.description)}">
@@ -576,10 +592,24 @@ function _inventoryCards(){
         ${_ring(e,left)}
       </div>
       <div class="card-meta">
-        <span>Eingefr. <b>${_fmtS(e.frozen_date)}</b></span>
+        <span class="frz" title="Eingefroren"><span class="snow" aria-label="Eingefroren">&#x2744;&#xFE0E;</span><b>${_fmtS(e.frozen_date)}</b></span>${uName?`<span class="loc" title="${_esc(uObj.name)}">${_esc(uName)}</span>`:''}
       </div>
       ${exp?`<div class="row-actions">${_rowActionItems(e,'collapse')}</div>`:''}
       <div class="card-bar" role="img" aria-label="${Math.round(left)} % Haltbarkeit übrig"><i style="width:${e.traffic_light==='red'?100:left}%"></i></div>
+    </div>`;
+  }).join('');
+}
+
+// Gallery: label thumbnail and name only (Finder icon view); a .card, so selection and taps work as in the grid.
+function _inventoryGallery(){
+  const entries=_filtered();
+  if(!entries.length)return`<div class="empty">${_hasFilters()?'Keine Treffer':'Keine Einträge'}</div>`;
+  return entries.map(e=>{
+    const chk=_s.selectedIds.has(e.id);
+    return`<div class="card tile${chk?' sel':''}" data-id="${e.id}" title="${_esc(e.description)}">
+      <input type="checkbox" class="rc" data-id="${e.id}" aria-label="${_esc(e.description)} auswählen"${chk?' checked':''}>
+      <div class="tile-img">${e.label_url?`<img src="${_esc(_thumb(e.label_url))}" decoding="async" alt="" loading="lazy">`:`<span class="mo">${String(e.id).padStart(6,'0')}</span>`}</div>
+      <div class="tile-name">${_esc(e.description)}</div>
     </div>`;
   }).join('');
 }
@@ -840,7 +870,7 @@ function _onClick(e){
     case 'to-add':       _nav('add');break;
     case 'to-withdraw':  _nav('withdraw');break;
     case 'to-settings':  _nav('settings');break;
-    case 'layout':       _s.layout=_s.layout==='grid'?'list':'grid';try{localStorage.setItem('fk_layout',_s.layout)}catch{};_render();break;
+    case 'layout':       _s.layout=LAYOUTS[_s.layout].next;try{localStorage.setItem('fk_layout',_s.layout)}catch{};_render();break;
     case 'columns':      _setColumnsOpen(!_s.columnsOpen);break;
     case 'settings-tab': _s.settingsTab=btn.dataset.tab;_render();break;
     case 'new-cat':      _s.editForm={type:'cat',id:null,data:{name:'',min_days:90,max_days:180}};_render();break;

@@ -80,8 +80,8 @@ def _build_webhook_url(hass: HomeAssistant, webhook_id: str, ha_url: str = "") -
 _VERSION    = json.loads((Path(__file__).parent / "manifest.json").read_text()).get("version", "0")
 _CARD_JS    = "freezekeeper-card.js"
 _PANEL_HTML = "freezekeeper-panel.html"
-_CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}-devices9"
-_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-devices9"
+_CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}-devices14"
+_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-devices14"
 
 
 def _deploy_file(src: Path, dst: Path) -> bool:

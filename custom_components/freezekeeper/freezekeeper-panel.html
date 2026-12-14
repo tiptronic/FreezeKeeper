@@ -6,8 +6,13 @@
 <title>FreezeKeeper</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button,input,select,textarea{font-family:inherit}
 html,body{height:100%;overflow:hidden}
-body{background:#111827;color:#f1f5f9;font-family:system-ui,sans-serif;font-size:14px}
+/* same font as the HA frontend (body: Roboto,Noto,sans-serif); HA serves the Roboto files */
+@font-face{font-family:Roboto;font-weight:400;font-display:swap;src:url(/static/fonts/roboto/Roboto-Regular.woff2) format('woff2')}
+@font-face{font-family:Roboto;font-weight:500;font-display:swap;src:url(/static/fonts/roboto/Roboto-Medium.woff2) format('woff2')}
+@font-face{font-family:Roboto;font-weight:600 700;font-display:swap;src:url(/static/fonts/roboto/Roboto-Bold.woff2) format('woff2')}
+body{background:#111827;color:#f1f5f9;font-family:Roboto,Noto,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #app{height:100%;display:flex;flex-direction:column}
 .hdr{display:flex;align-items:center;gap:6px;padding:10px 16px;
   background:#1e293b;border-bottom:1px solid #334155;flex-shrink:0}
@@ -33,7 +38,7 @@ body{background:#111827;color:#f1f5f9;font-family:system-ui,sans-serif;font-size
 .chip[aria-pressed=true]{background:var(--fk-primary,#0ea5e9);border-color:var(--fk-primary,#0ea5e9);color:#fff}
 /* table */
 .tw{flex:1;overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
 th{background:#0f172a;position:sticky;top:0;z-index:1;padding:0;vertical-align:top}
 .tw thead th:first-child,.tw tr.dr td:first-child{text-align:center;vertical-align:middle}
 .tw #ca,.tw .rc{display:grid;margin:auto}
@@ -43,12 +48,12 @@ th{background:#0f172a;position:sticky;top:0;z-index:1;padding:0;vertical-align:t
 .sf{width:100%;border:none;border-top:1px solid #334155;
   background:#0f172a;color:#f1f5f9;padding:3px 8px;font-size:11px}
 .sf:focus{outline:none;background:#1e3a5f}
-td{padding:6px 8px;border-bottom:1px solid #33415530;vertical-align:middle}
+td{padding:9px 8px;border-bottom:1px solid #33415530;vertical-align:middle}
 tr.dr:hover td{background:#0f172a40}
 tr.dr,.card{cursor:pointer}
 tr.exp td{background:#0f172a60!important}
 tr.ar td{padding:3px 8px 8px;background:#0f172a40}
-.mo{font-family:monospace}.trsm{font-size:11px}.cc{text-align:center}
+.mo{font-family:monospace}.trsm{font-size:13px}.cc{text-align:center}
 .status{white-space:nowrap}.status.green{color:#4ade80}.status.orange{color:#fbbf24}.status.red{color:#f87171}
 .label-thumb{display:block;width:42px;height:30px;object-fit:contain;background:#fff;border-radius:3px}
 small{color:#94a3b8}
@@ -171,6 +176,27 @@ input[type=checkbox]:disabled{opacity:.4;cursor:default}
 /* list: description on one line, cut with …; max-width:0 lets the column take the remaining width */
 .tw td.dsc{max-width:0;width:100%;min-width:140px}
 .tw td.dsc .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{width:9px;height:15px;flex-shrink:0;fill:none;stroke:#64748b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tw tr.grp .chev{margin-right:10px;vertical-align:-2px;stroke:#94a3b8;transition:transform .15s}
+.tw tr.grp.open .chev{transform:rotate(90deg)}
+.tw tr.sub td[data-col=description]{padding-left:2em}
+.tw tr.sub td{background:#0f172a60}
+.tw #ca,.tw .gc{display:grid;margin:auto}
+.plist{display:grid;gap:2px}
+.prow{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:12px;align-items:center;text-align:left;background:#1e293b;border:0;border-radius:6px;padding:12px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.prow .ploc{color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cards.ios{display:flex;flex-direction:column;gap:0;padding:0 0 max(16px,env(safe-area-inset-bottom))}
+.irow{flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:none;border:0;border-bottom:1px solid #334155;border-radius:0;box-shadow:none}
+.irow:active{background:#1e293b}
+.irow.sel{background:#0ea5e914;box-shadow:none;border-color:#334155}
+@media (max-width:700px){.columns{display:none}}
+.irow-main{flex:1;min-width:0}
+.irow-title{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow-sub{font-size:13px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.irow-st strong{font-size:17px}
+.irow input[type=checkbox]{border-radius:50%;width:24px;height:24px}
+.tw:not(.selecting) .irow .gc{display:none}
+.irow-actions{padding:8px 16px;border-bottom:1px solid #334155}
 .card .row-actions{margin-top:auto;padding-top:8px;border-top:1px solid #334155}
 .cards .empty{grid-column:1/-1}
 /* gallery view */
@@ -399,7 +425,7 @@ const _s={
   colFilters:{},search:'',expandedId:null,selectedIds:new Set(),hiddenCols:[],columnsOpen:false,
   form:_emptyForm(),gtinInfo:null,gtinLooked:'',filled:[],focus:null,withdrawInput:'',withdrawEntry:null,
   loading:false,error:null,printMsg:null,labelUrls:[],bulkEditOpen:false,editRowId:null,
-  settingsTab:'categories',editForm:null,layout:'list',detailId:null,unitFilter:'',areaFilter:'',
+  settingsTab:'categories',editForm:null,layout:'list',detailId:null,groupKey:null,openGroups:new Set(),unitFilter:'',areaFilter:'',
 };
 
 // ── Init / Load ───────────────────────────────────────────────────────────
@@ -468,12 +494,15 @@ function _render(){
     return;
   }
   const v=_s.view;
+  // innerHTML rebuilds the scrolling list and package level; keep their positions within the same view (e.g. back from details)
+  const SCR=['.tw','.glevel .dbody'],st=v===_render.view?SCR.map(q=>app.querySelector(q)?.scrollTop||0):[];_render.view=v;
   app.innerHTML=
     v==='inventory'?_vInventory():
     v==='add'      ?_vAdd():
     v==='withdraw' ?_vWithdraw():
     v==='settings' ?_vSettings():'';
   if(v==='inventory')_syncSelectAll();
+  st.forEach((t,i)=>{const el=t&&app.querySelector(SCR[i]);if(el)el.scrollTop=t});
   if(_s.focus){const el=app.querySelector(`[name="${_s.focus}"]`);_s.focus=null;el?.focus()}
 }
 
@@ -483,7 +512,7 @@ const LAYOUTS={list:{next:'grid'},grid:{next:'gallery'},gallery:{next:'list'}};
 const LAYOUT_BTN={list:['☰','Listenansicht'],grid:['▦','Kachelansicht'],gallery:['⊞','Galerieansicht']};
 function _vInventory(){
   const{sortCol,sortDir,colFilters,selectedIds,filter}=_s;
-  const grid=_s.layout!=='list',[nIco,nLbl]=LAYOUT_BTN[LAYOUTS[_s.layout].next];
+  const grid=_s.layout!=='list'||_narrow(),[nIco,nLbl]=LAYOUT_BTN[LAYOUTS[_s.layout].next];
   const lb={all:'Gesamtbestand',green:'haltbar 🟢',orange:'bald ablaufend 🟠',red:'abgelaufen 🔴'}[filter];
   const thead=INVENTORY_COLS.map(c=>{
     const active=sortCol===c.k,arr=active?(sortDir==='asc'?'▲':'▼'):'⇅',fv=_esc(colFilters[c.k]||'');
@@ -528,7 +557,7 @@ function _vInventory(){
           </span>
         </span>
       </div>
-      ${grid?`<div class="cards${_s.layout==='gallery'?' gallery':''}" id="tbody">${rows}</div>`:`<table>
+      ${grid?`<div class="cards${_s.layout==='gallery'?' gallery':_s.layout==='list'?' ios':''}" id="tbody">${rows}</div>`:`<table>
         <thead><tr>
           <th class="sel-col" style="width:32px"><input type="checkbox" id="ca"></th>
           ${thead}
@@ -546,7 +575,7 @@ ${_editFields()}
         <div class="actions"><button class="abtn sec" type="button" data-a="cancel-bulk-edit">Abbrechen</button><button class="abtn" type="submit">Änderungen speichern</button></div>
       </form>
     </div>`:''}
-    ${_vDetail()}
+    ${_vGroup()}${_vDetail()}
     ${_s.labelUrls.length?`<div class="label-preview" role="dialog" aria-label="Etikett"><div>
       ${_s.labelUrls.map((url,i)=>`<img src="${_esc(url)}" alt="Etikett ${i+1}">`).join('')}
       ${_s.labelUrls.length===1?`<label>Direktlink<input readonly value="${_esc(location.origin+_s.labelUrls[0])}"></label>`:''}
@@ -584,13 +613,22 @@ function _rowActionItems(e,closeAction){
 function _inventoryRows(){
   if(_s.layout==='grid')return _inventoryCards();
   if(_s.layout==='gallery')return _inventoryGallery();
+  if(_narrow())return _inventoryIos();
   const span=2+INVENTORY_COLS.length;
   if(!_d)return`<tr><td colspan="${span}" class="empty">Keine Einträge</td></tr>`;
   const cats=_d.categories||[],units=_d.freezer_units||[];
   const{expandedId,selectedIds}=_s;
   const entries=_filtered();
   if(!entries.length)return`<tr><td colspan="${span}" class="empty">${_hasFilters()?'Keine Treffer':'Keine Einträge'}</td></tr>`;
+  const groups=_groupsOf(entries),seen=new Set(),narrow=_narrow();
   return entries.map(e=>{
+    const k=_grpKey(e),g=groups.get(k);
+    if(g.length<2)return row(e,'');
+    if(seen.has(k))return'';seen.add(k);
+    const open=!narrow&&_s.openGroups.has(k);
+    return _groupRow(g,k,open,narrow)+(open?g.map(x=>row(x,' sub')).join(''):'');
+  }).join('');
+  function row(e,cls){
     const cat=(cats.find(c=>c.id===e.category_id)||{}).name||e.category_id;
     const unit=_unitNameOf(e.freezer_unit);
     const exp=expandedId===e.id,chk=selectedIds.has(e.id);
@@ -608,11 +646,87 @@ function _inventoryRows(){
       created_at:`<td class="trsm mo">${_fmtS(e.created_at?.slice(0,10))}</td>`,
       updated_at:`<td class="trsm mo">${_fmtS(e.updated_at?.slice(0,10))||'–'}</td>`,
     };
-    return`<tr class="dr${exp?' exp':''}" data-id="${e.id}">
+    return`<tr class="dr${cls}${exp?' exp':''}" data-id="${e.id}">
       <td class="sel-col"><input type="checkbox" class="rc" data-id="${e.id}"${chk?' checked':''}></td>
       ${INVENTORY_COLS.map(c=>cells[c.k].replace('<td',`<td data-col="${c.k}"`)).join('')}
       <td class="tool-col"><button class="ibtn row-tool" data-a="toggle-row" data-id="${e.id}" aria-label="Aktionen für ${_esc(e.description)}" title="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5a5 5 0 0 1-6.5 6.5L7 20.5a2.1 2.1 0 0 1-3-3l7.5-7.5A5 5 0 0 1 18 3.5L15 7l2 2 4-2.5Z"/></svg></button></td>
     </tr>${ar}`;
+  }
+}
+
+// ── Package groups (entries frozen together) ───────────────────────────────
+const CHEV='<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5 6.5 7l-5 5.5"/></svg>';
+function _grpKey(e){return e.id-e.package_index}
+function _groupsOf(entries){const m=new Map();for(const e of entries){const k=_grpKey(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return m}
+function _narrow(){return matchMedia('(max-width:700px)').matches}
+// most urgent package first: red, orange, green, then fewest days
+function _urg(e){return({red:0,orange:1,green:2}[e.traffic_light]??3)*1e6+_daysUntil(e.traffic_light==='green'?e.mhd_min:e.mhd_max)}
+function _groupRow(g,k,open,narrow){
+  const lead=g.reduce((a,b)=>_urg(b)<_urg(a)?b:a),sel=g.filter(e=>_s.selectedIds.has(e.id)).length;
+  const cat=((_d.categories||[]).find(c=>c.id===lead.category_id)||{}).name||lead.category_id;
+  const units=[...new Set(g.map(e=>e.freezer_unit))];
+  const cells={
+    id:`<td class="trsm" style="white-space:nowrap">${g.length} Pakete</td>`,
+    description:`<td class="dsc" title="${_esc(lead.description)}"><div class="ell">${CHEV}${_esc(lead.description)}</div></td>`,
+    package_index:`<td class="cc mo">${g.length}/${lead.package_total}</td>`,
+    category_id:`<td class="trsm">${_esc(cat)}</td>`,
+    mhd_min:`<td class="trsm mo">${_fmtS(lead.mhd_min)}</td>`,
+    traffic_light:`<td>${_statusCell(lead,true)}</td>`,
+    portions:`<td class="cc">${g.reduce((n,e)=>n+e.portions,0)}</td>`,
+    freezer_unit:units.length===1?`<td class="trsm" title="${_esc(_unitNameOf(units[0]))}">${_esc(_unitShortOf(units[0]))}</td>`:`<td class="trsm">${units.length} Orte</td>`,
+    frozen_date:`<td class="trsm mo">${_fmtS(lead.frozen_date)}</td>`,
+    created_at:`<td class="trsm mo">${_fmtS(lead.created_at?.slice(0,10))}</td>`,
+    updated_at:`<td class="trsm mo">–</td>`,
+  };
+  return`<tr class="dr grp${open?' open':''}" data-grp="${k}" aria-expanded="${narrow?'false':open}">
+      <td class="sel-col"><input type="checkbox" class="gc" data-grp="${k}" aria-label="Alle Pakete von ${_esc(lead.description)} auswählen"${sel===g.length?' checked':''}></td>
+      ${INVENTORY_COLS.map(c=>cells[c.k].replace('<td',`<td data-col="${c.k}"`)).join('')}
+      <td class="tool-col"></td>
+    </tr>`;
+}
+function _groupMembers(k){return _filtered().filter(e=>_grpKey(e)===k)}
+// iPhone: packages as their own drill-down level, below the details page
+function _vGroup(){
+  if(_s.groupKey===null)return'';
+  const g=_groupMembers(_s.groupKey);
+  if(!g.length)return'';
+  const anim=_s.groupAnim;_s.groupAnim=false;
+  return`<div class="detail glevel${anim?' in':''}" role="dialog" aria-modal="true" aria-labelledby="group-title">
+    <div class="dhdr"><button class="ibtn back" data-a="close-detail">‹ Zurück</button><span aria-hidden="true">${_esc(g[0].description)}</span><i></i></div>
+    <div class="dbody"><div>
+    <h2 id="group-title">${_esc(g[0].description)}</h2>
+    <div class="plist">${g.map(e=>`<button class="prow" data-a="open-detail" data-id="${e.id}">
+      <span class="mo">${e.package_index}/${e.package_total}</span><span class="mo">${String(e.id).padStart(6,'0')}</span>
+      <span class="ploc">${_esc(_unitShortOf(e.freezer_unit))}</span>${_statusCell(e,true)}${CHEV}</button>`).join('')}</div>
+  </div></div></div>`;
+}
+function _openGroup(k){
+  _s.groupKey=k;_s.groupAnim=true;
+  history.pushState({fkGroup:k},'');
+  _render();
+}
+
+// iPhone list: one line title, grey subtitle, status number and chevron; groups open as their own level
+function _inventoryIos(){
+  const entries=_filtered();
+  if(!entries.length)return`<div class="empty">${_hasFilters()?'Keine Treffer':'Keine Einträge'}</div>`;
+  const groups=_groupsOf(entries),seen=new Set();
+  const tool=e=>`<button class="ibtn row-tool" data-a="toggle-row" data-id="${e.id}" aria-label="Aktionen für ${_esc(e.description)}" title="Aktionen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.5a5 5 0 0 1-6.5 6.5L7 20.5a2.1 2.1 0 0 1-3-3l7.5-7.5A5 5 0 0 1 18 3.5L15 7l2 2 4-2.5Z"/></svg></button>`;
+  const line=(cls,data,box,title,sub,st,end)=>`<div class="card irow${cls}" ${data} title="${_esc(title)}">${box}
+      <div class="irow-main"><div class="irow-title">${_esc(title)}</div><div class="irow-sub">${sub}</div></div>
+      <span class="irow-st">${st}</span>${end}${CHEV}</div>`;
+  return entries.map(e=>{
+    const k=_grpKey(e),g=groups.get(k);
+    if(g.length<2){
+      const chk=_s.selectedIds.has(e.id);
+      return line(chk?' sel':'',`data-id="${e.id}"`,`<input type="checkbox" class="rc" data-id="${e.id}" aria-label="${_esc(e.description)} auswählen"${chk?' checked':''}>`,
+        e.description,`${_esc(_unitShortOf(e.freezer_unit))}${e.package_total>1?` · ${e.package_index}/${e.package_total}`:''}`,_statusCell(e,true),tool(e))
+        +(_s.expandedId===e.id?`<div class="row-actions irow-actions">${_rowActionItems(e,'collapse')}</div>`:'');
+    }
+    if(seen.has(k))return'';seen.add(k);
+    const lead=g.reduce((a,b)=>_urg(b)<_urg(a)?b:a),units=[...new Set(g.map(x=>x.freezer_unit))],n=g.filter(x=>_s.selectedIds.has(x.id)).length;
+    return line(' grp',`data-grp="${k}"`,`<input type="checkbox" class="gc" data-grp="${k}" aria-label="Alle Pakete von ${_esc(lead.description)} auswählen"${n===g.length?' checked':''}>`,
+      lead.description,`${g.length} Pakete · ${units.length===1?_esc(_unitShortOf(units[0])):`${units.length} Orte`}`,_statusCell(lead,true),'');
   }).join('');
 }
 
@@ -868,7 +982,7 @@ function _onKeyDown(e){
   if(_s.bulkEditOpen&&_s.loading){e.preventDefault();return}
   if(_s.labelUrls.length){_s.labelUrls=[];_render()}
   else if(_s.bulkEditOpen){_s.bulkEditOpen=false;_s.editRowId=null;_render()}
-  else if(_s.detailId!==null)history.back();
+  else if(_s.detailId!==null||_s.groupKey!==null)history.back();
   else if(document.querySelector('.context-menu'))_closeContextMenu();
   else if(_s.expandedId!==null){_s.expandedId=null;_render()}
   else if(_s.columnsOpen)_setColumnsOpen(false);
@@ -898,6 +1012,7 @@ function _onClick(e){
 
   if(!e.target.closest('.more')){const m=document.querySelector('.more-menu');if(m)m.hidden=true}
   if(e.target.id==='ca'){_toggleAll(e.target.checked);return}
+  if(e.target.classList.contains('gc')){_toggleGroup(Number(e.target.dataset.grp),e.target.checked);return}
   if(e.target.classList.contains('rc')){
     const id=parseInt(e.target.dataset.id);
     e.target.checked?_s.selectedIds.add(id):_s.selectedIds.delete(id);
@@ -908,7 +1023,13 @@ function _onClick(e){
   if(!btn){
     // tap on a row/card (not on its checkbox or buttons) opens the details
     const item=!e.target.closest('input,select,a,label,tr.dr>td:first-child')&&e.target.closest('.tw tr.dr,.tw .card');
-    if(item&&_s.selectMode){
+    if(item?.classList.contains('grp')){
+      const k=Number(item.dataset.grp);
+      if(_s.selectMode)_toggleGroup(k,!_groupMembers(k).every(x=>_s.selectedIds.has(x.id)));
+      else if(_narrow())_openGroup(k);
+      else{_s.openGroups.has(k)?_s.openGroups.delete(k):_s.openGroups.add(k);_render()}
+    }
+    else if(item&&_s.selectMode){
       const id=Number(item.dataset.id);
       _s.selectedIds.has(id)?_s.selectedIds.delete(id):_s.selectedIds.add(id);
       _syncSelection();
@@ -951,6 +1072,7 @@ function _onClick(e){
     case 'mode-tools':   _setGridMode('toolMode','tools',!_s.toolMode);break;
     case 'select-done':  _setGridMode('selectMode','selecting',false);break;
     case 'close-detail': history.back();break;
+    case 'open-detail':  _openDetail(Number(id));break;
     case 'withdraw-row': _openWithdrawById(parseInt(id));break;
     case 'confirm-wd':   _confirmWithdraw(parseInt(id));break;
     case 'cancel-wd':    _s.withdrawEntry=null;_render();break;
@@ -1060,10 +1182,15 @@ function _setGridMode(key,cls,on){
   if(key==='selectMode'&&!on){_s.selectedIds.clear();_syncSelection()}
   if(key==='toolMode'&&!on&&_s.expandedId!==null){_s.expandedId=null;_render()}
 }
+function _toggleGroup(k,on){for(const e of _groupMembers(k))on?_s.selectedIds.add(e.id):_s.selectedIds.delete(e.id);_syncSelection()}
 function _syncSelection(){
   for(const box of document.querySelectorAll('.rc')){
     const on=_s.selectedIds.has(Number(box.dataset.id));
     box.checked=on;box.closest('.card')?.classList.toggle('sel',on);
+  }
+  for(const box of document.querySelectorAll('.gc')){
+    const g=_groupMembers(Number(box.dataset.grp)),n=g.filter(e=>_s.selectedIds.has(e.id)).length;
+    box.checked=n>0&&n===g.length;box.indeterminate=n>0&&n<g.length;
   }
   _syncSelectAll();
   const wrap=document.getElementById('bulkwrap');
@@ -1324,7 +1451,7 @@ async function _openScanner(){
   try{const sup=await W.BarcodeDetector.getSupportedFormats();formats=['ean_13','ean_8','upc_a','upc_e'].filter(x=>sup.includes(x))}catch{}
   if(!formats.length)return _scanMsg('Dieser Browser erkennt keine EAN-Barcodes.');
   const box=D.createElement('div');
-  box.style.cssText='position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px;font-family:system-ui,sans-serif';
+  box.style.cssText='position:fixed;inset:0;z-index:10000;background:#000d;display:grid;place-items:center;padding:16px;font-family:inherit';
   box.innerHTML=`<div style="width:min(480px,100%);display:grid;gap:10px;background:#1e293b;padding:12px;border-radius:8px">
     <video playsinline muted style="width:100%;max-height:60vh;object-fit:cover;border-radius:6px;background:#000"></video>
     <p style="margin:0;font-size:12px;color:#94a3b8;text-align:center">Warte auf Kamera-Freigabe … (ggf. in der Adressleiste erlauben)</p>
@@ -1514,21 +1641,25 @@ function _filtered(){
 // ── Details drill-down (History API: back button, HA/browser back, edge swipe) ──
 function _openDetail(id){
   _s.detailId=id;_s.detailAnim=true;
-  history.pushState({fkDetail:id},'');
+  history.pushState({fkDetail:id,fkGroup:_s.groupKey},'');
   _render();
 }
-function _closeDetail(){
-  const el=document.querySelector('.detail');
-  const done=()=>{_s.detailId=null;_render()};
+function _closeDetail(layer='detailId'){
+  const el=document.querySelector(layer==='groupKey'?'.glevel':'.detail:not(.glevel)');
+  const done=()=>{_s[layer]=null;_render()};
   if(!el||_s.swiped||matchMedia('(prefers-reduced-motion: reduce)').matches){_s.swiped=false;done();return}
   el.classList.remove('in');el.classList.add('out');
   setTimeout(done,250); // = .out animation length; animationend is unreliable in hidden/throttled frames
 }
 window.addEventListener('popstate',e=>{
-  const id=e.state?.fkDetail??null;
-  if(id===_s.detailId)return;
-  if(id!==null&&(_d?.entries||[]).some(x=>x.id===id)){_s.detailId=id;_s.detailAnim=true;_render()}
-  else _closeDetail();
+  const id=e.state?.fkDetail??null,gk=e.state?.fkGroup??null;
+  if(id!==_s.detailId){
+    if(id!==null&&(_d?.entries||[]).some(x=>x.id===id)){_s.detailId=id;_s.groupKey=gk;_s.detailAnim=true;_render()}
+    else _closeDetail();
+  }else if(gk!==_s.groupKey){
+    if(gk!==null){_s.groupKey=gk;_s.groupAnim=true;_render()}
+    else _closeDetail('groupKey');
+  }
 });
 let _sw=null;
 document.addEventListener('touchstart',e=>{
@@ -1550,6 +1681,7 @@ document.addEventListener('touchend',()=>{
 
 // ── Start ─────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded',_init);
+matchMedia('(max-width:700px)').addEventListener('change',()=>{if(_d)_render()});
 document.addEventListener('click',_onClick);
 document.addEventListener('contextmenu',_onContextMenu);
 document.addEventListener('keydown',_onKeyDown);

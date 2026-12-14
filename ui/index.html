@@ -159,6 +159,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#pakete" class="nav-link">Pakete</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#details" class="nav-link">Details</a>
               <ul class="nav flex-column">
               </ul>
@@ -254,6 +258,10 @@
 <td>Tabelle mit Spalten, Sortierung per Spaltentitel, Spaltenfilter; Spalten über <strong>Spalten</strong> wählbar. Ohne Etikettbild; das Etikett zeigt die Detailseite. Lange Beschreibungen werden einzeilig mit „…“ gekürzt, der volle Text steht im Tooltip und auf der Detailseite. Status nur als Zahl in der Statusfarbe, Einheit in Kurzform wie auf den Kacheln.</td>
 </tr>
 <tr>
+<td>Liste, schmales Fenster (iPhone)</td>
+<td>Liste wie unter iOS: eine Zeile je Eintrag mit Beschreibung, darunter grau Einheit und Paket, rechts die Tageszahl und <strong>›</strong>. Sortierung über Auswahlfeld und <strong>▲/▼</strong>, ohne <strong>Spalten</strong>. Bei <strong>Wählen</strong> runde Checkboxen links.</td>
+</tr>
+<tr>
 <td>Kacheln</td>
 <td>Eine Kachel je Eintrag, alle gleich hoch; auf dem iPhone eine Spalte, auf dem iPad zwei oder mehr. Sortierung über Auswahlfeld und <strong>▲/▼</strong>.</td>
 </tr>
@@ -290,6 +298,27 @@
 </tr>
 </tbody>
 </table>
+<h2 id="pakete">Pakete</h2>
+<p>In der Liste stehen Pakete, die zusammen eingefroren wurden (<code>1/6</code> … <code>6/6</code>), in einer Zeile: ID-Spalte „6 Pakete“, Status des Pakets, das als nächstes abläuft, Einheit oder „2 Orte“. Fehlen Pakete durch Entnahme oder Filter, zählt die Zeile nur die übrigen; ein einzelnes Paket steht als normale Zeile.</p>
+<table>
+<thead>
+<tr>
+<th>Gerät</th>
+<th>Antippen der Paketzeile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iPhone</td>
+<td>Öffnet die Pakete als eigene Ebene mit <strong>‹ Zurück</strong>; ein Paket öffnet die Detailseite.</td>
+</tr>
+<tr>
+<td>iPad, Computer</td>
+<td>Klappt die Pakete eingerückt unter der Zeile auf; der Pfeil <strong>›</strong> dreht sich nach unten.</td>
+</tr>
+</tbody>
+</table>
+<p>Mit <strong>Wählen</strong> markiert die Paketzeile alle ihre Pakete. Die Scroll-Position bleibt beim Zurückgehen auf jeder Ebene erhalten.</p>
 <h2 id="details">Details</h2>
 <p><img alt="1797159032983" src="../image/ui/1797159032983.png" /></p>
 <p>Antippen einer Zeile oder Kachel öffnet die Detailseite, wie bei iOS von rechts hereingeschoben. Sie zeigt alle Felder, das Etikett und die Aktionen <strong>Bearbeiten</strong>, <strong>Entnehmen</strong>, <strong>Direkt drucken</strong>, <strong>Drucken</strong> und <strong>Etikett öffnen</strong>.</p>

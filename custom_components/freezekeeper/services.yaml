@@ -87,6 +87,38 @@ add_entries:
       example: "4008400404127"
       selector:
         text:
+    code:
+      name: Code
+      description: Vorgedrucktes Etikett, das noch keinem Eintrag gehört; wird zur ID des ersten Eintrags
+      required: false
+      example: 143
+      selector:
+        number:
+          min: 1
+
+lookup_code:
+  name: Code abfragen
+  description: "Status eines Etikett-Codes: active, withdrawn, free (vergeben, noch kein Eintrag) oder unknown."
+  fields:
+    code:
+      name: Code
+      required: true
+      example: 143
+      selector:
+        number:
+          min: 1
+
+restore:
+  name: Entnahme rückgängig
+  description: Lagert einen entnommenen Eintrag wieder ein.
+  fields:
+    id:
+      name: Eintrags-ID
+      required: true
+      example: 42
+      selector:
+        number:
+          min: 1
 
 lookup_gtin:
   name: EAN abfragen

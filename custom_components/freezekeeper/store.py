@@ -67,15 +67,20 @@ class FreezeKeeperStore:
         freezer_unit: str,
         frozen_date: date,
         gtin: str | None = None,
+        code: int | None = None,
     ) -> list[FreezeEntry]:
+        # code: a pre-printed label that is not assigned yet; it becomes the first package's id.
+        if code is not None and self.get_code_status(code)[0] != "free":
+            raise ValueError(f"Code {code} ist nicht frei.")
         category = self._categories[category_id]
         mhd_min = frozen_date + timedelta(days=category.min_days)
         mhd_max = frozen_date + timedelta(days=category.max_days)
         now = datetime.now()
         new_entries: list[FreezeEntry] = []
         for i in range(1, package_total + 1):
+            entry_id = code if code is not None and i == 1 else self._next_id
             entry = FreezeEntry(
-                id=self._next_id,
+                id=entry_id,
                 description=description,
                 category_id=category_id,
                 portions=portions,
@@ -89,11 +94,29 @@ class FreezeKeeperStore:
                 created_at=now,
                 gtin=gtin or None,
             )
-            self._entries[self._next_id] = entry
-            self._next_id += 1
+            self._entries[entry_id] = entry
+            if entry_id == self._next_id:
+                self._next_id += 1
             new_entries.append(entry)
         await self._async_save()
         return new_entries
+
+    def get_code_status(self, code: int) -> tuple[str, FreezeEntry | None]:
+        """active / withdrawn (entry exists), free (issued, e.g. pre-printed, not assigned), unknown."""
+        entry = self._entries.get(code)
+        if entry is not None:
+            return entry.status.value, entry
+        return ("free" if 1 <= code < self._next_id else "unknown"), None
+
+    async def async_restore(self, entry_id: int) -> FreezeEntry | None:
+        """Undo a withdrawal."""
+        entry = self._entries.get(entry_id)
+        if entry is None or entry.status != EntryStatus.WITHDRAWN:
+            return None
+        entry.status = EntryStatus.ACTIVE
+        entry.withdrawn_at = None
+        await self._async_save()
+        return entry
 
     async def async_withdraw(self, entry_id: int) -> FreezeEntry | None:
         entry = self._entries.get(entry_id)

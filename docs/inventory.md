@@ -2,15 +2,19 @@
 
 ### Gesamtbestand
 
-In der Kopfzeile kannst du einen neuen Eintrag anlegen (**+**), zur Entnahme wechseln (**↑**) oder die Einstellungen (**⚙**) öffnen. **Filter löschen** entfernt den Suchbegriff und alle Filter; ohne aktive Filter ist der Button deaktiviert. Eine bestehende Auswahl bleibt dabei erhalten.
+In der Kopfzeile kann man einen neuen Eintrag anlegen (**+**), zur Entnahme wechseln (**↑**) oder die Einstellungen (**⚙**) öffnen. **Filter löschen** entfernt den Suchbegriff und alle Filter; ohne aktive Filter ist der Button deaktiviert. Eine bestehende Auswahl bleibt dabei erhalten.
 
 ### Liste
 
-Jede Zeile steht für einen Eintrag. Unter der Beschreibung zeigt `1/3` beispielsweise den ersten von drei gemeinsam erfassten Einträgen. Das kleine Etikettbild öffnet die Vorschau. Der Status zeigt die Tage bis zum frühesten oder spätesten MHD; danach wird die Tageszahl negativ. Haken oder Fragezeichen stehen hinter der Zahl. Welches MHD gemeint ist, steht im Tooltip. Die Farbe ergänzt die Zahl.
+Jede Zeile steht für einen Eintrag. Die Spalte **Paket** zeigt mit `1/3` beispielsweise den ersten von drei gemeinsam erfassten Einträgen. Der Status zeigt die Tage bis zum frühesten oder spätesten MHD als Zahl; danach wird sie negativ und rot. Welches MHD gemeint ist, steht im Tooltip. Die Einheit steht in Kurzform, z. B. „TK-1 · S3“, der volle Name im Tooltip.
 
-Ein Klick auf einen Spaltentitel sortiert die Liste; ein zweiter Klick kehrt die Reihenfolge um. Die Felder direkt unter den Titeln filtern die angezeigten Werte der jeweiligen Spalte. Beim MHD ist das das früheste Verbrauchsdatum. Über **Spalten** blendest du nicht benötigte Spalten aus. Checkbox und Beschreibung bleiben immer sichtbar. Die Spaltenauswahl wird in diesem Browser für deinen Home-Assistant-Benutzer gespeichert. Ein Klick außerhalb des Menüs oder Escape schließt es.
+![1797088616861](image/inventory/1797088616861.png)
 
-Unter **Status** wählst du **Alle**, **Haltbar**, **Jetzt verbrauchen** oder **Zeitraum vorbei**.
+Ein Klick auf einen Spaltentitel sortiert die Liste; ein zweiter Klick kehrt die Reihenfolge um. Die Felder direkt unter den Titeln filtern die angezeigten Werte der jeweiligen Spalte. Beim MHD ist das das früheste Verbrauchsdatum. 
+
+Über **Spalten** kann man nicht benötigte Spalten ausblenden. (Checkbox und Beschreibung bleiben immer sichtbar). Die Spaltenauswahl wird im Browser gespeichert. Ein Klick außerhalb des Menüs oder Escape schließt es.
+
+![1797088716344](image/inventory/1797088716344.png)
 
 **Eingefroren** ist das eingegebene Einfrierdatum. **Erstellt** zeigt, wann der Eintrag erfasst wurde; **Geändert** zeigt die letzte Bearbeitung und bis dahin einen Strich. Alle drei Daten sind über **Spalten** ein- und ausblendbar.
 
@@ -32,7 +36,11 @@ Gib zum Beispiel **Brötchen** in das Suchfeld ein. Die Liste zeigt sofort nur E
 
 ## Einträge ändern
 
-Man kann einen oder mehrere Einträge bearbeiten, indem man in der Fußleiste auf **Bearbeiten** klickt. Der Dialog zeigt, wie viele Einträge geändert werden. Hier werden die Werte eingetragen, die bei allen ausgewählten Einträgen geändert werden sollen. Die Auswahl **Unverändert** läßt den bisherigen Wert stehen.
+Das kleine Werkzeug-Symbol am Ende einer Zeile öffnet die Aktionen für diesen Eintrag, darunter **Bearbeiten**. Am Computer könnte man sie auch per Rechtsklick auf die Zeile anzeige (oder in einem Kontext-Menü). Escape schließt ein geöffnetes Menü oder die Etikettvorschau.
+
+Sobald mindestens ein Eintrag ausgewählt ist, bietet die Fußleiste **Bearbeiten**, **Entnehmen**, **Direkt drucken**, **Drucken**, **Etikett öffnen** und **Aufheben** an. Bei **Entnehmen** bestätigst du die gesamte Auswahl, bevor sie aus dem Bestand entfernt wird. Die drei Etikettaktionen sind unter [Etiketten und Drucken](labels.md) beschrieben.
+
+Man kann einen oder mehrere Einträge bearbeiten, indem man in der Fußleiste auf **Bearbeiten** klickt. Der Dialog zeigt, wie viele Einträge geändert werden, und die aktuellen Werte. Bei einem Eintrag sind alle Felder ausgefüllt. Bei mehreren Einträgen sind die Felder ausgefüllt, deren Wert bei allen gleich ist; Felder mit verschiedenen Werten zeigen **Unterschiedlich** und bleiben unverändert, solange sie leer bleiben. Gespeichert werden nur geänderte Felder.
 
 > Bei einer Änderung der Kategorie oder des Einfrierdatums werden beide MHD-Daten neu berechnet. Die Eintrags-IDs und die Nummerierung `x/y` bleiben erhalten.
 
@@ -47,9 +55,3 @@ Man kann einen oder mehrere Einträge bearbeiten, indem man in der Fußleiste au
 ![Mehrfachbearbeitung mit ausgewählter Gefriereinheit](images/bulk-edit.jpg)
 
 FreezeKeeper prüft die gesamte Auswahl vor dem Speichern. Wenn ein Eintrag fehlt oder bereits entnommen wurde, wird keiner der ausgewählten Einträge geändert. Bei einem Fehler bleiben Eingaben und Auswahl im Dialog erhalten. **Abbrechen** oder Escape schließt ihn ohne Änderung.
-
-## Weitere Aktionen
-
-Das kleine Werkzeug-Symbol am Ende einer Zeile öffnet die Aktionen für diesen Eintrag, darunter **Bearbeiten**. Am Computer erreichst du sie auch per Rechtsklick auf die Zeile. Ein Klick auf die Beschreibung öffnet kein Menü. Escape schließt ein geöffnetes Menü oder die Etikettvorschau.
-
-Sobald mindestens ein Eintrag ausgewählt ist, bietet die Fußleiste **Bearbeiten**, **Entnehmen**, **Direkt drucken**, **Drucken**, **Etikett öffnen** und **Aufheben** an. Bei **Entnehmen** bestätigst du die gesamte Auswahl, bevor sie aus dem Bestand entfernt wird. Die drei Etikettaktionen sind unter [Etiketten und Drucken](labels.md) beschrieben.

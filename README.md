@@ -99,33 +99,13 @@ config/
 | SSH / Terminal | `/root/config/custom_components/` |
 | HA File Editor Add-on | `/config/custom_components/` |
 
-### 2 — Lovelace-Karte kopieren
+Karte und Panel liegen in `custom_components/freezekeeper/` und werden beim Start automatisch nach `config/www/` kopiert und geladen.
 
-Kopiere `www/freezekeeper-card.js` in das Verzeichnis `config/www/` deiner HA-Installation (Ordner `www` ggf. anlegen):
-
-```
-config/
-└── www/
-    └── freezekeeper-card.js
-```
-
-### 3 — Lovelace-Ressource registrieren
-
-> Bei manueller Installation ist dieser Schritt erforderlich. Bei HACS-Installation entfällt er — die Ressource wird automatisch registriert.
-
-1. Öffne in HA: **Einstellungen → Dashboards → oben rechts ⋮ → Ressourcen**
-2. Klicke auf **＋ Ressource hinzufügen**
-3. URL: `/local/freezekeeper-card.js`
-4. Ressourcentyp: **JavaScript-Modul**
-5. Speichern
-
-> Falls der Menüpunkt „Ressourcen" nicht sichtbar ist: **Einstellungen → Dashboards → Erweiterte Einstellungen aktivieren** (oben rechts).
-
-### 4 — Home Assistant neu starten
+### 2 — Home Assistant neu starten
 
 **Einstellungen → System → Neu starten**
 
-### 5 — Integration einrichten
+### 3 — Integration einrichten
 
 1. **Einstellungen → Geräte & Dienste → Integration hinzufügen**
 2. Suche nach **FreezeKeeper**
@@ -133,19 +113,20 @@ config/
 4. Etikettentyp, 1D-Barcode-Option und ggf. HA Basis-URL einstellen
 5. Speichern — die Integration startet und legt den Sensor `sensor.freezekeeper` an
 
-### 6 — Karte zum Dashboard hinzufügen
+### 4 — Karte zum Dashboard hinzufügen
 
 1. Dashboard öffnen → **Bearbeiten → Karte hinzufügen**
 2. Ganz nach unten scrollen → **Manuelle Karte** auswählen
 3. Folgenden YAML-Code eingeben:
 
 ```yaml
-type: custom:freezekeeper-card
+type: custom:freezekeeper-device-card
+location: gefrierschrank
 ```
 
 4. Speichern
 
-Die FreezeKeeper-Karte erscheint nun im Dashboard.
+Die Gerätekarte erscheint nun im Dashboard, eine je Gerät. Optionen: [docs/devices.md](docs/devices.md#karte).
 
 ---
 

@@ -1,5 +1,12 @@
 # Datenmodell
 
+Beim Datenmodell wäre die Frage, ob man das nicht etwas flexibler macht. Im Moment ist es auf eine konkrete Situation und auf eine einzige Kühltruhe zugeschnitten.
+
+Der Plan:
+
+1. **Neues Datenformat** ([unten](#datenformat-idee)): Jeder Eintrag hat eine eigene UUID, seine Etikettcodes und seinen Verlauf. Orte lassen sich verschachteln (Gerät → Fach), Mengen sind gezählt oder gemessen, Auswahllisten sind übersetzbar. Damit passt das Format für Gefriergerät, Kühlschrank, Vorratsregal oder Keller.
+2. **Migration** ([unten](#migration)): Der vorhandene Bestand wird anhand von `schema_version` ins neue Format übernommen. Bisherige Etikettnummern bleiben als Code erhalten, gedruckte Etiketten gelten weiter.
+
 ## Heutiges Modell
 
 FreezeKeeper speichert die folgenden Daten als JSON über Home Assistant:
@@ -8,7 +15,7 @@ FreezeKeeper speichert die folgenden Daten als JSON über Home Assistant:
 | --- | --- |
 | **Speicher** | `entries`, `categories`, `freezer_units`, `next_id: Integer` |
 | **Kategorie** | `id: Text`, `name: Text`, `min_days: Integer`, `max_days: Integer` |
-| **Gefriereinheit** | `id: Text`, `name: Text` |
+| **Gefriereinheit** | `id: Text`, `name: Text`, `short_name?: Text` (Kurzname für die Schnellfilter, z. B. „TK-1“) |
 | **Eintrag** | Siehe Feldliste unten. |
 
 ### Eintrag heute
@@ -25,11 +32,13 @@ FreezeKeeper speichert die folgenden Daten als JSON über Home Assistant:
 | `created_at: Zeitpunkt`, `updated_at?: Zeitpunkt`, `withdrawn_at?: Zeitpunkt` | Erfassung, letzte Bearbeitung und Entnahme. |
 | `traffic_light: green/orange/red` | Aus Datum und MHD berechnet. |
 
-## Neues Datenformat
+## Datenformat (Idee)
 
 Zwei Dateien: `items` enthält alle Einträge mit ihren Codes und ihrem Verlauf; `settings` enthält Zähler und Auswahllisten.
 
-**Regeln:** Englisch, `snake_case`, keine Abkürzungen. Verweise auf eine Auswahlliste enden auf `_id`. Datumsangaben stehen ohne Uhrzeit als `JJJJ-MM-TT` im Objekt `dates`; Zeitpunkte mit Zeitzone. Feste Wertelisten sind kleingeschriebene Texte. Berechnete Werte werden nicht gespeichert. `?` = optional.
+> Um Sonderzeichen und encodings zu vermeiden, würde ich das so machen:
+
+**Regeln:** englisch, `snake_case`, keine Abkürzungen. Verweise auf eine Auswahlliste enden auf `_id`. Datumsangaben stehen ohne Uhrzeit als (ISO-ähnliches) `JJJJ-MM-TT` im Objekt `dates`; Zeitpunkte mit Zeitzone. Feste Wertelisten sind kleingeschriebene Texte. Berechnete Werte werden nicht gespeichert. ( Ein Fragezeichen `?` am Ende markiert optionale Werte).
 
 ### items
 
@@ -89,7 +98,7 @@ Zwei Dateien: `items` enthält alle Einträge mit ihren Codes und ihrem Verlauf;
 
 Nicht gespeichert, sondern abgeleitet: Erfassung und letzte Änderung aus `log`, `expiry_status` (`ok`, `due_soon`, `overdue`, `unknown`) aus heutigem Datum, `dates.due_soon` und `dates.best_before`.
 
-### settings
+### Settings (Beispiel)
 
 ```json
 {
@@ -101,7 +110,7 @@ Nicht gespeichert, sondern abgeleitet: Erfassung und letzte Änderung aus `log`,
   ],
   "locations": [
     { "id": "chest_freezer", "parent_id": null },
-    { "id": "basket_1", "names": { "de": "Korb 1" }, "parent_id": "chest_freezer" }
+    { "id": "basket_1", "names": { "de": "Korb 1" }, "short_name": "K1", "parent_id": "chest_freezer" }
   ],
   "units": [
     { "id": "portion", "kind": "counted" },
@@ -121,6 +130,7 @@ Nicht gespeichert, sondern abgeleitet: Erfassung und letzte Änderung aus `log`,
 | `categories[].best_before_days` | Tage ab Einlagerung bis „überfällig“. |
 | `locations[].id` | Fester Textschlüssel, z. B. `chest_freezer`. |
 | `locations[].names?` | Nur eigene Orte: Anzeigename je Sprache. |
+| `locations[].short_name?` | Kurzname für die Schnellfilter, z. B. „TK-1“. |
 | `locations[].parent_id?` | Übergeordneter Ort (Gerät → Fach). |
 | `units[].id` | Fester Textschlüssel, z. B. `portion` oder `kg`. |
 | `units[].kind` | `counted` (gezählt: Portion, Beutel, Glas) oder `measured` (gemessen: kg, g, l). |
@@ -140,11 +150,11 @@ Die Textschlüssel dienen als feste Werteliste und als Übersetzungsschlüssel, 
 }
 ```
 
-Eigene Einträge haben keine Übersetzungsdatei und tragen ihren Namen in `names`. Ein Schlüssel bleibt nach dem Anlegen unverändert; umbenannt wird nur der Anzeigename.
+Eigene Einträge haben keine Übersetzungsdatei und tragen ihren Namen in `names`.
 
 ### Einheiten: Beispiel
 
-Die Menge steht immer in `quantity`; die Einheit sagt nur, was gezählt oder gemessen wird.
+Die Menge steht immer in `quantity`; die Einheit ist, was gezählt oder gemessen wird.
 
 ```json
 "units": [
@@ -183,6 +193,7 @@ Die Menge steht immer in `quantity`; die Einheit sagt nur, was gezählt oder gem
 | `package_total` | `group_size` |
 | `freezer_unit` | `location_id` |
 | `freezer_units` | `settings.locations` |
+| `freezer_units[].short_name` | `locations[].short_name` |
 | `categories` | `settings.categories` |
 | `categories[].min_days` | `due_soon_days` |
 | `categories[].max_days` | `best_before_days` |
@@ -209,47 +220,43 @@ Die Menge steht immer in `quantity`; die Einheit sagt nur, was gezählt oder gem
 | `status` als Text | Der Wert ist in der Datei ohne Nachschlagen lesbar. |
 | Zeitpunkte im `log` | Erfassung, Änderung und Entnahme sind Aktionen mit Zeitpunkt und Benutzer; ein versehentlicher Scan lässt sich nachvollziehen und zurücknehmen. |
 | `code_sequence` wird gespeichert | Gelöschte oder vorgedruckte Nummern werden nie erneut vergeben, wie bei `AUTO_INCREMENT` in Datenbanken. |
-| Textschlüssel für Auswahllisten | Ein Schlüssel wie `beef_raw` ist lesbar, feste Werteliste und Übersetzungsschlüssel wie in Home Assistant (Man könnte auch eine ID/Nummer nehmen). |
-| Gezählte und gemessene Einheiten | Gezählte Einheiten brauchen Übersetzung und Mehrzahl, gemessene nur ein internationales Zeichen. |
+| Textschlüssel für Auswahllisten | Ein Schlüssel wie `beef_raw` ist lesbar, feste Werteliste und Übersetzungsschlüssel wie in Home Assistant (Man könnte auch eine ID/Nummer (enum) nehmen). |
+| Gezählte und gemessene Einheiten | Gezählte Einheiten brauchen Übersetzung und Mehrzahl ('Portion', 'Portionen'), gemessene nur ein internationales Zeichen. |
 
 ## Offene Punkte
 
-### Fremde Aufkleber
+### Etiketten
 
-Vorgedruckte FreezeKeeper-Etiketten sind unter [Etiketten auf Vorrat](print-codes.md) beschrieben. Aufkleber aus anderer Quelle haben ein fremdes Format und gelten beim Scannen als unbekannt. Sollen sie angenommen werden, braucht jede Quelle ein festes Präfix, z. B. `S-000731`, das FreezeKeeper als gültig kennt.
+Vorgedruckte FreezeKeeper-Etiketten sind unter [Etiketten auf Vorrat](print-codes.md) beschrieben. (Man könnte drüber nachdenken, fremde Etiketten zuzulassen, dann bräuchte jede Quelle z.B. ein festes Präfix, z. B. `S-000731` - oder interne Kennung, damit man die später wiederfindet).
 
-### Herkunft eines Codes
+### Codes
 
-Ein Code kann eine übernommene alte Nummer, ein selbst gedrucktes Etikett oder ein vorgedruckter Aufkleber sein. Wird die Herkunft gespeichert?
+Codes/Nummer können (wie bisher) eine fortlaufende Nummer (mit oder ohne Präfix) sein.
+Ein Code kann dabei eine übernommene alte Nummer, ein selbst gedrucktes Etikett oder ein vorgedruckter Aufkleber sein.
+> FK speichert die Datenstätze intern immer mit einer eigenen UID (UUID4 o.ä), so dass dieser Code flexibel sein kann, z.B.
 
-- **Nein:** Die Herkunft ergibt sich aus dem Aufbau des Codes, z. B. sechs Ziffern = alte Nummer. Dazu braucht jede Herkunft ein festes Format.
-- **Ja:** Jeder Code wird mit seiner Herkunft gespeichert. Eindeutig, aber `codes[]` enthält dann Objekte statt Texte.
+- Die Herkunft ergibt sich aus dem Aufbau des Codes, z. B. sechs Ziffern = alte Nummer. `TK2-<Nummer>', etc...). Dazu müsste man für jede Herkunft ein Format (oder Importer) anlegen, das FK akzeptiert (Zukunft vielleicht). - So könnte ein Eintrag mehrere Codes haben (z.B. aus anderem Bestand, etc...)
 
 ### Beginn von „bald fällig“
 
-Ein Eintrag gilt ab einem bestimmten Tag als „bald fällig“. Wird dieser Tag am Eintrag gespeichert?
-
-- **Ja** (`dates.due_soon`): Der Tag lässt sich für jeden Eintrag einzeln ändern.
-- **Nein:** Der Tag wird aus Einlagerungstag und Kategorie berechnet. Ändert sich die Kategorie, verschiebt er sich für alle Einträge dieser Kategorie.
+Ein Eintrag gilt ab einem bestimmten Tag als „bald fällig“. Im Moment wird dies aus dem Einfrierdatum genommen. Um etwas flexibler zu sein, müsste man evtl. noch ein zusätzlichen Wert erlauben, um das Fälligkeitsdatum für ein einzelnes Produkt ändern zu können.
+Möchte man das Fälligkeitsdatum für alle Produkte einer Kategorie ändern, geht das wie bisher, da dies ja aus Einlagerungstag und Kategorie berechnet wird.
 
 ### Schlüssel für eigene Auswahlwerte
 
-Legt ein Benutzer eine eigene Kategorie, einen Ort oder eine Einheit an, braucht dieser Wert einen festen Schlüssel. Vorschlag: Der Schlüssel wird aus dem ersten Namen gebildet, z. B. „Wild (roh)“ → `wild_roh`.
+Legt ein Benutzer eine eigene Kategorie, einen Ort oder eine Einheit an, braucht dieser Wert einen festen Schlüssel. Vorschlag: Der Schlüssel wird aus dem ersten Namen gebildet, z. B. „Wild (roh)“ → `wild_roh`. Man könnte auch hier enums verwenden - aber ein Textschlüssel ist einfacher zu lesen.
 
 ### Gemeinsam erfasste Packungen
 
-Werden mehrere Packungen zusammen erfasst, zeigt „1/3“, „2/3“, „3/3“, dass sie zusammengehören. Wird das auch für neue Einträge gespeichert?
+Werden mehrere Packungen zusammen erfasst, zeigt „1/3“, „2/3“, „3/3“, dass sie zusammengehören. Dies wird auch für neue Einträge gespeichert: `group_position` und `group_size` werden bei jeder gemeinsamen Erfassung gesetzt.
 
-- **Ja:** `group_position` und `group_size` werden bei jeder gemeinsamen Erfassung gesetzt.
-- **Nein:** Nur übernommene Einträge behalten diese Angabe.
-
-## Später
+## Weitere Ideen
 
 | Erweiterung | Wann |
 | --- | --- |
 | Produkte (Sorten wie „Pizza Margherita“) | Wenn Einträge mit derselben `gtin` als eine Sorte geführt werden sollen. Der Name bleibt zusätzlich am Eintrag. |
 | Teilentnahme (`log[].quantity`) | Wenn aus einem Eintrag nur ein Teil entnommen wird, z. B. 1 von 4 Portionen. |
-| Rücknahme markieren (`log[].undone_at`) | Wenn eine versehentliche Aktion als zurückgenommen markiert werden soll. |
+| Rücknahme markieren (`log[].undone_at`) | Wenn eine versehentliche Aktion als zurückgenommen markiert werden soll (also - Eis wurde rausgenommen und später wieder eingelagert). |
 | Etikettvorlagen | Wenn Etiketten aus SVG-Vorlagen erzeugt werden; die Vorlage legt Layout und Größe fest. |
 | Druckaufträge | Wenn Etiketten gesammelt oder an verschiedene Drucker geschickt werden. |
 | Gerät am Lagerort (`locations[].ha_device_id`) | Um z. B. die Temperatur der Gefriertruhe aus Home Assistant beim Ort anzuzeigen. |

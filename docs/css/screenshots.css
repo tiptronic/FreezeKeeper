@@ -1,0 +1,30 @@
+/* Screenshots: smaller, and images that follow each other directly sit in one row. */
+.col-md-9 p img {
+  max-width: min(100%, 360px);
+  max-height: 420px;
+  height: auto;
+  border: 1px solid rgba(127, 127, 127, .35);
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+/* click to enlarge (docs/js/lightbox.js) */
+.lightbox {
+  position: fixed; inset: 0; z-index: 2000;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(0, 0, 0, .75); cursor: zoom-out;
+  animation: lightbox-in .15s ease-out;
+}
+.lightbox img { max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+@keyframes lightbox-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lightbox { animation: none; } }
+.col-md-9 p:has(> img + img) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 280px));
+  gap: 12px;
+  align-items: start;
+}
+.col-md-9 p:has(> img + img) img {
+  max-width: 100%;
+  max-height: none;
+  width: 100%;
+}

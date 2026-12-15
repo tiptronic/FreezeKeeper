@@ -80,8 +80,8 @@ def _build_webhook_url(hass: HomeAssistant, webhook_id: str, ha_url: str = "") -
 _VERSION    = json.loads((Path(__file__).parent / "manifest.json").read_text()).get("version", "0")
 _CARD_JS    = "freezekeeper-card.js"
 _PANEL_HTML = "freezekeeper-panel.html"
-_CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}-devices14"
-_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-devices14"
+_CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}-devices46"
+_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-devices46"
 
 
 def _deploy_file(src: Path, dst: Path) -> bool:
@@ -100,7 +100,8 @@ async def _deploy_static_files(hass: HomeAssistant) -> None:
     www = Path(hass.config.path("www"))
     await hass.async_add_executor_job(lambda: www.mkdir(exist_ok=True))
 
-    for fname in (_CARD_JS, _PANEL_HTML):
+    # Barcode fallback for browsers without BarcodeDetector (iOS Safari), loaded on demand by the panel.
+    for fname in (_CARD_JS, _PANEL_HTML, "freezekeeper-barcode.js", "zxing_reader.wasm"):
         src = Path(__file__).parent / fname
         if not await hass.async_add_executor_job(src.exists):
             _LOGGER.warning("FreezeKeeper: %s nicht gefunden", fname)
@@ -285,16 +286,30 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
         gtin = normalize_gtin(gtin_raw) if gtin_raw else None
         if gtin_raw and gtin is None:
             raise ServiceValidationError("Ungültige EAN: 8 bis 14 Ziffern erwartet.")
-        entries = await store.async_add_entries(
-            description=call.data["description"],
-            category_id=call.data["category_id"],
-            portions=int(call.data["portions"]),
-            package_total=int(call.data["package_total"]),
-            freezer_unit=call.data["freezer_unit"],
-            frozen_date=frozen_date,
-            gtin=gtin,
-        )
+        try:
+            entries = await store.async_add_entries(
+                description=call.data["description"],
+                category_id=call.data["category_id"],
+                portions=int(call.data["portions"]),
+                package_total=int(call.data["package_total"]),
+                freezer_unit=call.data["freezer_unit"],
+                frozen_date=frozen_date,
+                gtin=gtin,
+                code=call.data.get("code"),
+            )
+        except ValueError as exc:
+            raise ServiceValidationError(str(exc)) from exc
         return {"entries": await labelled_entries(entries)}
+
+    async def lookup_code(call: ServiceCall) -> dict:
+        status, entry = store.get_code_status(int(call.data["code"]))
+        return {"status": status, "entry": entry.to_dict() if entry else None}
+
+    async def restore(call: ServiceCall) -> dict:
+        entry = await store.async_restore(int(call.data["id"]))
+        if entry is None:
+            raise ServiceValidationError(f"Eintrag {call.data['id']} ist nicht entnommen.")
+        return {"entry": entry.to_dict()}
 
     async def lookup_gtin(call: ServiceCall) -> dict:
         gtin = normalize_gtin(call.data["gtin"])
@@ -415,7 +430,18 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
             vol.Required("freezer_unit"): cv.string,
             vol.Optional("frozen_date"): cv.string,
             vol.Optional("gtin"): cv.string,
+            vol.Optional("code"): vol.All(vol.Coerce(int), vol.Range(min=1)),
         }),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN, "lookup_code", lookup_code,
+        schema=vol.Schema({vol.Required("code"): vol.All(vol.Coerce(int), vol.Range(min=1))}),
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN, "restore", restore,
+        schema=vol.Schema({vol.Required("id"): vol.Coerce(int)}),
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(

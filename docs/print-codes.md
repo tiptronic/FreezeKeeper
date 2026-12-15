@@ -8,13 +8,13 @@ Etiketten mit Code können gedruckt werden, bevor es einen Eintrag dazu gibt. Be
 2. FreezeKeeper vergibt die Nummern `code_sequence + 1` bis `code_sequence + 20` und erhöht `code_sequence` sofort um 20.
 3. Die Etiketten werden ohne Eintragsdaten erzeugt, nur mit Code und QR-Code.
 4. Ausgabe an den Etikettendrucker oder als Datei zum Drucken im Browser.
-5. Später wird ein Etikett gescannt. Der QR-Code öffnet FreezeKeeper mit dem Code, z. B. `?code=000143`.
+5. Später wird ein Etikett gescannt. Der QR-Code öffnet FreezeKeeper mit dem Code, z. B. `?code=000143` oder `?code=<UUID>`. (Ersteres dürfte einfacher sein und den QR-Code kleiner halten)
 
-## Auflösung beim Scannen
+## Scannen (Code erkannt)
 
 | Code | Ergebnis |
 | --- | --- |
-| Einem Eintrag zugeordnet | Der Eintrag wird angezeigt. Eine Entnahme muss bestätigt werden. |
+| Einem Eintrag zugeordnet | Der Eintrag wird angezeigt (und die Entnahme mit OK bestätigt werden. Das erlaubt auch einfach die Anzeige das Datensatzes). (Im Moment wird automatisch entnommen|
 | Höchstens `code_sequence` und keinem Eintrag zugeordnet | Das Formular „Neuer Eintrag“ öffnet sich mit diesem Code. |
 | Größer als `code_sequence` oder fremdes Format | Meldung „Unbekannter Code“. |
 
@@ -54,7 +54,7 @@ Die Aktion lässt sich überall aufrufen, wo Home Assistant Aktionen anbietet:
 
 ## Kommandozeile
 
-Mit einem langlebigen Zugriffstoken über die REST-API von Home Assistant; `?return_response` liefert die gedruckten Nummern zurück:
+Voraussetzung: ein langlebiges Zugriffstoken über die REST-API von Home Assistant; `?return_response` liefert die gedruckten Nummern zurück:
 
 ```sh
 curl -X POST \
@@ -76,6 +76,6 @@ Es gibt keine Liste reservierter Codes. `code_sequence` in `settings` genügt:
 
 - Ein Code gehört zu FreezeKeeper, wenn er höchstens `code_sequence` ist.
 - Er ist frei, wenn kein Eintrag ihn in `codes[]` führt.
-- Nummern aus einem fehlgeschlagenen Druck bleiben ungenutzt und werden nicht erneut vergeben.
+- Überlegung: Nummern aus einem fehlgeschlagenen Druck bleiben ungenutzt und werden nicht erneut vergeben.
 
 Das Datenformat steht im [Datenmodell](data-model.md).

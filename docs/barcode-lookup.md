@@ -8,6 +8,7 @@ Beim Anlegen eines Eintrags kann die Produktnummer (GTIN, auch EAN) per Barcode 
 2. Barcode scannen oder EAN-Nummer eintippen.
 3. Gefunden: passende Felder werden ausgefüllt. Nicht gefunden: eigene Werte eintragen, z. B. den Namen.
 4. Speichern. Die GTIN wird in beiden Fällen mit dem Eintrag gespeichert.
+5. Nachträglich auffüllen: Eintrag aufrufen - und dann wie 2-4.
 
 Gesucht wird zuerst im letzten eigenen Eintrag mit dieser GTIN, dann bei Open Food Facts. Eigene Werte werden so beim nächsten Scan wiederverwendet, auch ohne Verbindung.
 

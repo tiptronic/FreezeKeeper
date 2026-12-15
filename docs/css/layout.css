@@ -1,0 +1,4 @@
+/* wider page: theme caps .container at 1140px; use the window width up to 1600px */
+@media (min-width: 992px) {
+  .container { max-width: min(1600px, calc(100vw - 32px)); }
+}

@@ -246,14 +246,13 @@ Vollständige Bestands- und Konfigurationsdaten sind über die Services `get_ent
 ### 8.2 Manuelle Installation
 
 1. `custom_components/freezekeeper/` → `config/custom_components/`
-2. `www/freezekeeper-card.js` + `www/freezekeeper-panel.html` → `config/www/`
-3. Lovelace-Ressource registrieren: `/local/freezekeeper-card.js` (Typ: JavaScript-Modul)
-4. HA neu starten (Panel wird automatisch registriert)
+2. HA neu starten (Karte und Panel werden automatisch nach `config/www/` kopiert und registriert)
 
 ### 8.3 Lovelace-Karte einbinden
 
 ```yaml
-type: custom:freezekeeper-card
+type: custom:freezekeeper-device-card
+location: gefrierschrank
 ```
 
 Das FreezeKeeper-Panel erscheint automatisch in der HA-Seitenleiste (Schneeflocken-Icon).

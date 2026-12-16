@@ -31,13 +31,39 @@ body{background:var(--fk-bg);color:var(--fk-text);font-family:Roboto,Noto,sans-s
 .columns-menu label{display:flex;flex-direction:row;align-items:center;gap:8px;padding:5px;color:var(--fk-text);white-space:nowrap}
 .searchbar{padding:8px 16px;background:var(--fk-bg);flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .searchbar input{flex:1 1 220px;min-width:0}
-/* quick filters (location chips) */
-.chips{display:flex;gap:6px;overflow-x:auto;flex:0 1 auto;max-width:100%;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip.area{font-weight:600}
-.chip{flex-shrink:0;padding:6px 12px;border-radius:999px;border:1px solid var(--fk-line);background:none;color:var(--fk-text2);font-size:13px;cursor:pointer;white-space:nowrap}
-.chip:hover{background:var(--fk-line);color:var(--fk-text)}
-.chip[aria-pressed=true]{background:var(--fk-primary);border-color:var(--fk-primary);color:#fff}
+/* filters: location and shelf-life buttons with menus, active filters as removable chips */
+.fltb{position:relative;flex:0 1 auto;min-width:0}
+.fltbtn{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--fk-line);background:none;color:var(--fk-text);font-size:14px;cursor:pointer;white-space:nowrap}
+.fltbtn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.fltbtn .fv{color:var(--fk-text2);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fltbtn.on{border-color:var(--fk-primary)}.fltbtn.on .fv{color:var(--fk-primary)}
+.fpop-bg{position:fixed;inset:0;z-index:9}
+.fltb.end .fpop{left:auto;right:0}
+.fpop{position:absolute;top:calc(100% + 6px);left:0;z-index:10;width:300px;max-height:min(440px,70vh);overflow:auto;padding:6px 0;background:var(--fk-card);border:1px solid var(--fk-line);border-radius:12px;box-shadow:0 10px 30px #0008}
+.frow{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 14px;background:none;border:0;color:var(--fk-text);font-size:14px;text-align:left;cursor:pointer}
+.frow:hover{background:var(--fk-line)}
+.frow.grp{margin-top:4px;border-top:1px solid var(--fk-line);font-weight:600}
+.frow.nosel{cursor:default;color:var(--fk-text2)}.frow.nosel:hover{background:none}
+.frow.sub{padding-left:46px;min-height:36px}
+.frow[aria-checked=true],.frow[aria-checked=true] .fn{color:var(--fk-primary)}
+.fl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs,.fn{color:var(--fk-text2);font-size:13px;font-weight:400}
+.ftw{width:24px;flex:none;text-align:center;color:var(--fk-text2)}
+.fdot{width:10px;height:10px;border-radius:50%;flex:none}.fdot.green{background:var(--fk-ok)}.fdot.orange{background:var(--fk-warn)}.fdot.red{background:var(--fk-bad)}
+.fact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%}
+.fact:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 5px 4px 12px;border-radius:999px;border:0;background:#0ea5e929;color:#7dd3fc;font-size:13px;cursor:pointer}
+.fchip i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffffff1a;font-size:11px;flex:none}
+.fclr{background:none;border:0;color:var(--fk-text2);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+.fcnt{margin-left:auto;color:var(--fk-text2);font-size:13px}
+@media (max-width:700px){
+  .searchbar input{flex-basis:100%}
+  .fltb{flex:1 1 0}.fltbtn{width:100%;justify-content:center}.fltb.end .fpop{left:0}
+  .fpop-bg{background:#0006;z-index:20;animation:fk-fade .2s}
+  .fpop{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:21;width:auto;max-height:75vh;border-radius:14px 14px 0 0;padding-bottom:max(12px,env(safe-area-inset-bottom));animation:fk-up .25s cubic-bezier(.2,.8,.2,1)}
+  .fpop::before{content:'';display:block;width:36px;height:5px;border-radius:3px;background:var(--fk-line);margin:4px auto 6px}
+  .frow,.frow.sub{min-height:44px;font-size:16px}
+}
 /* table */
 .tw{flex:1;overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
@@ -487,20 +513,63 @@ function _moveBox(id){
   return`<label>${n} ${n===1?'Eintrag':'Einträge'} hier – alle verschieben nach<select id="move-target"><option value="">– Lagerort wählen –</option>${opts}</select></label>
     <button class="abtn sec" type="button" data-a="move-entries" data-id="${_esc(id)}">⇄ Alle ${n} verschieben</button>`;
 }
-function _unitChips(){
-  const devs=_devices();
-  if(!devs.length)return'';
-  const chip=(a,key,val,label,title,on)=>`<button class="chip${a==='area-filter'?' area':''}" data-a="${a}" data-${key}="${_esc(val)}" aria-pressed="${on}"${title?` title="${_esc(title)}"`:''}>${_esc(label)}</button>`;
-  const used=new Set(devs.map(d=>d.area_id||''));
-  const areas=(_d.areas||[]).filter(a=>used.has(a.id));
-  const sel=_s.unitFilter,selDev=sel?_deviceOf(sel):'';
-  const shown=devs.filter(d=>!_s.areaFilter||(d.area_id||'')===_s.areaFilter);
-  const parts=[chip('area-filter','area','','Alle','',!_s.areaFilter&&!sel)];
-  if(areas.length)parts.push(...areas.map(a=>chip('area-filter','area',a.id,a.name,'Bereich',_s.areaFilter===a.id&&!sel)));
-  parts.push(...shown.map(d=>chip('unit-filter','unit',d.id,d.short_name||d.name,d.short_name?d.name:'',sel===d.id)));
-  if(selDev)parts.push(..._childrenOf(selDev).map(c=>chip('unit-filter','unit',c.id,c.short_name||c.name,_unitLabel(c),sel===c.id)));
-  return`<div class="chips" role="group" aria-label="Nach Ort filtern">${parts.join('')}</div>`;
+const STATUS_FILTERS=[['green','Haltbar'],['orange','Bald fällig'],['red','Überfällig']];
+function _inLoc(e){
+  if(_s.unitFilter)return e.freezer_unit===_s.unitFilter||_deviceOf(e.freezer_unit)===_s.unitFilter;
+  if(_s.areaFilter)return _areaOf(e.freezer_unit)===_s.areaFilter;
+  return true;
 }
+function _locAreas(){const devs=_devices();return(_d.areas||[]).filter(a=>devs.some(d=>d.area_id===a.id)).sort(_byName)}
+// Location path for the active chip, e.g. "Keller › Gefrierschrank TK-1 › Schublade 2"
+function _locPath(){
+  if(_s.areaFilter)return((_d.areas||[]).find(a=>a.id===_s.areaFilter)||{}).name||_s.areaFilter;
+  const u=_unitById(_s.unitFilter);if(!u)return _s.unitFilter;
+  const dev=_unitById(_deviceOf(u.id))||u,a=(_d.areas||[]).find(a=>a.id===dev.area_id);
+  const dn=d=>d.short_name&&d.short_name!==d.name?`${d.name} ${d.short_name}`:d.name;
+  return[a&&a.name,dn(dev),u!==dev&&u.name].filter(Boolean).join(' › ');
+}
+function _locValue(){
+  if(_s.areaFilter)return _locPath();
+  return _s.unitFilter?_unitShortOf(_s.unitFilter):'Alle';
+}
+function _fRow(label,sub,n,data,on,cls='',pre=''){
+  return`<button class="frow${cls}" role="menuitemradio" aria-checked="${on}" ${data}>${pre}<span class="fl">${_esc(label)}${sub?` <span class="fs">${_esc(sub)}</span>`:''}</span><span class="fn">${n}</span></button>`;
+}
+function _locMenu(){
+  const ents=(_d.entries||[]).filter(e=>_s.filter==='all'||e.traffic_light===_s.filter);
+  const n=f=>ents.filter(f).length,devs=_devices(),areas=_locAreas();
+  const devRows=d=>{
+    const kids=_childrenOf(d.id),open=_s.fOpen.has(d.id);
+    const tw=kids.length?`<span class="ftw" data-a="floc-tw" data-id="${_esc(d.id)}" aria-label="${open?'Zuklappen':'Aufklappen'}">${open?'▾':'▸'}</span>`:'<span class="ftw"></span>';
+    return _fRow(d.name,d.short_name&&d.short_name!==d.name?d.short_name:'',n(e=>_deviceOf(e.freezer_unit)===d.id),`data-a="floc" data-unit="${_esc(d.id)}"`,_s.unitFilter===d.id,'',tw)
+      +(open?kids.map(c=>_fRow(c.name,'',n(e=>e.freezer_unit===c.id),`data-a="floc" data-unit="${_esc(c.id)}"`,_s.unitFilter===c.id,' sub')).join(''):'');
+  };
+  let h=_fRow('Alle','',ents.length,'data-a="floc"',!_s.unitFilter&&!_s.areaFilter);
+  for(const a of areas)h+=_fRow(a.name,'',n(e=>_areaOf(e.freezer_unit)===a.id),`data-a="floc" data-area="${_esc(a.id)}"`,_s.areaFilter===a.id,' grp')+devs.filter(d=>d.area_id===a.id).map(devRows).join('');
+  const rest=devs.filter(d=>!areas.some(a=>a.id===d.area_id));
+  if(rest.length)h+=(areas.length?'<div class="frow grp nosel"><span class="fl">Ohne Bereich</span></div>':'')+rest.map(devRows).join('');
+  return h;
+}
+function _stMenu(){
+  const ents=(_d.entries||[]).filter(_inLoc);
+  return[['all','Alle'],...STATUS_FILTERS].map(([k,l])=>_fRow(l,'',k==='all'?ents.length:ents.filter(e=>e.traffic_light===k).length,`data-a="fst" data-f="${k}"`,_s.filter===k,'',k==='all'?'':`<span class="fdot ${k}"></span>`)).join('');
+}
+function _filterBtns(){
+  const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  const clock='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+  const b=(k,ico,label,val,on,menu)=>`<div class="fltb${k==='st'?' end':''}"><button class="fltbtn${on?' on':''}" data-a="fmenu" data-m="${k}" aria-haspopup="menu" aria-expanded="${_s.fmenu===k}">${ico}${label} <span class="fv">${_esc(val)}</span> ▾</button>${_s.fmenu===k?`<div class="fpop-bg" data-a="fmenu-close"></div><div class="fpop" role="menu" aria-label="${label}">${menu()}</div>`:''}</div>`;
+  const st=STATUS_FILTERS.find(([k])=>k===_s.filter);
+  return(_devices().length?b('loc',pin,'Ort',_locValue(),!!(_s.unitFilter||_s.areaFilter),_locMenu):'')
+    +b('st',clock,'Haltbarkeit',st?st[1]:'Alle',!!st,_stMenu);
+}
+function _activeFilters(){
+  if(!_d||!_hasFilters())return'';
+  const chip=(k,t)=>`<button class="fchip" data-a="fx" data-k="${k}" aria-label="Filter ${_esc(t)} entfernen"><span class="fl">${_esc(t)}</span><i aria-hidden="true">✕</i></button>`;
+  const st=STATUS_FILTERS.find(([k])=>k===_s.filter);
+  return(_s.unitFilter||_s.areaFilter?chip('loc',_locPath()):'')+(st?chip('st',st[1]):'')
+    +`<button class="fclr" data-a="clear-filters">Alle löschen</button><span class="fcnt">${_filtered().length} von ${(_d.entries||[]).length} Einträgen</span>`;
+}
+function _syncActive(){const a=document.getElementById('fk-act');if(a)a.innerHTML=_activeFilters()}
 function _hasFilters(){return !!(_s.search.trim()||_s.unitFilter||_s.areaFilter||Object.values(_s.colFilters).some(Boolean)||_s.filter!=='all')}
 const _s={
   view:'inventory',filter:'all',
@@ -508,7 +577,7 @@ const _s={
   colFilters:{},search:'',expandedId:null,selectedIds:new Set(),hiddenCols:[],columnsOpen:false,
   form:_emptyForm(),gtinInfo:null,gtinLooked:'',filled:[],focus:null,withdrawInput:'',withdrawEntry:null,
   loading:false,error:null,printMsg:null,labelUrls:[],bulkEditOpen:false,editRowId:null,
-  settingsTab:'categories',editForm:null,layout:'list',detailId:null,groupKey:null,openGroups:new Set(),unitFilter:'',areaFilter:'',
+  settingsTab:'categories',editForm:null,layout:'list',detailId:null,groupKey:null,openGroups:new Set(),unitFilter:'',areaFilter:'',fmenu:'',fOpen:new Set(),
 };
 
 // Colours follow the HA theme (light/dark, custom themes); HA sets its variables on the parent's <html>.
@@ -634,11 +703,11 @@ const LAYOUT_BTN={list:['☰','Listenansicht'],grid:['▦','Kachelansicht'],gall
 function _vInventory(){
   const{sortCol,sortDir,colFilters,selectedIds,filter}=_s;
   const grid=_s.layout!=='list'||_narrow(),[nIco,nLbl]=LAYOUT_BTN[LAYOUTS[_s.layout].next];
-  const lb={all:'Gesamtbestand',green:'haltbar 🟢',orange:'bald ablaufend 🟠',red:'abgelaufen 🔴'}[filter];
+  const lb='Gesamtbestand';
   const thead=INVENTORY_COLS.map(c=>{
     const active=sortCol===c.k,arr=active?(sortDir==='asc'?'▲':'▼'):'⇅',fv=_esc(colFilters[c.k]||'');
     const field=c.k==='traffic_light'
-      ?`<select class="sf" data-col="${c.k}" aria-label="Status filtern"><option value="">Alle</option>${[['green','Haltbar'],['orange','Jetzt verbrauchen'],['red','Zeitraum vorbei']].map(([value,label])=>`<option value="${value}"${colFilters[c.k]===value?' selected':''}>${label}</option>`).join('')}</select>`
+      ?`<select class="sf" data-col="${c.k}" aria-label="Status filtern"><option value="">Alle</option>${STATUS_FILTERS.map(([value,label])=>`<option value="${value}"${colFilters[c.k]===value?' selected':''}>${label}</option>`).join('')}</select>`
       :`<input class="sf" data-col="${c.k}" value="${fv}" placeholder="…">`;
     return`<th data-col="${c.k}" style="width:${c.w}">
       <button class="sh" data-a="sort" data-col="${c.k}">${c.l} <span>${arr}</span></button>
@@ -658,9 +727,8 @@ function _vInventory(){
       <button class="ibtn" data-a="layout" title="${nLbl}" aria-label="${nLbl}">${nIco}</button>
       <div class="columns"><button class="ibtn sm" data-a="columns" aria-expanded="${_s.columnsOpen}">Spalten</button>
       <div class="columns-menu"${_s.columnsOpen?'':' hidden'}>${INVENTORY_COLS.filter(c=>c.k!=='description').map(c=>`<label><input type="checkbox" class="column-toggle" data-col="${c.k}"${_visible(c.k)?' checked':''}>${c.l}</label>`).join('')}</div></div>
-      <button class="abtn sm" data-a="clear-filters"${_hasFilters()?'':' disabled'}>Filter löschen</button>
     </div>
-    <div class="searchbar"><input id="inventory-search" type="search" aria-label="Beschreibung suchen" placeholder="Beschreibung suchen…" value="${_esc(_s.search)}">${_unitChips()}</div>
+    <div class="searchbar"><input id="inventory-search" type="search" aria-label="Beschreibung suchen" placeholder="Beschreibung suchen…" value="${_esc(_s.search)}">${_filterBtns()}<div class="fact" id="fk-act">${_activeFilters()}</div></div>
     ${pm}
     <div class="tw${_s.toolMode?' tools':''}">
       <div class="gbar">
@@ -1374,6 +1442,7 @@ function _onKeyDown(e){
   else if(_s.detailId!==null||_s.groupKey!==null)history.back();
   else if(document.querySelector('.context-menu'))_closeContextMenu();
   else if(_s.expandedId!==null){_s.expandedId=null;_render()}
+  else if(_s.fmenu){_s.fmenu='';_render()}
   else if(_s.columnsOpen)_setColumnsOpen(false);
   else return;
   e.preventDefault();
@@ -1451,9 +1520,13 @@ function _onClick(e){
     case 'save-next-id': _submitNextId();break;
     case 'cancel-edit':  _s.editForm=null;_s.error=null;_render();break;
     case 'sort':         _sort(btn.dataset.col);break;
-    case 'clear-filters':_s.colFilters={};_s.search='';_s.filter='all';_s.unitFilter='';_s.areaFilter='';_render();break;
-    case 'unit-filter':  _s.unitFilter=btn.dataset.unit;_render();break;
-    case 'area-filter':  _s.areaFilter=btn.dataset.area;_s.unitFilter='';_render();break;
+    case 'clear-filters':_s.colFilters={};_s.search='';_s.filter='all';_s.unitFilter='';_s.areaFilter='';_s.fmenu='';_render();break;
+    case 'fmenu':        _s.fmenu=_s.fmenu===btn.dataset.m?'':btn.dataset.m;if(_s.fmenu==='loc'&&_s.unitFilter)_s.fOpen.add(_deviceOf(_s.unitFilter));_render();break;
+    case 'fmenu-close':  _s.fmenu='';_render();break;
+    case 'floc-tw':      _s.fOpen.has(id)?_s.fOpen.delete(id):_s.fOpen.add(id);_render();break;
+    case 'floc':         _s.unitFilter=btn.dataset.unit||'';_s.areaFilter=btn.dataset.area||'';_s.fmenu='';_render();break;
+    case 'fst':          _s.filter=btn.dataset.f;_s.fmenu='';_render();break;
+    case 'fx':           if(btn.dataset.k==='loc'){_s.unitFilter='';_s.areaFilter=''}else _s.filter='all';_render();break;
     case 'clear-sel':    _s.selectedIds.clear();_syncSelection();break;
     case 'bulk-edit':    _openBulkEdit();break;
     case 'edit-row':     _openBulkEdit(parseInt(id));break;
@@ -1525,7 +1598,7 @@ function _onInput(e){
     const tbody=document.getElementById('tbody');
     if(tbody)tbody.innerHTML=_inventoryRows();
     _syncSelectAll();
-    document.querySelector('[data-a="clear-filters"]').disabled=!_hasFilters();
+    _syncActive();
     return;
   }
   if(el.classList.contains('sf')){
@@ -1533,7 +1606,7 @@ function _onInput(e){
     const tbody=document.getElementById('tbody');
     if(tbody)tbody.innerHTML=_inventoryRows();
     _syncSelectAll();
-    document.querySelector('[data-a="clear-filters"]').disabled=!_hasFilters();
+    _syncActive();
     return;
   }
   if(_s.view==='add'&&el.name){_s.form[el.name]=el.value;_unfill(el)}
@@ -2146,8 +2219,7 @@ function _filtered(){
   const{filter,sortCol,sortDir,colFilters}=_s;
   const cats=_d.categories||[],units=_d.freezer_units||[];
   if(filter!=='all')list=list.filter(e=>e.traffic_light===filter);
-  if(_s.unitFilter)list=list.filter(e=>e.freezer_unit===_s.unitFilter||_deviceOf(e.freezer_unit)===_s.unitFilter);
-  else if(_s.areaFilter)list=list.filter(e=>_areaOf(e.freezer_unit)===_s.areaFilter);
+  list=list.filter(_inLoc);
   const search=_s.search.trim().toLocaleLowerCase('de');
   if(search)list=list.filter(e=>e.description.toLocaleLowerCase('de').includes(search));
   for(const[col,val]of Object.entries(colFilters)){

@@ -86,7 +86,7 @@ _PANEL_HTML = "freezekeeper-panel.html"
 # Frontend files are served straight from the integration folder (HA static paths), nothing is copied to www/.
 _STATIC     = f"/{DOMAIN}_static"
 _CARD_URL   = f"{_STATIC}/{_CARD_JS}?v={_VERSION}-sheet22"
-_PANEL_URL  = f"{_STATIC}/{_PANEL_HTML}?v={_VERSION}-sheet22"
+_PANEL_URL  = f"{_STATIC}/{_PANEL_HTML}?v={_VERSION}-filter2"
 _PANEL_JS_URL = f"{_STATIC}/freezekeeper-panel.js?v={_VERSION}-sheet22"
 # Card, panel, barcode fallback for browsers without BarcodeDetector (iOS Safari), the <label-sheet>
 # component (prebuilt, source in the separate FreezeKeeper-Web folder) and the label templates.

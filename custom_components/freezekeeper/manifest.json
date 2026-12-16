@@ -9,7 +9,7 @@
     "pillow>=10.0.0",
     "python-barcode>=0.15.1"
   ],
-  "dependencies": ["webhook"],
+  "dependencies": ["webhook", "panel_custom"],
   "codeowners": ["@piep-projects"],
   "iot_class": "local_push",
   "config_flow": true

@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import Any
+from uuid import uuid4
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
@@ -19,6 +20,10 @@ class FreezeKeeperStore:
         self._categories: dict[str, FreezeCategory] = {}
         self._freezer_units: dict[str, FreezerUnit] = {}
         self._next_id: int = 1
+        self._sheet_formats: list[dict[str, Any]] = []  # own label sheet formats; presets live in the panel
+        # Uploaded label templates (SVG text) and fonts (base64): own file, so inventory saves stay small.
+        self._assets_store: Store = Store(hass, 1, f"{STORAGE_KEY}.label_assets")
+        self._assets: dict[str, list[dict[str, str]]] | None = None
         self._listeners: list[Callable[[], None]] = []
 
     # ── Lifecycle ──────────────────────────────────────────────────────────
@@ -39,6 +44,7 @@ class FreezeKeeperStore:
             for u in data.get("freezer_units", DEFAULT_FREEZER_UNITS)
         }
         self._next_id = data.get("next_id", 1)
+        self._sheet_formats = data.get("sheet_formats", [])
 
     async def _async_save(self) -> None:
         await self._store.async_save({
@@ -46,6 +52,7 @@ class FreezeKeeperStore:
             "categories": [c.to_dict() for c in self._categories.values()],
             "freezer_units": [u.to_dict() for u in self._freezer_units.values()],
             "next_id": self._next_id,
+            "sheet_formats": self._sheet_formats,
         })
         for cb in list(self._listeners):
             cb()
@@ -226,6 +233,44 @@ class FreezeKeeperStore:
 
     def get_next_id(self) -> int:
         return self._next_id
+
+    async def async_reserve_codes(self, count: int) -> int:
+        """Issue the next `count` codes for pre-printed labels; returns the first."""
+        if count < 1:
+            raise ValueError("Anzahl muss mindestens 1 sein.")
+        first = self._next_id
+        self._next_id += count
+        await self._async_save()
+        return first
+
+    def get_sheet_formats(self) -> list[dict[str, Any]]:
+        return self._sheet_formats
+
+    async def async_set_sheet_formats(self, formats: list[dict[str, Any]]) -> None:
+        self._sheet_formats = formats
+        await self._async_save()
+
+    async def async_get_label_assets(self) -> dict[str, list[dict[str, str]]]:
+        if self._assets is None:
+            self._assets = await self._assets_store.async_load() or {"templates": [], "fonts": []}
+        return self._assets
+
+    async def async_save_label_asset(self, kind: str, name: str, data: str) -> str:
+        """kind: templates or fonts. Same name replaces the old one; returns the asset id."""
+        assets = await self.async_get_label_assets()
+        items = assets.setdefault(kind, [])
+        old = next((a for a in items if a["name"] == name), None)
+        asset_id = old["id"] if old else uuid4().hex[:12]
+        if old:
+            items.remove(old)
+        items.append({"id": asset_id, "name": name, "data": data})
+        await self._assets_store.async_save(assets)
+        return asset_id
+
+    async def async_delete_label_asset(self, kind: str, asset_id: str) -> None:
+        assets = await self.async_get_label_assets()
+        assets[kind] = [a for a in assets.get(kind, []) if a["id"] != asset_id]
+        await self._assets_store.async_save(assets)
 
     async def async_set_next_id(self, value: int) -> None:
         self._next_id = value

@@ -34,6 +34,13 @@ class CodeTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.store.async_add_entries("Soup", "bread", 1, 1, "top", date(2026, 12, 15), code=1)
 
+    async def test_reserve_codes(self):
+        self.assertEqual(await self.store.async_reserve_codes(20), 10)
+        self.assertEqual(self.store._next_id, 30)
+        self.assertEqual(self.store.get_code_status(29), ("free", None))
+        with self.assertRaises(ValueError):
+            await self.store.async_reserve_codes(0)
+
     async def test_restore(self):
         entry = await self.store.async_restore(2)
         self.assertEqual(entry.status, EntryStatus.ACTIVE)

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import logging
-import shutil
 import socket
 from datetime import date
 from pathlib import Path
@@ -41,6 +40,16 @@ from .webhook import async_register_webhook
 
 def _build_webhook_url(hass: HomeAssistant, webhook_id: str, ha_url: str = "") -> str:
     """Return the full webhook URL, trying multiple sources for the base URL."""
+    base = _base_url(hass, ha_url)
+    if not base:
+        _LOGGER.warning("FreezeKeeper: keine HA-URL ermittelbar — QR ohne Webhook-URL")
+        return ""
+    _LOGGER.info("FreezeKeeper webhook URL konfiguriert")
+    return f"{base}/api/webhook/{webhook_id}"
+
+
+def _base_url(hass: HomeAssistant, ha_url: str = "") -> str:
+    """Home Assistant base URL for QR codes, trying multiple sources; empty if none found."""
     # 0. Explicitly set in integration config (most reliable)
     base = ha_url.strip() or None
 
@@ -68,48 +77,47 @@ def _build_webhook_url(hass: HomeAssistant, webhook_id: str, ha_url: str = "") -
         except Exception:
             pass
 
-    if not base:
-        _LOGGER.warning("FreezeKeeper: keine HA-URL ermittelbar — QR ohne Webhook-URL")
-        return ""
-
-    url = f"{base.rstrip('/')}/api/webhook/{webhook_id}"
-    _LOGGER.info("FreezeKeeper webhook URL konfiguriert")
-    return url
+    return (base or "").rstrip("/")
 
 
 _VERSION    = json.loads((Path(__file__).parent / "manifest.json").read_text()).get("version", "0")
 _CARD_JS    = "freezekeeper-card.js"
 _PANEL_HTML = "freezekeeper-panel.html"
-_CARD_URL   = f"/local/{_CARD_JS}?v={_VERSION}-devices46"
-_PANEL_URL  = f"/local/{_PANEL_HTML}?v={_VERSION}-devices46"
+# Frontend files are served straight from the integration folder (HA static paths), nothing is copied to www/.
+_STATIC     = f"/{DOMAIN}_static"
+_CARD_URL   = f"{_STATIC}/{_CARD_JS}?v={_VERSION}-sheet22"
+_PANEL_URL  = f"{_STATIC}/{_PANEL_HTML}?v={_VERSION}-sheet22"
+_PANEL_JS_URL = f"{_STATIC}/freezekeeper-panel.js?v={_VERSION}-sheet22"
+# Card, panel, barcode fallback for browsers without BarcodeDetector (iOS Safari), the <label-sheet>
+# component (prebuilt, source in the separate FreezeKeeper-Web folder) and the label templates.
+_STATIC_FILES = (_CARD_JS, _PANEL_HTML, "freezekeeper-panel.js", "freezekeeper-barcode.js", "zxing_reader.wasm",
+                 "freezekeeper-label-sheet.js", "freezekeeper-label-normal.svg",
+                 "freezekeeper-label-dark.svg", "freezekeeper-label-small.svg")
+# Old versions copied the files to www/ and loaded them from /local/; their Lovelace resources are removed.
+_OLD_CARD_URL = f"/local/{_CARD_JS}"
 
 
-def _deploy_file(src: Path, dst: Path) -> bool:
-    """Copy src to dst if content differs. Returns True if copied."""
-    src_bytes = src.read_bytes()
-    if dst.exists() and dst.read_bytes() == src_bytes:
-        return False
-    shutil.copy2(str(src), str(dst))
-    return True
+def _label_dir(hass: HomeAssistant) -> Path:
+    """Generated label images: a cache in the config folder, like HA's own tts/ folder."""
+    return Path(hass.config.path(f"{DOMAIN}_labels"))
 
 
 async def _deploy_static_files(hass: HomeAssistant) -> None:
     from homeassistant.components.frontend import add_extra_js_url
+    from homeassistant.components.http import StaticPathConfig
     from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 
-    www = Path(hass.config.path("www"))
-    await hass.async_add_executor_job(lambda: www.mkdir(exist_ok=True))
-
-    # Barcode fallback for browsers without BarcodeDetector (iOS Safari), loaded on demand by the panel.
-    for fname in (_CARD_JS, _PANEL_HTML, "freezekeeper-barcode.js", "zxing_reader.wasm"):
-        src = Path(__file__).parent / fname
-        if not await hass.async_add_executor_job(src.exists):
-            _LOGGER.warning("FreezeKeeper: %s nicht gefunden", fname)
-            continue
-        dst = www / fname
-        copied = await hass.async_add_executor_job(_deploy_file, src, dst)
-        if copied:
-            _LOGGER.info("FreezeKeeper: %s nach www/ deployed", fname)
+    # Routes live for the whole HA run; a reload of the integration must not add them twice.
+    if not hass.data.get(f"{DOMAIN}_static"):
+        here, labels = Path(__file__).parent, _label_dir(hass)
+        await hass.async_add_executor_job(lambda: labels.mkdir(exist_ok=True))
+        # Label images stay public (no HA login), as before under /local/, so they can be printed directly.
+        # Browser caching like /local/ (31 days): every URL carries a version (?v=) or a content hash in its name.
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(f"{_STATIC}/{f}", str(here / f), True) for f in _STATIC_FILES]
+            + [StaticPathConfig(f"{_STATIC}/labels", str(labels), True)]
+        )
+        hass.data[f"{DOMAIN}_static"] = True
 
     add_extra_js_url(hass, _CARD_URL)
 
@@ -121,15 +129,18 @@ async def _deploy_static_files(hass: HomeAssistant) -> None:
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _on_started)
 
 
-def _register_panel(hass: HomeAssistant) -> None:
-    from homeassistant.components.frontend import async_register_built_in_panel
+async def _register_panel(hass: HomeAssistant) -> None:
+    # Custom panel (freezekeeper-panel.js) that hosts the panel page in an iframe without the white flash
+    # of HA's plain iframe panel; same URL /freezekeeper as before.
+    from homeassistant.components.panel_custom import async_register_panel
     try:
-        async_register_built_in_panel(
+        await async_register_panel(
             hass,
-            component_name="iframe",
+            frontend_url_path="freezekeeper",
+            webcomponent_name="freezekeeper-panel",
             sidebar_title="FreezeKeeper",
             sidebar_icon="mdi:snowflake",
-            frontend_url_path="freezekeeper",
+            module_url=_PANEL_JS_URL,
             config={"url": _PANEL_URL},
             require_admin=False,
         )
@@ -144,7 +155,7 @@ async def _cleanup_lovelace_resources(hass: HomeAssistant) -> None:
     add_extra_js_url handles card loading — Lovelace resource entries are
     redundant and cause duplicate-load bugs when HA restarts mid-setup.
     """
-    base = f"/local/{_CARD_JS}"
+    old = {_OLD_CARD_URL, f"{_STATIC}/{_CARD_JS}"}
     try:
         ll = hass.data.get("lovelace")
         resources = getattr(ll, "resources", None) if ll is not None else None
@@ -165,7 +176,7 @@ async def _cleanup_lovelace_resources(hass: HomeAssistant) -> None:
 
         for item in item_list:
             # Manually added resources may carry stray whitespace around the URL.
-            if _res_url(item).split("?")[0].strip() == base:
+            if _res_url(item).split("?")[0].strip() in old:
                 try:
                     await resources.async_delete_item(_res_id(item))
                     _LOGGER.info("FreezeKeeper: Lovelace-Ressource bereinigt: %s", _res_url(item))
@@ -179,9 +190,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         await _deploy_static_files(hass)
     except Exception as exc:
-        _LOGGER.warning("FreezeKeeper: Static files konnten nicht deployed werden: %s", exc)
+        _LOGGER.warning("FreezeKeeper: Dateien für Karte und Panel konnten nicht registriert werden: %s", exc)
     try:
-        _register_panel(hass)
+        await _register_panel(hass)
     except Exception as exc:
         _LOGGER.warning("FreezeKeeper: Panel konnte nicht registriert werden: %s", exc)
 
@@ -269,8 +280,7 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
                 entries,
                 {c.id: c for c in store.get_categories()},
                 {u.id: u for u in store.get_freezer_units()},
-                # /local/ labels are public so they can be printed without a HA login.
-                Path(hass.config.path("www")) / "freezekeeper-labels",
+                _label_dir(hass),
                 _build_webhook_url(hass, webhook_id, entry_data.get(CONF_HA_URL, "")),
                 webhook_id,
             ) if entries else {}
@@ -371,6 +381,8 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
             "printer_configured": printer_configured,
             "label_output": entry_data.get(CONF_LABEL_OUTPUT)
                 or ("brother" if printer_configured else "browser"),
+            "sheet_formats": store.get_sheet_formats(),
+            "base_url": _base_url(hass, entry_data.get(CONF_HA_URL, "")),
         }
 
     async def upsert_category(call: ServiceCall) -> None:
@@ -544,6 +556,80 @@ def _register_services(hass: HomeAssistant, store: FreezeKeeperStore) -> None:
     hass.services.async_register(
         DOMAIN, "print_labels", print_labels,
         schema=vol.Schema({vol.Required("ids"): [vol.Coerce(int)]}),
+    )
+    async def print_codes(call: ServiceCall) -> dict:
+        # output "sheet": the panel lays the codes out on a label sheet; the Brother path comes later.
+        count = int(call.data["count"])
+        first = call.data.get("first")
+        # first = next free code: issue them now (the panel confirms the print first).
+        # first + count <= next free code: reprint of issued codes, nothing changes.
+        next_id = store.get_next_id()
+        if first is None or first == next_id:
+            first = await store.async_reserve_codes(count)
+        elif first + count > next_id:
+            raise ServiceValidationError(
+                f"Die Codes ab {first:06d} sind nicht mehr die nächsten freien (nächster: {next_id:06d})."
+            )
+        codes = list(range(first, first + count))
+        return {"first": f"{codes[0]:06d}", "last": f"{codes[-1]:06d}", "codes": codes}
+
+    async def set_sheet_formats(call: ServiceCall) -> None:
+        await store.async_set_sheet_formats(call.data["formats"])
+
+    async def get_label_assets(_call: ServiceCall) -> dict:
+        return await store.async_get_label_assets()
+
+    async def save_label_asset(call: ServiceCall) -> dict:
+        kind, data = call.data["kind"], call.data["data"]
+        if kind == "templates" and "<svg" not in data[:2000]:
+            raise ServiceValidationError("Keine SVG-Datei.")
+        return {"id": await store.async_save_label_asset(kind, call.data["name"].strip(), data)}
+
+    async def delete_label_asset(call: ServiceCall) -> None:
+        await store.async_delete_label_asset(call.data["kind"], call.data["id"])
+
+    num = vol.All(vol.Coerce(float), vol.Range(min=0, max=1000))
+    hass.services.async_register(
+        DOMAIN, "print_codes", print_codes,
+        schema=vol.Schema({
+            vol.Required("count"): vol.All(vol.Coerce(int), vol.Range(min=1, max=1000)),
+            vol.Optional("first"): vol.All(vol.Coerce(int), vol.Range(min=1)),
+            vol.Optional("output", default="sheet"): vol.In(["sheet"]),
+            vol.Optional("template"): cv.string,
+        }),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    asset_kind = vol.In(["templates", "fonts"])
+    hass.services.async_register(
+        DOMAIN, "get_label_assets", get_label_assets,
+        schema=vol.Schema({}), supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN, "save_label_asset", save_label_asset,
+        schema=vol.Schema({
+            vol.Required("kind"): asset_kind,
+            vol.Required("name"): vol.All(cv.string, vol.Length(min=1, max=80)),
+            # SVG text or a base64 font; 3 MB keeps fonts with many glyphs possible.
+            vol.Required("data"): vol.All(cv.string, vol.Length(max=3_000_000)),
+        }),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN, "delete_label_asset", delete_label_asset,
+        schema=vol.Schema({vol.Required("kind"): asset_kind, vol.Required("id"): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN, "set_sheet_formats", set_sheet_formats,
+        schema=vol.Schema({vol.Required("formats"): [vol.Schema({
+            vol.Required("id"): cv.string,
+            vol.Required("name"): cv.string,
+            vol.Required("cols"): vol.All(vol.Coerce(int), vol.Range(min=1, max=20)),
+            vol.Required("rows"): vol.All(vol.Coerce(int), vol.Range(min=1, max=40)),
+            vol.Required("w"): num, vol.Required("h"): num,
+            vol.Optional("gap_x", default=0): num, vol.Optional("gap_y", default=0): num,
+            vol.Optional("top"): vol.Any(None, num), vol.Optional("left"): vol.Any(None, num),
+            vol.Optional("page_w", default=210): num, vol.Optional("page_h", default=297): num,
+        })]}),
     )
     hass.services.async_register(
         DOMAIN, "set_next_id", set_next_id,

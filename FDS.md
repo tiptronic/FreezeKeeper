@@ -228,7 +228,7 @@ GET  /api/webhook/{webhook_id}?id={ID}
 
 FreezeKeeper ist als HACS-Integration veröffentlicht (`hacs.json` im Repository-Root). HACS installiert das `custom_components/freezekeeper/`-Verzeichnis inklusive der gebündelten Dateien (`freezekeeper-card.js`, `freezekeeper-panel.html`).
 
-Beim ersten Start kopiert `__init__.py` beide Dateien automatisch nach `config/www/` (Inhaltsvergleich — nur bei tatsächlicher Änderung). Die Lovelace-Ressource (`/local/freezekeeper-card.js`) und das Sidebar-Panel (`/freezekeeper`) werden automatisch registriert — kein manueller Schritt erforderlich.
+`__init__.py` registriert die Dateien beim Start als statische Pfade unter `/freezekeeper_static/` (HA-Standard `async_register_static_paths`), nach `config/www/` wird nichts kopiert. Die Karte (`/freezekeeper_static/freezekeeper-card.js`, über `add_extra_js_url`) und das Sidebar-Panel (`/freezekeeper`) werden automatisch registriert — kein manueller Schritt erforderlich. Lovelace-Ressourcen älterer Versionen auf `/local/freezekeeper-card.js` werden entfernt. Erzeugte Etikettenbilder liegen in `config/freezekeeper_labels/` (wie HAs eigener Ordner `tts/`) und sind unter `/freezekeeper_static/labels/` ohne Anmeldung abrufbar.
 
 ### 8.4 Sensor-Attribute
 
@@ -246,7 +246,7 @@ Vollständige Bestands- und Konfigurationsdaten sind über die Services `get_ent
 ### 8.2 Manuelle Installation
 
 1. `custom_components/freezekeeper/` → `config/custom_components/`
-2. HA neu starten (Karte und Panel werden automatisch nach `config/www/` kopiert und registriert)
+2. HA neu starten (Karte und Panel werden automatisch registriert)
 
 ### 8.3 Lovelace-Karte einbinden
 

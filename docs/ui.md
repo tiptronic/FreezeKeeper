@@ -134,4 +134,4 @@ Wie in Home Assistant: leer ein umrandetes Quadrat, ausgewählt gefüllt mit Hak
 
 ## Etikettbilder
 
-Kacheln und Galerie laden ein kleines Vorschaubild (240 px), Detailseite und Druck das volle Etikett. Zu jedem Etikett liegt das Vorschaubild unter gleichem Namen in `www/freezekeeper-labels/thumbs/`; fehlt es, wird es beim Laden des Bestands erzeugt. Bilder laden erst, wenn sie ins Bild scrollen.
+Kacheln und Galerie laden ein kleines Vorschaubild (240 px), Detailseite und Druck das volle Etikett. Zu jedem Etikett liegt das Vorschaubild unter gleichem Namen in `config/freezekeeper_labels/thumbs/`; fehlt es, wird es beim Laden des Bestands erzeugt. Bilder laden erst, wenn sie ins Bild scrollen.

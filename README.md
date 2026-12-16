@@ -72,7 +72,7 @@ Der QR-Code enthält eine Webhook-URL zur direkten Entnahme-Buchung per Handy-Ka
 5. Integration einrichten (siehe Schritt 5 unten)
 6. Karte zum Dashboard hinzufügen (siehe Schritt 6 unten)
 
-> Beim ersten Start werden `freezekeeper-card.js` und `freezekeeper-panel.html` automatisch nach `config/www/` kopiert. Die Lovelace-Ressource und das Sidebar-Panel `/freezekeeper` werden automatisch registriert — kein manueller Schritt nötig.
+> Karte und Panel liefert die Integration direkt aus ihrem Ordner aus (`/freezekeeper_static/…`), nach `config/www/` wird nichts kopiert. Die Karte und das Sidebar-Panel `/freezekeeper` werden automatisch registriert — kein manueller Schritt nötig.
 
 ---
 
@@ -99,7 +99,7 @@ config/
 | SSH / Terminal | `/root/config/custom_components/` |
 | HA File Editor Add-on | `/config/custom_components/` |
 
-Karte und Panel liegen in `custom_components/freezekeeper/` und werden beim Start automatisch nach `config/www/` kopiert und geladen.
+Karte und Panel liegen in `custom_components/freezekeeper/` und werden beim Start direkt von dort ausgeliefert und geladen.
 
 ### 2 — Home Assistant neu starten
 

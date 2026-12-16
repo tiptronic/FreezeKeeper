@@ -24,24 +24,23 @@ Etiketten mit Code können gedruckt werden, bevor es einen Eintrag dazu gibt. Be
 action: freezekeeper.print_codes
 data:
   count: 20
-  output: printer
-  template: blank_62
 ```
 
 | Parameter | Beschreibung |
 | --- | --- |
-| `count` | Anzahl der Etiketten. |
-| `output` | `printer` (Etikettendrucker) oder `file` (Datei zum Drucken im Browser). |
-| `template?` | Etikettvorlage; ohne Angabe die Standardvorlage. |
-| `first?` | Erste Nummer für einen Nachdruck. Nur bereits vergebene Nummern; `code_sequence` bleibt unverändert. |
+| `count` | Anzahl der Codes (1 bis 1000). |
+| `first?` | Gleich dem nächsten freien Code: diese Codes jetzt vergeben (schlägt fehl, wenn inzwischen andere vergeben wurden). Kleiner: Nachdruck bereits vergebener Codes, `code_sequence` bleibt unverändert. |
+| `output?` | Zurzeit nur `sheet` (Standard): Das Panel setzt die Codes auf einen [Etikettenbogen](labels.md#etikettenbogen). Der Direktdruck auf den Brother folgt. |
 
 Rückgabe:
 
 ```json
-{ "first": "000143", "last": "000162", "file_url": "/local/freezekeeper-labels/000143-000162.png" }
+{ "first": "000143", "last": "000162", "codes": [143, 144, "…", 162] }
 ```
 
-`file_url` ist nur bei `output: file` gesetzt.
+Im Panel werden die Codes erst vergeben, wenn nach dem Druck die Frage „Wurden die Etiketten gedruckt?“ mit OK bestätigt wird. Bei Abbrechen bleiben sie frei.
+
+Der QR-Code auf diesen Etiketten enthält `https://<home-assistant>/freezekeeper?code=143`. Mit der Handykamera gescannt öffnet er das FreezeKeeper-Panel und zeigt das Ergebnis wie ein Scan in der App: freier Code → „Neuer Eintrag“, vergebener Code → Eintrag mit „Entnehmen“.
 
 ## Auslösen
 

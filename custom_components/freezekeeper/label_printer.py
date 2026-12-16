@@ -244,7 +244,7 @@ def ensure_label_images(
                 thumb = full.convert("RGB")
             thumb.thumbnail(THUMB_SIZE)
             _save_png(thumb, thumb_path)
-        urls[entry.id] = f"/local/freezekeeper-labels/{name}"
+        urls[entry.id] = f"/freezekeeper_static/labels/{name}"
     return urls
 
 

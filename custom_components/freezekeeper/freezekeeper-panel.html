@@ -125,15 +125,32 @@ input[type=checkbox]:disabled{opacity:.4;cursor:default}
 .bulk-edit>form{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--fk-card);border-radius:8px;padding:20px;display:grid;gap:12px}
 .bulk-edit h2{font-size:17px}.bulk-edit p{font-size:12px;color:var(--fk-text2)}
 .bulk-edit .actions{display:flex;justify-content:flex-end;gap:8px}
+/* label sheet: settings left (top on phones), page preview right */
+.lbl{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;padding:16px;align-items:start}
+@media(max-width:700px){.lbl{grid-template-columns:minmax(0,1fr)}}
+.lbl-side,.lbl-main{display:grid;gap:12px;min-width:0}
+.lbl select,.lbl input{min-width:0;width:100%}
+.lbl-grp{background:var(--fk-card);border-radius:12px;padding:12px;display:grid;gap:10px}
+.lbl-grp summary{cursor:pointer;font-size:13px;color:var(--fk-text2)}
+.lbl-grp[open] summary{margin-bottom:4px}
+.lbl-dims{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lbl-row{display:flex;gap:8px;flex-wrap:wrap}
+.lbl-hint{font-size:12px;color:var(--fk-text2);line-height:1.4}
+.lbl-info{font-size:12px;color:var(--fk-text2);margin-bottom:8px}
+label-sheet{--label-sheet-text:var(--fk-text);--label-sheet-text2:var(--fk-text2);--label-sheet-bar:var(--fk-bg2);--label-sheet-hover:var(--fk-card);--label-sheet-accent:var(--fk-primary);--label-sheet-max-height:calc(100vh - 160px)}
+.seg{display:flex;background:var(--fk-bg2);border-radius:9px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;color:var(--fk-text);font:inherit;font-size:13px;font-weight:500;padding:7px 8px;border-radius:7px;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--fk-card);box-shadow:0 1px 3px #0004}
+#fk-print{display:none}
+.upl{cursor:pointer;font-size:12px;color:var(--fk-text2)}
+.pset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pset input,.pset select{width:100%;min-width:0}
+@media(max-width:500px){.pset{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{
-  @page{margin:0}
-  html,body,#app{height:auto;overflow:visible;background:white}
-  #app>*:not(.label-preview){display:none!important}
-  .label-preview{position:static;display:block;padding:0;background:white}
-  .label-preview>div{display:block;width:62mm;max-width:none;max-height:none;overflow:visible;padding:0;background:white}
-  .label-preview img{display:block;width:62mm;max-width:none;max-height:none}
-  .label-preview img:not(:last-of-type){break-after:page}
-  .label-preview label,.label-preview button{display:none}
+  html,body{height:auto;overflow:visible;background:white;margin:0;padding:0}
+  body.fk-sheetprint #app{display:none!important}
+  body.fk-sheetprint #fk-print{display:block}
+  #fk-print .page{display:block;break-after:page}
+  #fk-print .page:last-child{break-after:auto}
 }
 /* withdraw */
 .wd{padding:16px}.wdt{font-size:15px;font-weight:600;margin-bottom:10px}
@@ -365,7 +382,7 @@ function _statusCell(e,compact=false){
   return'–';
 }
 // Small copy written next to each label by the backend (label_printer.ensure_label_images).
-function _thumb(url){return url.replace('/freezekeeper-labels/','/freezekeeper-labels/thumbs/')}
+function _thumb(url){return url.replace('/labels/','/labels/thumbs/')}
 function _fmtD(d){return`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`}
 function _addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
 function _wdRow(l,v){return`<div class="wdr"><span>${l}</span><span>${_esc(String(v))}</span></div>`}
@@ -528,10 +545,12 @@ async function _init(){
   const q=new URLSearchParams(qs);
   _s.unitFilter=q.get('location')||'';_s.areaFilter=_s.unitFilter?'':(q.get('area')||'');
   _takeCardNav();
+  _takeCodeParam(q);
   // HA keeps the panel iframe alive: take the filter again on each navigation to /freezekeeper?….
   try{parent.addEventListener('location-changed',()=>setTimeout(()=>{
     if(!parent.location.pathname.startsWith('/freezekeeper'))return;
     const p=new URLSearchParams(parent.location.search);
+    if(_takeCodeParam(p))return;
     if(!p.has('location')&&!p.has('area'))return;
     _s.unitFilter=p.get('location')||'';_s.areaFilter=_s.unitFilter?'':(p.get('area')||'');
     _nav('inventory');_takeCardNav();_render();
@@ -549,8 +568,17 @@ function _takeCardNav(){
   _s.cardBack=true;
   if(fi&&iv==='inventory')_s.filter=fi;
   if(iv==='scan')_openScanner('any');
+  const ids=(g('fk_ids')||'').split(',').map(Number).filter(Boolean);
+  if(iv==='labels'){if(!_s.lbl)_openLabels();if(ids.length){_s.selectedIds=new Set(ids);_s.lbl.mode='stock'}}
   if(iv==='add'&&(code||gtin||eid))(async()=>{while(!_d)await new Promise(r=>setTimeout(r,100));
     _addFromScan({code,gtin,like:_d.entries.find(e=>e.id===eid)})})();
+}
+// QR code of a sheet label: /freezekeeper?code=N, scanned with the phone camera. Shown like a scan in the panel.
+function _takeCodeParam(p){
+  const c=p.get('code');if(!/^\d{1,7}$/.test(c||''))return false;
+  try{parent.history.replaceState(parent.history.state,'','/freezekeeper')}catch{}
+  _nav('inventory');_scanAny('?code='+c);
+  return true;
 }
 function _toCard(){
   _s.cardBack=false;
@@ -561,7 +589,7 @@ function _toCard(){
 async function _load(){
   try{
     const[ed,cd]=await Promise.all([_callSvcData('get_entries'),_callSvcData('get_config')]);
-    _d={entries:ed?.entries||[],...(ed?.counts||{}),today:ed?.today||new Date().toISOString().slice(0,10),categories:cd?.categories||[],freezer_units:cd?.freezer_units||[],areas:cd?.areas||[],next_id:cd?.next_id??1,printer_configured:!!cd?.printer_configured,label_output:cd?.label_output||'browser'};
+    _d={entries:ed?.entries||[],...(ed?.counts||{}),today:ed?.today||new Date().toISOString().slice(0,10),categories:cd?.categories||[],freezer_units:cd?.freezer_units||[],areas:cd?.areas||[],next_id:cd?.next_id??1,printer_configured:!!cd?.printer_configured,label_output:cd?.label_output||'browser',sheet_formats:cd?.sheet_formats||[],base_url:cd?.base_url||location.origin};
   }catch(e){
     document.getElementById('app').innerHTML=
       `<div class="errpage"><div>⚠ Ladefehler: ${_esc(e.message)}</div>
@@ -591,8 +619,10 @@ function _render(){
     v==='inventory'?_vInventory():
     v==='add'      ?_vAdd():
     v==='withdraw' ?_vWithdraw():
-    v==='settings' ?_vSettings():'';
+    v==='settings' ?_vSettings():
+    v==='labels'   ?_vLabels():'';
   if(v==='inventory')_syncSelectAll();
+  if(v==='labels')_lblSync();
   st.forEach((t,i)=>{const el=t&&app.querySelector(SCR[i]);if(el)el.scrollTop=t});
   if(_s.focus){const el=app.querySelector(`[name="${_s.focus}"]`);_s.focus=null;el?.focus()}
 }
@@ -624,6 +654,7 @@ function _vInventory(){
       <button class="ibtn" data-a="to-add"      title="Neu einfrieren">＋</button>
       <button class="ibtn" data-a="to-withdraw" title="Entnehmen">↑</button>
       <button class="ibtn" data-a="to-settings" title="Einstellungen">⚙</button>
+      <button class="ibtn" data-a="to-labels" title="Etikettenbogen drucken" aria-label="Etikettenbogen drucken"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button>
       <button class="ibtn" data-a="layout" title="${nLbl}" aria-label="${nLbl}">${nIco}</button>
       <div class="columns"><button class="ibtn sm" data-a="columns" aria-expanded="${_s.columnsOpen}">Spalten</button>
       <div class="columns-menu"${_s.columnsOpen?'':' hidden'}>${INVENTORY_COLS.filter(c=>c.k!=='description').map(c=>`<label><input type="checkbox" class="column-toggle" data-col="${c.k}"${_visible(c.k)?' checked':''}>${c.l}</label>`).join('')}</div></div>
@@ -668,7 +699,8 @@ ${_editFields()}
     ${_s.labelUrls.length?`<div class="label-preview" role="dialog" aria-label="Etikett"><div>
       ${_s.labelUrls.map((url,i)=>`<img src="${_esc(url)}" alt="Etikett ${i+1}">`).join('')}
       ${_s.labelUrls.length===1?`<label>Direktlink<input readonly value="${_esc(location.origin+_s.labelUrls[0])}"></label>`:''}
-      <button class="abtn" data-a="close-label">Schließen</button>
+      ${_s.labelPrint?_psetHtml():''}
+      <div class="lbl-row">${_s.labelPrint?`<button class="abtn" data-a="print-labels">Drucken</button>`:''}<button class="abtn sec" data-a="close-label">Schließen</button></div>
     </div></div>`:''}`;
 }
 
@@ -685,6 +717,7 @@ function _bulkBar(){
       <button class="abtn" data-a="bulk-print"${busy}>Direkt drucken</button>
       <button class="abtn" data-a="bulk-print-os"${labelDisabled}>Drucken</button>
       <button class="abtn" data-a="bulk-label"${labelDisabled}>Etikett öffnen</button>
+      <button class="abtn" data-a="bulk-sheet"${busy}>Bogen drucken</button>
       <button class="abtn sec" data-a="clear-sel"${busy}>✕ Aufheben</button>
     </div>
   </div>`:'';
@@ -902,6 +935,238 @@ function _vSheet(){
       ${e.label_url?`<button data-a="print-os" data-id="${e.id}">Drucken…</button>
       <button data-a="label" data-id="${e.id}">Etikett öffnen</button>`:''}</div>
     <button class="sheet-x" data-a="sheet-close">Abbrechen</button></div></div>`;
+}
+// ── Label sheet (Avery etc.) ─────────────────────────────────────────────
+// Formats: presets from the label-sheet component, own formats in the store (set_sheet_formats).
+// Label designs: the SVG prototypes from docs/prototypes (copied into the integration).
+const LBL_TEMPLATES=[
+  {id:'normal',name:'Normal',file:'freezekeeper-label-normal.svg'},
+  {id:'dark',name:'Dunkel',file:'freezekeeper-label-dark.svg'},
+  {id:'small',name:'Klein (ohne QR-Code)',file:'freezekeeper-label-small.svg'},
+];
+let LS=null; // module of freezekeeper-label-sheet.js once loaded
+const SHEET_FIELDS=[['w','Breite'],['h','Höhe'],['cols','Spalten'],['rows','Zeilen'],['gap_x','Abstand waagrecht'],['gap_y','Abstand senkrecht'],['left','Rand links'],['top','Rand oben']];
+function _sheetFormats(){return[...(LS?.PRESETS||[]),...(_d.sheet_formats||[])]}
+function _openLabels(){
+  let fmtId='avery-l7971',tplId='normal',fontId='';try{fmtId=localStorage.getItem('fk_sheet_fmt')||fmtId;tplId=localStorage.getItem('fk_sheet_tpl')||tplId;fontId=localStorage.getItem('fk_sheet_font')||''}catch{}
+  _s.lbl={mode:'seq',fmtId,tplId,fontId,fmt:null,count:'',start:0,busy:false,last:_s.lbl?.last||null};
+  _s.lbl_tpls=_s.lbl_tpls||{};
+  // Uploaded templates and fonts live in Home Assistant (get_label_assets), loaded once per panel.
+  const assets=_s.assets?Promise.resolve():_callSvcData('get_label_assets').then(a=>{_s.assets={templates:a?.templates||[],fonts:a?.fonts||[]}});
+  Promise.all([LS||import('./freezekeeper-label-sheet.js'+SHEET_V).then(m=>{LS=m}),assets])
+    .then(()=>{_lblFont();_lblTemplate()}).catch(_lblLoadErr);
+}
+function _lblTemplates(){return[...LBL_TEMPLATES,...(_s.assets?.templates||[]).map(a=>({id:'own:'+a.id,name:a.name,own:a}))]}
+// Register the chosen uploaded font once; _s.lbl_font is its family name for the templates.
+function _lblFont(){
+  const f=(_s.assets?.fonts||[]).find(x=>x.id===_s.lbl.fontId);
+  if(!f){_s.lbl.fontId='';_s.lbl_font='';return}
+  const family='FKFont-'+f.id;
+  if([...document.fonts].some(x=>x.family===family)){_s.lbl_font=family;return}
+  const face=new FontFace(family,Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)));
+  face.load().then(()=>{document.fonts.add(face);_s.lbl_font=family;if(_s.view==='labels')_render()})
+    .catch(()=>{_s.printMsg={text:`Schrift „${f.name}“ konnte nicht geladen werden.`,ok:false};_render()});
+}
+async function _lblUpload(el){
+  const file=el.files?.[0],l=_s.lbl;el.value='';
+  if(!file)return;
+  const kind=el.id==='lbl-up-tpl'?'templates':'fonts',name=file.name.replace(/\.(svg|ttf|otf|woff2?)$/i,'');
+  try{
+    let data;
+    if(kind==='templates'){
+      data=await file.text();
+      const svg=new DOMParser().parseFromString(data,'image/svg+xml').documentElement;
+      if(svg.localName!=='svg')throw new Error('Keine gültige SVG-Datei.');
+      if(!svg.getAttribute('viewBox'))throw new Error('Die SVG braucht eine viewBox.');
+    }else{
+      const buf=await file.arrayBuffer();
+      await new FontFace('FKCheck',buf).load(); // throws for files that are no font
+      let bin='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=32768)bin+=String.fromCharCode(...b.subarray(i,i+32768));
+      data=btoa(bin);
+    }
+    l.busy=true;_render();
+    const r=await _callSvcData('save_label_asset',{kind,name,data});
+    const list=_s.assets[kind]=_s.assets[kind].filter(a=>a.name!==name);list.push({id:r.id,name,data});
+    if(kind==='templates'){l.tplId='own:'+r.id;delete _s.lbl_tpls[l.tplId];try{localStorage.setItem('fk_sheet_tpl',l.tplId)}catch{};_lblTemplate()}
+    else{l.fontId=r.id;try{localStorage.setItem('fk_sheet_font',r.id)}catch{};_lblFont()}
+    _s.printMsg={text:`„${name}“ gespeichert.`,ok:true};
+  }catch(err){_s.printMsg={text:'Hochladen fehlgeschlagen: '+(err.message||err),ok:false}}
+  l.busy=false;_render();
+}
+async function _lblDeleteAsset(kind){
+  const l=_s.lbl,id=kind==='templates'?l.tplId.slice(4):l.fontId,a=(_s.assets[kind]||[]).find(x=>x.id===id);
+  if(!a||!confirm(`„${a.name}“ löschen?`))return;
+  try{await _callSvc('delete_label_asset',{kind,id});_s.assets[kind]=_s.assets[kind].filter(x=>x.id!==id)}
+  catch(err){_s.printMsg={text:'Löschen fehlgeschlagen: '+(err.message||err),ok:false};return _render()}
+  if(kind==='templates'){l.tplId='normal';try{localStorage.setItem('fk_sheet_tpl','normal')}catch{};_lblTemplate()}
+  else{l.fontId='';try{localStorage.setItem('fk_sheet_font','')}catch{};_lblFont()}
+  _render();
+}
+const SHEET_V='?v=sheet22';
+function _lblLoadErr(err){_s.printMsg={text:'Etikettenbogen konnte nicht geladen werden: '+(err.message||err),ok:false};_render()}
+// Fetch the chosen label design once; _s.lbl_tpl is the one in use.
+function _lblTemplate(){
+  const l=_s.lbl,t=_lblTemplates().find(t=>t.id===l.tplId)||LBL_TEMPLATES[0];l.tplId=t.id;
+  if(t.own)_s.lbl_tpls[t.id]=t.own.data;
+  if(_s.lbl_tpls[t.id]){_s.lbl_tpl=_s.lbl_tpls[t.id];if(_s.view==='labels')_render();return}
+  _s.lbl_tpl=null;
+  fetch(t.file+SHEET_V).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.text()})
+    .then(tpl=>{_s.lbl_tpls[t.id]=tpl;if(_s.lbl.tplId===t.id){_s.lbl_tpl=tpl;if(_s.view==='labels')_render()}}).catch(_lblLoadErr);
+}
+function _lblDownloadTpl(){
+  const t=_lblTemplates().find(t=>t.id===_s.lbl.tplId);if(!_s.lbl_tpl||!t)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([_s.lbl_tpl],{type:'image/svg+xml'}));
+  a.download=(t.name.replace(/\.svg$/i,'').replace(/[^\w\- ]+/g,'').trim()||'etikett')+'.svg';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+// Working copy of the chosen format; edits stay local until saved as an own format.
+function _lblFmt(){
+  const l=_s.lbl;
+  if(!l.fmt){const f=_sheetFormats().find(f=>f.id===l.fmtId)||_sheetFormats()[0];l.fmt=f?{...f}:null;if(f)l.fmtId=f.id}
+  return l.fmt;
+}
+function _lblItems(){
+  const l=_s.lbl,f=_lblFmt(),per=LS?.valid(f)?LS.cells(f).length:0;
+  if(l.mode==='stock'){
+    const cats=Object.fromEntries((_d.categories||[]).map(c=>[c.id,c.name]));
+    return(_d.entries||[]).filter(e=>_s.selectedIds.has(e.id)).sort((a,b)=>a.id-b.id).map(e=>({
+      code:e.id,name:e.description,frozen_date:_fmtD(new Date(e.frozen_date+'T00:00')),
+      mhd:`${_fmtS(e.mhd_min)} – ${_fmtS(e.mhd_max)}`,
+      category:cats[e.category_id]||e.category_id,portions:String(e.portions??''),
+      location:_unitLabel(_unitById(e.freezer_unit))}));
+  }
+  // New codes: the rest of the sheet unless a count is given.
+  const n=Math.max(1,Math.min(1000,parseInt(l.count)||per-l.start));
+  const first=_d.next_id??1;
+  return Array.from({length:n},(_,i)=>({code:first+i}));
+}
+function _lblInput(el){
+  const l=_s.lbl;
+  if(el.name==='font'){l.fontId=el.value;try{localStorage.setItem('fk_sheet_font',el.value)}catch{};_lblFont();_render();return}
+  if(el.name==='tpl'){l.tplId=el.value;try{localStorage.setItem('fk_sheet_tpl',el.value)}catch{};_lblTemplate();_render();return}
+  if(el.name==='fmt'){l.fmtId=el.value;l.fmt=null;l.start=0;try{localStorage.setItem('fk_sheet_fmt',el.value)}catch{};_render();return}
+  if(el.name==='count'){l.count=el.value;_lblPreview();return}
+  if(el.name==='start'){l.start=Math.max(0,(parseInt(el.value)||1)-1);_lblPreview();return}
+  if(el.name.startsWith('f_')){_lblFmt()[el.name.slice(2)]=el.value;_lblPreview()}
+}
+// Labels as the component wants them: element ids of the template with their text, plus the QR code.
+function _lblLabels(items){
+  return items.map(it=>{const c=_code6(it.code);return{'entry-id':c,code:c,name:it.name||'',category:it.category||'',
+    portions:it.portions||'','frozen-date':it.frozen_date||'',mhd:it.mhd||'',location:it.location||'',
+    qr:`${_d.base_url}/freezekeeper?code=${it.code}`,blank:!it.name}});
+}
+// Redraw only the preview, so the field being typed in keeps its focus.
+function _lblPreview(){_lblSync();const info=document.querySelector('.lbl-info');if(info)info.innerHTML=_lblInfo()}
+function _lblSync(){
+  const el=document.querySelector('label-sheet');if(!el)return;
+  const f=_lblFmt(),per=LS.valid(f)?LS.cells(f).length:0;
+  if(_s.lbl.start>=per)_s.lbl.start=0;
+  Object.assign(el,{format:f?{...f}:null,template:_s.lbl_tpl,labels:_lblLabels(_lblItems()),start:_s.lbl.start,font:_s.lbl_font||'',zoom:_s.lblZoom||1});
+}
+function _lblInfo(){
+  const l=_s.lbl,f=_lblFmt();if(!f)return'';
+  if(!LS.valid(f))return'';
+  const items=_lblItems(),per=LS.cells(f).length,pages=LS.paginate(f,items,l.start).length;
+  const codes=l.mode==='seq'?` · Codes ${_code6(items[0].code)}–${_code6(items[items.length-1].code)}`:'';
+  return items.length?`${items.length} ${items.length===1?'Etikett':'Etiketten'} auf ${pages} ${pages===1?'Bogen':'Bögen'} · ${per} pro Bogen · Start bei Etikett ${l.start+1}${codes}`:'';
+}
+function _vLabels(){
+  if(!_s.lbl)_openLabels();
+  const l=_s.lbl,hdr=`<div class="hdr"><button class="ibtn" data-a="to-inv">←</button><span class="htitle">Etikettenbogen</span></div>`;
+  const pm=_s.printMsg?`<div class="pmsg ${_s.printMsg.ok?'ok':'er'}">${_esc(_s.printMsg.text)}</div>`:'';
+  if(!LS||!_s.lbl_tpl)return`${hdr}${pm}<div class="loading">Lade…</div>`;
+  const f=_lblFmt(),own=(_d.sheet_formats||[]).some(x=>x.id===l.fmtId);
+  const opt=x=>`<option value="${_esc(x.id)}"${x.id===l.fmtId?' selected':''}>${_esc(x.name)}</option>`;
+  const nSel=_s.selectedIds.size,dis=l.busy?' disabled':'';
+  const per=LS.valid(f)?LS.cells(f).length:0;
+  return`${hdr}${pm}
+    <div class="scrl"><div class="lbl">
+      <div class="lbl-side">
+        <div class="seg" role="tablist">
+          <button role="tab" aria-selected="${l.mode==='seq'}" data-a="lbl-mode" data-m="seq">Neue Codes</button>
+          <button role="tab" aria-selected="${l.mode==='stock'}" data-a="lbl-mode" data-m="stock">Bestand (${nSel})</button>
+        </div>
+        <div class="lbl-grp">
+          ${l.mode==='seq'
+            ?`<label>Anzahl<input name="count" type="number" min="1" max="1000" inputmode="numeric" value="${_esc(l.count)}" placeholder="${Math.max(1,per-l.start)} (Rest des Bogens)"></label>
+              <p class="lbl-hint">Leere Etiketten mit QR-Code. Beim ersten Scan öffnet sich „Neuer Eintrag“ mit diesem Code. Die Codes werden erst vergeben, wenn du nach dem Drucken bestätigst.</p>`
+            :`<p class="lbl-hint">${nSel?`${nSel} ausgewählte ${nSel===1?'Eintrag':'Einträge'} mit Inhalt, Datum und QR-Code. Der QR-Code zeigt bei der Entnahme den Eintrag an.`:'Keine Einträge ausgewählt. Wähle im Bestand Einträge aus.'}</p>`}
+          <label>Bogen<select name="fmt"><optgroup label="Vorlagen">${LS.PRESETS.map(opt).join('')}</optgroup>
+            ${(_d.sheet_formats||[]).length?`<optgroup label="Eigene">${_d.sheet_formats.map(opt).join('')}</optgroup>`:''}</select></label>
+          <label>Etikett<select name="tpl">${_lblTemplates().map(t=>`<option value="${_esc(t.id)}"${t.id===l.tplId?' selected':''}>${_esc(t.name)}${t.own?' (eigen)':''}</option>`).join('')}</select></label>
+          <label>Schrift<select name="font"><option value="">Schrift der Vorlage</option>${(_s.assets?.fonts||[]).map(f=>`<option value="${_esc(f.id)}"${f.id===l.fontId?' selected':''}>${_esc(f.name)}</option>`).join('')}</select></label>
+          <div class="lbl-row">
+            <button class="abtn sec" data-a="lbl-dl-tpl"${_s.lbl_tpl?'':' disabled'}>SVG herunterladen</button>
+            <label class="abtn sec upl">SVG hochladen<input type="file" id="lbl-up-tpl" accept=".svg,image/svg+xml" hidden></label>
+            <label class="abtn sec upl">Schrift hochladen<input type="file" id="lbl-up-font" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden></label>
+            ${l.tplId.startsWith('own:')?`<button class="abtn sec" data-a="lbl-del-tpl"${dis}>Vorlage löschen</button>`:''}
+            ${l.fontId?`<button class="abtn sec" data-a="lbl-del-font"${dis}>Schrift löschen</button>`:''}
+          </div>
+          <p class="lbl-hint">„SVG herunterladen“ speichert die gewählte Vorlage als Ausgangspunkt für eigene SVGs: Felder über die ids <code>entry-id</code>, <code>name</code>, <code>frozen-date</code>, <code>portions</code>, <code>category</code>, <code>mhd</code>, QR-Code in <code>g#qr</code>. Schriften: TTF, OTF, WOFF, WOFF2. Beides wird in Home Assistant gespeichert.</p>
+          <label>Start bei Etikett<input name="start" type="number" min="1" max="${per}" inputmode="numeric" value="${l.start+1}"></label>
+          <p class="lbl-hint">Bei einem angebrochenen Bogen in der Vorschau auf das erste freie Etikett tippen.</p>
+        </div>
+        <details class="lbl-grp"${own?' open':''}><summary>Maße anpassen (mm)</summary>
+          <div class="lbl-dims">${SHEET_FIELDS.map(([k,t])=>`<label>${t}<input name="f_${k}" type="number" step="0.1" min="0" inputmode="decimal" value="${_esc(f?.[k]??'')}"${k==='left'||k==='top'?' placeholder="zentriert"':''}></label>`).join('')}</div>
+          <label>Name<input name="f_name" value="${_esc(f?.name||'')}"></label>
+          <div class="lbl-row"><button class="abtn" data-a="lbl-save-fmt"${dis}>${own?'Format speichern':'Als eigenes Format speichern'}</button>
+          ${own?`<button class="abtn sec" data-a="lbl-del-fmt"${dis}>Löschen</button>`:''}</div>
+          <p class="lbl-hint">Druckt der Drucker versetzt, Rand links und oben anpassen und als eigenes Format speichern.</p>
+        </details>
+        <button class="sbtn" data-a="lbl-print"${dis}>${l.busy?'Bitte warten…':'Drucken'}</button>
+        ${l.last&&l.mode==='seq'?`<button class="abtn sec" data-a="lbl-reprint"${dis}>Nochmal drucken: ${_code6(l.last.first)}–${_code6(l.last.first+l.last.count-1)}</button>`:''}
+        <p class="lbl-hint">Im Druckdialog „Tatsächliche Größe“ bzw. 100 % wählen, keine Ränder und „Kopf- und Fußzeilen drucken“ aus, sonst verrutscht das Raster. „Als PDF sichern“ geht dort auch.</p>
+      </div>
+      <div class="lbl-main"><label-sheet>
+        <div slot="info" class="lbl-info">${_lblInfo()}</div>
+        <p slot="empty" class="lbl-hint">Keine Einträge ausgewählt. Wähle im Bestand Einträge aus und tippe auf „Bogen drucken“.</p>
+      </label-sheet></div>
+    </div></div>`;
+}
+// first/count: reprint already issued codes; otherwise new codes are reserved first.
+async function _printSheet(again){
+  const l=_s.lbl,f=_lblFmt();
+  if(l.busy||!f)return;
+  let items=_lblItems();
+  if(!items.length)return;
+  // New codes: print the next free numbers first; they are issued only once the user confirms the print.
+  if(l.mode==='seq'&&again)items=Array.from({length:again.count},(_,i)=>({code:again.first+i}));
+  const sheet=document.querySelector('label-sheet');if(!sheet)return;
+  const first=items[0].code,last=items[items.length-1].code,range=`${_code6(first)}–${_code6(last)}`,ask=l.mode==='seq'&&!again;
+  const ok=await sheet.print({labels:_lblLabels(items),confirm:ask?`Wurden die Etiketten gedruckt?\n\nOK vergibt die Codes ${range}. Abbrechen lässt sie frei.`:''});
+  if(ask){
+    if(!ok){
+      _s.printMsg={text:`Codes ${range} nicht vergeben.`,ok:true};_render();return;
+    }
+    l.busy=true;_render();
+    try{
+      // first: only if these numbers are still the next ones; otherwise the printed labels would clash.
+      await _callSvcData('print_codes',{count:items.length,first});
+      l.last={first,count:items.length};_d.next_id=last+1;
+      _s.printMsg={text:`Codes ${range} vergeben.`,ok:true};
+    }catch(err){_s.printMsg={text:'Codes nicht vergeben: '+(err.message||err)+' Bitte die gedruckten Etiketten nicht verwenden und neu drucken.',ok:false}}
+    l.busy=false;
+  }
+  l.start=0;_render();
+}
+async function _saveSheetFormat(){
+  const l=_s.lbl,f={..._lblFmt()},own=(_d.sheet_formats||[]).some(x=>x.id===l.fmtId);
+  if(!own){f.id='own-'+Date.now().toString(36);if(!f.name.includes('(eigen)'))f.name=f.name.split(' · ')[0]+' (eigen)'}
+  const clean={id:f.id,name:f.name||'Eigenes Format'};
+  for(const[k]of SHEET_FIELDS)if(f[k]!==''&&f[k]!=null)clean[k]=+f[k];
+  for(const k of['page_w','page_h'])if(f[k])clean[k]=+f[k];
+  const list=own?_d.sheet_formats.map(x=>x.id===f.id?clean:x):[...(_d.sheet_formats||[]),clean];
+  await _saveSheetFormats(list,clean.id);
+}
+async function _deleteSheetFormat(){
+  const l=_s.lbl;if(!confirm('Eigenes Format löschen?'))return;
+  await _saveSheetFormats(_d.sheet_formats.filter(x=>x.id!==l.fmtId),'avery-l7971');
+}
+async function _saveSheetFormats(list,selectId){
+  const l=_s.lbl;l.busy=true;_render();
+  try{await _callSvc('set_sheet_formats',{formats:list});_d.sheet_formats=list;l.fmtId=selectId;l.fmt=null;_s.printMsg=null;try{localStorage.setItem('fk_sheet_fmt',selectId)}catch{}}
+  catch(err){_s.printMsg={text:'Format nicht gespeichert: '+(err.message||err),ok:false}}
+  l.busy=false;_render();
 }
 function _vDetail(){
   const e=_s.detailId!==null&&(_d.entries||[]).find(x=>x.id===_s.detailId);
@@ -1163,6 +1428,16 @@ function _onClick(e){
     case 'to-add':       _nav('add');break;
     case 'to-withdraw':  _nav('withdraw');break;
     case 'to-settings':  _nav('settings');break;
+    case 'to-labels':    _nav('labels');break;
+    case 'bulk-sheet':   _nav('labels');_s.lbl.mode='stock';_render();break;
+    case 'lbl-mode':     _s.lbl.mode=btn.dataset.m;_s.lbl.start=0;_render();break;
+    case 'lbl-print':    _printSheet();break;
+    case 'lbl-dl-tpl':   _lblDownloadTpl();break;
+    case 'lbl-del-tpl':  _lblDeleteAsset('templates');break;
+    case 'lbl-del-font': _lblDeleteAsset('fonts');break;
+    case 'lbl-reprint':  _printSheet(_s.lbl.last);break;
+    case 'lbl-save-fmt': _saveSheetFormat();break;
+    case 'lbl-del-fmt':  _deleteSheetFormat();break;
     case 'layout':       _s.layout=LAYOUTS[_s.layout].next;try{localStorage.setItem('fk_layout',_s.layout)}catch{};_render();break;
     case 'columns':      _setColumnsOpen(!_s.columnsOpen);break;
     case 'settings-tab': _s.settingsTab=btn.dataset.tab;_render();break;
@@ -1210,7 +1485,8 @@ function _onClick(e){
     case 'bulk-print-os':_showLabels([..._s.selectedIds],true);break;
     case 'bulk-label':   _showLabels([..._s.selectedIds]);break;
     case 'label':        e.preventDefault();_showLabels([parseInt(id)]);break;
-    case 'close-label':  _s.labelUrls=[];_render();break;
+    case 'close-label':  _s.labelUrls=[];_s.labelPrint=false;_render();break;
+    case 'print-labels': _printPreviewLabels();break;
     case 'scan-gtin':    _openScanner();break;
     case 'close-scan':   _closeScanner();break;
     case 'scan-hint':    _s.printMsg={text:'Direktscan: Nutze die native Kamera-App, um den QR-Code zu scannen — die Entnahme wird automatisch gebucht.',ok:true};_render();setTimeout(()=>{_s.printMsg=null;_render();},5000);break;
@@ -1237,6 +1513,9 @@ function _onChange(e){
     if(['category_id','frozen_date','package_total'].includes(el.name))_render();
   }
   if(_s.view==='settings'&&_s.editForm&&el.name){_s.editForm.data[el.name]=el.value;if(el.name==='parent_id')_render()}
+  if(_s.view==='labels'&&(el.name==='fmt'||el.name==='tpl'||el.name==='font'))_lblInput(el);
+  if(el.id==='lbl-up-tpl'||el.id==='lbl-up-font')_lblUpload(el);
+  if(el.name?.startsWith('ps_'))_psetSave(el);
 }
 
 function _onInput(e){
@@ -1259,6 +1538,7 @@ function _onInput(e){
   }
   if(_s.view==='add'&&el.name){_s.form[el.name]=el.value;_unfill(el)}
   if(_s.view==='settings'&&_s.editForm&&el.name)_s.editForm.data[el.name]=el.value;
+  if(_s.view==='labels'&&el.name&&el.name!=='fmt'&&el.name!=='tpl'&&el.name!=='font'&&el.type!=='file')_lblInput(el);
 }
 
 function _onSubmit(e){
@@ -1281,6 +1561,7 @@ function _nav(view,filter){
   if(view==='withdraw'){_s.withdrawEntry=null;_s.withdrawInput='';}
   if(view==='add'){_s.form=_emptyForm();if(_unitById(_s.unitFilter))_s.form.freezer_unit=_s.unitFilter;_s.gtinInfo=null;_s.gtinLooked='';_s.filled=[];_s.focus='gtin'}
   if(view==='settings')_s.editForm=null;
+  if(view==='labels')_openLabels();
   _render();
 }
 
@@ -1328,7 +1609,7 @@ async function _showLabelUrls(urls,print=false){
   if(!urls.length||urls.some(u=>!u)){
     _s.printMsg={text:'Für mindestens einen Eintrag fehlt das Etikett.',ok:false};_render();return;
   }
-  _s.labelUrls=urls;
+  _s.labelUrls=urls;_s.labelPrint=false;
   _render();
   if(!print)return;
   const images=[...document.querySelectorAll('.label-preview img')];
@@ -1336,6 +1617,35 @@ async function _showLabelUrls(urls,print=false){
   if(images.some(img=>!img.naturalWidth)){
     _s.printMsg={text:'Ein Etikett konnte nicht geladen werden.',ok:false};_render();return;
   }
+  _s.labelPrint=true;_render();
+}
+// Page settings for single labels, per browser: paper (label size or A4) and margins in mm.
+function _pset(){let v={};try{v=JSON.parse(localStorage.getItem('fk_print')||'{}')}catch{};return{paper:'label',top:5,left:5,...v}}
+function _psetSave(el){const v=_pset();v[el.name.slice(3)]=el.type==='number'?Math.max(0,+el.value||0):el.value;try{localStorage.setItem('fk_print',JSON.stringify(v))}catch{}}
+function _psetHtml(){
+  const v=_pset();
+  return`<div class="pset"><label>Papier<select name="ps_paper"><option value="label"${v.paper==='label'?' selected':''}>Etikett (62 mm breit)</option><option value="a4"${v.paper==='a4'?' selected':''}>A4</option></select></label>
+    <label>Rand oben (mm)<input name="ps_top" type="number" min="0" step="1" inputmode="decimal" value="${v.top}"></label>
+    <label>Rand links (mm)<input name="ps_left" type="number" min="0" step="1" inputmode="decimal" value="${v.left}"></label></div>
+    <p class="lbl-hint">Schneidet der Drucker das Etikett ab, die Ränder vergrößern. Im Druckdialog 100 % wählen und „Kopf- und Fußzeilen drucken“ ausschalten.</p>`;
+}
+async function _printPreviewLabels(){
+  const images=[...document.querySelectorAll('.label-preview img')],v=_pset();
+  const h=Math.max(...images.map(img=>62*img.naturalHeight/img.naturalWidth));
+  const size=v.paper==='a4'?'A4':`${62+v.left}mm ${(h+v.top).toFixed(1)}mm`;
+  // Offset as padding inside each page, not as @page margin: Safari replaces the page margins when its headers and footers are on.
+  await _printHtml(_s.labelUrls.map(u=>`<div class="page" style="padding:${v.top}mm 0 0 ${v.left}mm"><img src="${_esc(u)}" style="display:block;width:62mm"></div>`).join(''),`size:${size};margin:0`);
+}
+// Print only this markup (each .page on its own sheet), outside the panel's layout; page size in mm.
+async function _printHtml(html,page){
+  let box=document.getElementById('fk-print');
+  if(!box){box=document.createElement('div');box.id='fk-print';document.body.appendChild(box)}
+  box.innerHTML=`<style>@page{${page}}</style>`+html;
+  document.body.classList.add('fk-sheetprint');
+  await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(ok=>{i.onload=i.onerror=ok})));
+  await document.fonts?.ready;
+  const done=()=>{document.body.classList.remove('fk-sheetprint');box.innerHTML='';removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);
   window.print();
 }
 async function _withdrawSelected(){
@@ -1595,8 +1905,8 @@ function _scanWin(){try{return window.parent.document?window.parent:window}catch
 async function _detectorClass(W){
   if('BarcodeDetector' in W)return W.BarcodeDetector;
   try{
-    if(!W.BarcodeDetectionAPI)await new Promise((ok,ko)=>{const t=W.document.createElement('script');t.src='/local/freezekeeper-barcode.js?v=3.2.6';t.onload=ok;t.onerror=ko;W.document.head.appendChild(t)});
-    W.BarcodeDetectionAPI.prepareZXingModule({overrides:{locateFile:(p,prefix)=>p.endsWith('.wasm')?'/local/zxing_reader.wasm?v=3.1.9':prefix+p}});
+    if(!W.BarcodeDetectionAPI)await new Promise((ok,ko)=>{const t=W.document.createElement('script');t.src='/freezekeeper_static/freezekeeper-barcode.js?v=3.2.6';t.onload=ok;t.onerror=ko;W.document.head.appendChild(t)});
+    W.BarcodeDetectionAPI.prepareZXingModule({overrides:{locateFile:(p,prefix)=>p.endsWith('.wasm')?'/freezekeeper_static/zxing_reader.wasm?v=3.1.9':prefix+p}});
     return W.BarcodeDetectionAPI.BarcodeDetector;
   }catch{return null}
 }
@@ -1958,6 +2268,9 @@ document.addEventListener('keydown',_onKeyDown);
 document.addEventListener('scroll',_closeContextMenu,true);
 window.addEventListener('blur',()=>{if(_s.columnsOpen)_setColumnsOpen(false)});
 document.addEventListener('change',_onChange);
+// <label-sheet> events: keep start cell and zoom across redraws of the view.
+document.addEventListener('start-changed',e=>{if(!_s.lbl)return;_s.lbl.start=e.detail.start;const i=document.querySelector('[name=start]');if(i)i.value=e.detail.start+1;_lblPreview()});
+document.addEventListener('zoom-changed',e=>{_s.lblZoom=e.detail.zoom});
 document.addEventListener('input',_onInput);
 // Select the EAN on focus so the next scan replaces it instead of appending.
 document.addEventListener('focusin',e=>{if(e.target.name==='gtin')e.target.select()});

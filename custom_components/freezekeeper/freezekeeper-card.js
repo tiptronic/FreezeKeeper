@@ -168,7 +168,7 @@ class FreezekeeperDeviceCard extends HTMLElement {
           ${open ? `<button class="flt" data-a="drawer" data-id="${_esc(open.id)}">${_esc(open.name)} ✕</button>` : ''}
         </div>
         ${this._sel.size ? `<div class="selbar"><span>${this._sel.size} ausgewählt</span>
-          <button data-a="sel-edit">Bearbeiten</button><button class="bad" data-a="sel-withdraw">Entnehmen</button><button data-a="sel-clear" title="Auswahl aufheben">✕</button></div>` : ''}
+          <button data-a="sel-edit">Bearbeiten</button><button class="bad" data-a="sel-withdraw">Entnehmen</button><button data-a="sel-sheet" title="Etiketten auf einem Bogen drucken">Bogen</button><button data-a="sel-clear" title="Auswahl aufheben">✕</button></div>` : ''}
         <div class="rows">${list || '<div class="empty">Leer</div>'}</div>
       </div>` : ''}
       <div class="actions">
@@ -204,6 +204,7 @@ class FreezekeeperDeviceCard extends HTMLElement {
     if (a === 'edit') return this._openDialog([+btn.dataset.id]);
     if (a === 'sel-edit') return this._openDialog([...this._sel]);
     if (a === 'sel-withdraw') return this._openDialog([...this._sel], { withdrawOnly: true });
+    if (a === 'sel-sheet') return this._toPanel('labels', { fk_ids: [...this._sel].join(',') });
     if (a === 'scan') return this._openScanner();
     if (a === 'add') return this._openAdd();
     this._toPanel('inventory', btn.dataset.f ? { fk_filter: btn.dataset.f } : {});
@@ -267,11 +268,11 @@ class FreezekeeperDeviceCard extends HTMLElement {
     if ('BarcodeDetector' in window) return window.BarcodeDetector;
     if (!window.BarcodeDetectionAPI) await new Promise((ok, ko) => {
       const t = document.createElement('script');
-      t.src = '/local/freezekeeper-barcode.js?v=3.2.6'; t.onload = ok; t.onerror = ko;
+      t.src = '/freezekeeper_static/freezekeeper-barcode.js?v=3.2.6'; t.onload = ok; t.onerror = ko;
       document.head.appendChild(t);
     });
     window.BarcodeDetectionAPI.prepareZXingModule({ overrides: {
-      locateFile: (p, prefix) => p.endsWith('.wasm') ? '/local/zxing_reader.wasm?v=3.1.9' : prefix + p,
+      locateFile: (p, prefix) => p.endsWith('.wasm') ? '/freezekeeper_static/zxing_reader.wasm?v=3.1.9' : prefix + p,
     } });
     return window.BarcodeDetectionAPI.BarcodeDetector;
   }
@@ -459,11 +460,19 @@ class FreezekeeperDeviceCard extends HTMLElement {
     }
     const fr = document.createElement('iframe');
     fr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
-    fr.srcdoc = `<style>@page{margin:0}body{margin:0}img{display:block;width:62mm}img:not(:last-child){break-after:page}</style>`
-      + entries.map(e => `<img src="${_esc(e.label_url)}">`).join('');
+    fr.srcdoc = `<style>@page{margin:0}body{margin:0}img{display:block;width:62mm}div:not(:last-child){break-after:page}</style>`
+      + entries.map(e => `<div><img src="${_esc(e.label_url)}"></div>`).join('');
     fr.onload = async () => {
-      const imgs = [...fr.contentDocument.images];
+      const doc = fr.contentDocument, imgs = [...doc.images];
       await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })));
+      // Page = label (62 mm wide), so the dialog does not lay it out on A4.
+      // Page settings shared with the panel's print dialog (paper, margins in mm).
+      let v = {}; try { v = JSON.parse(localStorage.getItem('fk_print') || '{}'); } catch { }
+      v = { paper: 'label', top: 5, left: 5, ...v };
+      const h = Math.max(...imgs.map(i => i.naturalWidth ? 62 * i.naturalHeight / i.naturalWidth : 0));
+      const size = v.paper === 'a4' ? 'A4' : `${62 + v.left}mm ${(h + v.top).toFixed(1)}mm`;
+      // Offset as padding, not @page margin: Safari replaces page margins when its headers and footers are on.
+      if (h) doc.head.insertAdjacentHTML('beforeend', `<style>@page{size:${size};margin:0}div{padding:${v.top}mm 0 0 ${v.left}mm}</style>`);
       fr.contentWindow.focus();
       fr.contentWindow.print();
       setTimeout(() => fr.remove(), 60000);
